@@ -144,7 +144,7 @@ const APPS = [
     }),
   },
   {
-    repo: 'ipeq32/ai-usage', tag: 'v1.3.2', grid: '#aiu-grid', version: '#aiu-version', hero: '#hero-aiu', meta: false,
+    repo: 'ipeq32/ai-usage', tag: 'v1.3.3', grid: '#aiu-grid', version: '#aiu-version', hero: '#hero-aiu', meta: false,
     assets: {
       'win-x64': /-win-x64\.exe$/i, 'mac-arm64': /-mac-arm64\.dmg$/i, 'mac-x64': /-mac-x64\.dmg$/i,
       appimage: /-linux-x86_64\.AppImage$/i, deb: /-linux-amd64\.deb$/i, rpm: /-linux-x86_64\.rpm$/i,
