@@ -455,7 +455,7 @@ export function render(lang) {
               </div>
               <p>${x('AppImage kurulum istemez: <code>chmod +x</code> verip çalıştır. Ubuntu ve Debian için .deb, Fedora ve openSUSE için .rpm.', 'The AppImage needs no install: <code>chmod +x</code> it and run. Use .deb on Ubuntu and Debian, .rpm on Fedora and openSUSE.')}</p>
               <p class="small">${x('Ubuntu 24.04 ve sonrasında .deb paketini kullan; AppImage oradaki korumalı alan kısıtı yüzünden açılmayabilir.', 'On Ubuntu 24.04 and later, use the .deb; the AppImage may not start there because of sandbox restrictions.')}</p>
-              <p class="trial">${x('AppImage KDE Plasma 6’da kullanılarak denendi; .deb ve .rpm derlendi, kurulup henüz denenmedi.', 'The AppImage was tested in use on KDE Plasma 6; .deb and .rpm were built but not yet installed and tried.')}</p>
+              <p class="trial">${x('AppImage derleme makinesinde ve bir Linux bilgisayarında sanal ekranda açılıp denendi; .deb ve .rpm derlendi, kurulup henüz denenmedi.', 'The AppImage was opened and checked on the build machine and on a Linux PC, on a virtual screen; .deb and .rpm were built but not yet installed and tried.')}</p>
             </div>
           </div>
           <p class="dl-foot reveal">${x('Paketler bir geliştirici sertifikasıyla imzalı değil; bu yüzden sistem ilk açılışta bir kez uyarır.', 'The packages aren’t signed with a developer certificate, so your system warns once on first launch.')}</p>
