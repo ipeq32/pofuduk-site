@@ -159,7 +159,7 @@ const mb = (n) => n ? ` · ${(n / 1048576).toFixed(0)} MB` : '';
 
 async function detectSystem() {
   const ua = navigator.userAgent;
-  if (/Android|iPhone|iPad|iPod/i.test(ua)) return { os: null };
+  if (/Android|iPhone|iPad|iPod/i.test(ua)) return { os: null, picks: [] };
   const os = /Windows/i.test(ua) ? 'windows' : /Macintosh|Mac OS X/i.test(ua) ? 'mac' : /Linux|X11|CrOS/i.test(ua) ? 'linux' : null;
   let arch = '';
   try { arch = (await navigator.userAgentData?.getHighEntropyValues?.(['architecture']))?.architecture || ''; } catch { /* not offered */ }
