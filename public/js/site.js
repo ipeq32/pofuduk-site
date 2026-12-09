@@ -138,6 +138,7 @@ const ASSETS = {
 };
 const FALLBACK = (v) => ({
   'win-x64': `Pofuduk-${v}-win-x64.exe`, 'win-arm64': `Pofuduk-${v}-win-arm64.exe`,
+  'mac-arm64': `Pofuduk-${v}-mac-arm64.dmg`, 'mac-x64': `Pofuduk-${v}-mac-x64.dmg`,
   appimage: `Pofuduk-${v}-linux-x86_64.AppImage`, deb: `Pofuduk-${v}-linux-amd64.deb`, rpm: `Pofuduk-${v}-linux-x86_64.rpm`,
 });
 const mb = (n) => n ? ` · ${(n / 1048576).toFixed(0)} MB` : '';
