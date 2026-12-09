@@ -164,18 +164,20 @@ function applyDownloads(release, sys) {
     a.setAttribute('download', '');
     a.title = asset.name + mb(asset.size);
   }
-  for (const card of $$('.dl-card')) {
+  for (const card of $$('.dl-card', $('#dl-grid'))) {
     if (!$('[data-asset]', card)) {
       $('.dl-buttons', card).outerHTML = `<p class="small">${T.preparing}</p>`;
       $('[data-trial]', card)?.remove();
     }
-    if (card.dataset.os === sys.os) {
-      card.classList.add('is-yours');
-      if (!$('.yours', card)) {
-        const tag = document.createElement('span');
-        tag.className = 'yours'; tag.textContent = T.yours;
-        $('h3', card).append(tag);
-      }
+  }
+  // the visitor's system, in both apps' grids
+  for (const card of $$('.dl-card[data-os]')) {
+    if (card.dataset.os !== sys.os) continue;
+    card.classList.add('is-yours');
+    if (!$('.yours', card)) {
+      const tag = document.createElement('span');
+      tag.className = 'yours'; tag.textContent = T.yours;
+      $('h4', card).append(tag);
     }
   }
   $('#dl-version').innerHTML = `${fill(T.version, { v: version })} · <a href="https://github.com/${REPO}/releases" rel="noopener">${T.allReleases}</a>`;
@@ -186,8 +188,8 @@ function applyDownloads(release, sys) {
     $('#hero-download-label').textContent = T.download;
     meta.textContent = fill(T.metaMine, { label: T.labels[sys.pick], v: version, size: mb(mine.size) });
   } else {
-    hero.href = `#${$('.dl-grid').closest('section').id}`; hero.removeAttribute('download');
-    $('#hero-download-label').textContent = sys.os ? T.download : T.options;
+    hero.href = `#${$('#dl-grid').closest('.dl-app').id}`; hero.removeAttribute('download');
+    $('#hero-download-label').textContent = T.download;
     meta.textContent = sys.os ? T.metaAny : T.metaPhone;
   }
 }

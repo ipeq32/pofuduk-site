@@ -10,6 +10,8 @@
 const GH = 'https://github.com/ipeq32';
 const POF = `${GH}/pofuduk`, AIU = `${GH}/ai-usage`;
 const LICENSE = `${POF}/blob/main/LICENSE.md`;
+// AI Usage has no packages: GitHub's zip of the main branch holds the installers (top folder ai-usage-main/)
+const AIU_ZIP = `${AIU}/archive/refs/heads/main.zip`, AIU_VERSION = '1.2.1';
 const issue = (repo, template) => `${repo}/issues/new?template=${template}.yml`;
 
 const icon = {
@@ -21,6 +23,7 @@ const icon = {
   code: '<svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16"><path d="m7 6-4 4 4 4m6-8 4 4-4 4m-2-10-2 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   sun: '<svg class="i-sun" aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="3.4"/><path d="M10 2v1.6M10 16.4V18M2 10h1.6M16.4 10H18M4.3 4.3l1.2 1.2M14.5 14.5l1.2 1.2M4.3 15.7l1.2-1.2M14.5 5.5l1.2-1.2"/></g></svg>',
   moon: '<svg class="i-moon" aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M16.5 12.3A7 7 0 0 1 7.7 3.5a7 7 0 1 0 8.8 8.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+  ring: '<svg class="i-ring" aria-hidden="true" viewBox="0 0 40 40" width="40" height="40"><circle cx="20" cy="20" r="14" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="5"/><path d="M20 6a14 14 0 0 1 13.3 18.3" fill="none" class="i-ring-arc" stroke-width="5" stroke-linecap="round"/></svg>',
   check: '<svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 };
 
@@ -32,7 +35,7 @@ export function render(lang) {
   const home = x('/', '/en/');
   const id = {
     how: x('nasil-calisir', 'how-it-works'), features: x('ozellikler', 'features'), aiu: 'ai-usage',
-    install: x('ai-usage-kur', 'install-ai-usage'), privacy: x('guvenlik', 'privacy'),
+    pofDl: x('pofuduk-indir', 'download-pofuduk'), aiuDl: x('ai-usage-indir', 'download-ai-usage'), privacy: x('guvenlik', 'privacy'),
     download: x('indir', 'download'), support: x('destek', 'support'), faq: x('sss', 'faq'),
   };
 
@@ -42,10 +45,10 @@ export function render(lang) {
     menuOpen: x('Menüyü aç', 'Open menu'), menuClose: x('Menüyü kapat', 'Close menu'),
     toDark: x('Koyu temaya geç', 'Switch to dark theme'), toLight: x('Açık temaya geç', 'Switch to light theme'),
     copy: x('Kopyala', 'Copy'), copied: x('Kopyalandı', 'Copied'), copyFail: x('Seçip kopyala', 'Select and copy'),
-    download: x("Pofuduk'u indir", 'Download Pofuduk'), options: x('İndirme seçenekleri', 'Download options'),
-    metaMine: x('{label} · sürüm {v}{size} · ücretsiz', '{label} · version {v}{size} · free'),
-    metaAny: x('Ücretsiz · Linux, Windows ve macOS · Kaynak kodu açık', 'Free · Linux, Windows and macOS · Source on GitHub'),
-    metaPhone: x('Pofuduk bir masaüstü uygulaması: Linux, Windows ve macOS.', 'Pofuduk is a desktop app for Linux, Windows and macOS.'),
+    download: x('Pofuduk’u indir', 'Download Pofuduk'),
+    metaMine: x('Pofuduk {v} · {label}{size} · ikisi de ücretsiz', 'Pofuduk {v} · {label}{size} · both free'),
+    metaAny: x('İkisi de ücretsiz · Linux, Windows ve macOS · Kaynak kodu açık', 'Both free · Linux, Windows and macOS · Source on GitHub'),
+    metaPhone: x('İkisi de masaüstü uygulaması: Linux, Windows ve macOS.', 'Both are desktop apps for Linux, Windows and macOS.'),
     preparing: x('<b>Bu sistemin paketi hazırlanıyor.</b> Şimdilik kaynak koddan çalıştırabilirsin.', '<b>The package for this system is on its way.</b> For now you can run it from source.'),
     yours: x('Senin sistemin', 'Your system'),
     version: x('Sürüm {v}', 'Version {v}'), allReleases: x('bütün sürümler', 'all releases'),
@@ -83,8 +86,8 @@ export function render(lang) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${x('Pofuduk: masaüstünde yaşayan panda asistan · AI Usage', 'Pofuduk: a panda assistant that lives on your desktop · AI Usage')}</title>
-  <meta name="description" content="${x('Pofuduk ekranının kenarında oturan bir panda asistan: bilgisayarındaki Claude Code ya da Codex aboneliğiyle sohbet eder, izin verdiğin işleri yapar. AI Usage aboneliklerinin limitlerini tek halkada gösterir. İkisi de ücretsiz.', 'Pofuduk is a panda assistant that sits on the edge of your screen, chatting and working through the Claude Code or Codex subscription on your computer. AI Usage shows your AI subscription limits in one ring. Both are free.')}">
+  <title>${x('Pofuduk ve AI Usage: masaüstü panda asistan ve yapay zeka limit halkası', 'Pofuduk and AI Usage: a desktop panda assistant and an AI limits ring')}</title>
+  <meta name="description" content="${x('Pofuduk ekranının kenarında oturan bir panda asistan: bilgisayarındaki Claude Code ya da Codex aboneliğiyle sohbet eder, izin verdiğin işleri yapar. AI Usage aboneliklerinin limitlerini tek halkada gösterir. İkisi de ücretsiz; Linux, Windows ve macOS için indirilebilir.', 'Pofuduk is a panda assistant that sits on the edge of your screen, chatting and working through the Claude Code or Codex subscription on your computer. AI Usage shows your AI subscription limits in one ring. Both are free to download for Linux, Windows and macOS.')}">
   <meta name="theme-color" content="#fafaf7" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0a0b0a" media="(prefers-color-scheme: dark)">
   <meta property="og:title" content="Pofuduk · AI Usage">
@@ -149,15 +152,15 @@ export function render(lang) {
       <div class="hero-glow" aria-hidden="true"></div>
       <div class="wrap hero-grid">
         <div class="hero-copy">
-          <a class="badge rise" href="#${id.download}" style="--d:0"><span class="badge-dot"></span>${x('İlk sürüm: 0.1.0', 'First release: 0.1.0')}${icon.arrow}</a>
+          <a class="badge rise" href="#${id.download}" style="--d:0"><span class="badge-dot"></span>${x('İki ücretsiz uygulama: Pofuduk ve AI Usage', 'Two free apps: Pofuduk and AI Usage')}${icon.arrow}</a>
           <h1 class="display rise" style="--d:1">${x('Masaüstünde yaşayan <em>bir panda asistan.</em>', 'A panda assistant <em>that lives on your desktop.</em>')}</h1>
-          <p class="lead rise" style="--d:2">${x('Pofuduk ekranının kenarında oturur. Bilgisayarındaki Claude Code ya da Codex aboneliğiyle sohbet eder, izin verdiğin işleri yapar ve kodlama ajanın işini bitirince haber verir.', 'Pofuduk sits on the edge of your screen. It chats and works through the Claude Code or Codex subscription already on your computer, asks before it writes a file or runs a command, and tells you when your coding agent is done.')}</p>
+          <p class="lead rise" style="--d:2">${x('Pofuduk ekranının kenarında oturur. Bilgisayarındaki Claude Code ya da Codex aboneliğiyle sohbet eder, izin verdiğin işleri yapar ve kodlama ajanın işini bitirince haber verir. Yanındaki <a href="#${id.aiu}">AI Usage</a> da yapay zeka aboneliklerinde ne kadar hakkın kaldığını tek halkada gösterir.', 'Pofuduk sits on the edge of your screen. It chats and works through the Claude Code or Codex subscription already on your computer, asks before it writes a file or runs a command, and tells you when your coding agent is done. Its companion, <a href="#${id.aiu}">AI Usage</a>, shows how much of each AI subscription you have left in one ring.')}</p>
           <div class="cta-row rise" style="--d:3">
             <a class="btn btn-primary btn-lg" id="hero-download" href="#${id.download}">${icon.download}<span id="hero-download-label">${runtime.download}</span></a>
-            <a class="btn btn-subtle btn-lg" href="#${id.how}">${x('Nasıl çalışır?', 'How it works')}</a>
+            <a class="btn btn-subtle btn-lg" href="#${id.aiuDl}">${icon.download}${x('AI Usage’ı indir', 'Download AI Usage')}</a>
           </div>
           <p class="hero-meta rise" id="hero-meta" style="--d:4">${runtime.metaAny}</p>
-          ${en ? `<p class="hero-note rise" style="--d:4"><b>Heads-up:</b> the app’s menus, signs and alerts are in Turkish for now. Chat replies can be in English.</p>` : ''}
+          ${en ? `<p class="hero-note rise" style="--d:4"><b>Heads-up:</b> Pofuduk’s menus, signs and alerts are in Turkish for now; its chat replies can be in English. AI Usage comes in English.</p>` : ''}
         </div>
 
         <div class="stage rise" id="stage" style="--d:2">
@@ -323,7 +326,7 @@ export function render(lang) {
             <h2>${x('Hangi abonelikte ne kadar hakkın kaldığını <em>tek halkada gör.</em>', 'See what’s left of every AI subscription <em>in one ring.</em>')}</h2>
             <p class="lead-sm">${x('Panelde ya da tepside duran halka, en kısıtlı pencerede kalan yüzdeyi gösterir. Tıklayınca Claude’un 5 saatlik ve haftalık pencereleri, Codex’in limitleri ve OmniRoute’a bağlı hesaplar açılır.', 'A ring in your panel or tray shows what’s left in your tightest window. Click it for Claude’s 5-hour and weekly windows, Codex limits, and every account behind OmniRoute.')}</p>
             <div class="cta-row">
-              <a class="btn btn-white" href="#${id.install}">${x('AI Usage’ı kur', 'Install AI Usage')}${icon.arrow}</a>
+              <a class="btn btn-white" href="#${id.aiuDl}">${icon.download}${x('AI Usage’ı indir', 'Download AI Usage')}</a>
               <a class="btn btn-outline" href="${AIU}" rel="noopener">${icon.github}GitHub</a>
             </div>
           </div>
@@ -370,32 +373,6 @@ export function render(lang) {
           <div style="--i:2">
             <h4>${x('Yönlendiriciler', 'Routers')}</h4>
             <p>${x('OmniRoute’un kaydettiği trafik: maliyet, başarı oranı, gecikme, yedek geçişler, model ve hesap dağılımı.', 'Traffic recorded by OmniRoute: cost, success rate, latency, fallbacks, and the split by model and account.')}</p>
-          </div>
-        </div>
-
-        <div class="install reveal" id="${id.install}">
-          <div class="install-copy">
-            <h3>${x('AI Usage’ı kur', 'Install AI Usage')}</h3>
-            <p>${x('KDE Plasma 6’da panelde Plasma bileşeni olarak durur; diğer masaüstlerinde, macOS’ta ve Windows’ta tepside ikon olur. Python 3.10 ya da yenisi gerekir. Qt yoksa kurulum betiği bir kez indirir (yaklaşık 100 MB).', 'On KDE Plasma 6 it lives in the panel as a Plasma widget; on other desktops, macOS and Windows it’s a tray icon. It needs Python 3.10 or newer. If Qt is missing, the installer downloads it once (about 100 MB).')}</p>
-            <p class="small">${x('Kurmadan denemek için proje klasöründe <code>python3 -m ai_usage --demo</code>. KDE Plasma 6 Wayland’de denendi; macOS ve Windows’ta henüz denenmedi.', 'To try it without installing, run <code>python3 -m ai_usage --demo</code> in the project folder. Tested on KDE Plasma 6 Wayland; not yet tried on macOS or Windows.')}</p>
-          </div>
-          <div class="code-tabs" data-tabs>
-            <div class="seg seg-sm" role="tablist">
-              <button role="tab" aria-selected="true" data-tab="unix" type="button">${x('Linux ve macOS', 'Linux and macOS')}</button>
-              <button role="tab" aria-selected="false" data-tab="win" type="button">Windows</button>
-            </div>
-            <div class="code" data-panel="unix">
-              <pre><code><span class="t-dim">$</span> git clone https://github.com/ipeq32/ai-usage
-<span class="t-dim">$</span> cd ai-usage
-<span class="t-dim">$</span> ./install.sh</code></pre>
-              <button class="copy" type="button">${runtime.copy}</button>
-            </div>
-            <div class="code" data-panel="win" hidden>
-              <pre><code><span class="t-dim">&gt;</span> git clone https://github.com/ipeq32/ai-usage
-<span class="t-dim">&gt;</span> cd ai-usage
-<span class="t-dim">&gt;</span> powershell -ExecutionPolicy Bypass -File install.ps1</code></pre>
-              <button class="copy" type="button">${runtime.copy}</button>
-            </div>
           </div>
         </div>
 
@@ -447,45 +424,100 @@ export function render(lang) {
     <!-- download ---------------------------------------------------------------------------- -->
     <section class="section section-band" id="${id.download}">
       <div class="wrap">
-        <div class="dl-head reveal">
-          <h2>${x('Pofuduk’u <em>indir.</em>', 'Download <em>Pofuduk.</em>')}</h2>
-          <p id="dl-version">${runtime.version.replace('{v}', '0.1.0')} · <a href="${POF}/releases" rel="noopener">${runtime.allReleases}</a></p>
-        </div>
-        ${en ? '<p class="dl-lang reveal"><b>Language:</b> Pofuduk’s menus, signs and alerts are in Turkish for now. Set chat replies to English under <b>Ayarlar → Genel → Dil</b> (Settings → General → Language).</p>' : ''}
-        <div class="dl-grid reveal" id="dl-grid">
-          <div class="dl-card" data-os="windows" style="--i:0">
-            <h3>Windows <small>${x('10 ve 11', '10 and 11')}</small></h3>
-            <div class="dl-buttons">
-              <a class="btn btn-outline" data-asset="win-x64">${icon.download}x64 (.exe)</a>
-              <a class="btn btn-outline" data-asset="win-arm64">${icon.download}ARM (.exe)</a>
-            </div>
-            <p>${x('Kurulum yönetici yetkisi istemez, Başlat menüsüne ve masaüstüne kısayol ekler.', 'The installer doesn’t need admin rights and adds Start menu and desktop shortcuts.')}</p>
-            <p class="small">${x('“Windows bilgisayarınızı korudu” çıkarsa <b>Ek bilgi → Yine de çalıştır</b>.', 'If you see “Windows protected your PC”, choose <b>More info → Run anyway</b>.')}</p>
-            <p class="trial" data-trial>${x('x64 uygulaması derleme makinesinde açılıp denendi, ARM yalnızca derlendi. Kurulum gerçek bir bilgisayarda henüz denenmedi.', 'The x64 app was started and checked on the build machine; ARM was only built. The installer hasn’t been tried on a real PC yet.')}</p>
-          </div>
-          <div class="dl-card" data-os="mac" style="--i:1">
-            <h3>macOS <small>${x('Apple Silicon ve Intel', 'Apple Silicon and Intel')}</small></h3>
-            <div class="dl-buttons">
-              <a class="btn btn-outline" data-asset="mac-arm64">${icon.download}Apple Silicon (.dmg)</a>
-              <a class="btn btn-outline" data-asset="mac-x64">${icon.download}Intel (.dmg)</a>
-            </div>
-            <p>${x('Pofuduk’u Uygulamalar klasörüne sürükle. İlk açılışı macOS engellerse <b>Sistem Ayarları → Gizlilik ve Güvenlik → Yine de Aç</b>.', 'Drag Pofuduk to Applications. If macOS blocks the first launch, go to <b>System Settings → Privacy &amp; Security → Open Anyway</b>.')}</p>
-            <p class="small">${x('“Hasarlı” derse Terminal’de bir kez:', 'If it says the app is “damaged”, run this once in Terminal:')} <code>xattr -dr com.apple.quarantine /Applications/Pofuduk.app</code></p>
-            <p class="trial" data-trial>${x('Apple Silicon uygulaması derleme makinesinde açılıp denendi, Intel yalnızca derlendi. Gerçek bir Mac’te henüz denenmedi.', 'The Apple Silicon app was started and checked on the build machine; Intel was only built. Not yet tried on a real Mac.')}</p>
-          </div>
-          <div class="dl-card" data-os="linux" style="--i:2">
-            <h3>Linux <small>x86_64</small></h3>
-            <div class="dl-buttons">
-              <a class="btn btn-outline" data-asset="appimage">${icon.download}AppImage</a>
-              <a class="btn btn-outline" data-asset="deb">${icon.download}.deb</a>
-              <a class="btn btn-outline" data-asset="rpm">${icon.download}.rpm</a>
-            </div>
-            <p>${x('AppImage kurulum istemez: <code>chmod +x</code> verip çalıştır. Ubuntu ve Debian için .deb, Fedora ve openSUSE için .rpm.', 'The AppImage needs no install: <code>chmod +x</code> it and run. Use .deb on Ubuntu and Debian, .rpm on Fedora and openSUSE.')}</p>
-            <p class="small">${x('Ubuntu 24.04 ve sonrasında .deb paketini kullan; AppImage oradaki korumalı alan kısıtı yüzünden açılmayabilir.', 'On Ubuntu 24.04 and later, use the .deb; the AppImage may not start there because of sandbox restrictions.')}</p>
-            <p class="trial">${x('AppImage KDE Plasma 6’da kullanılarak denendi; .deb ve .rpm derlendi, kurulup henüz denenmedi.', 'The AppImage was tested in use on KDE Plasma 6; .deb and .rpm were built but not yet installed and tried.')}</p>
+        <div class="section-head dl-intro reveal">
+          <h2>${x('İkisini de <em>ücretsiz indir.</em>', 'Download both, <em>free.</em>')}</h2>
+          <p class="lead-sm">${x('İkisi ayrı uygulama, istediğini ya da ikisini birden kurabilirsin. Birlikte kurulunca limit uyarılarını panda verir.', 'They’re separate apps: install either one, or both. With both installed, the panda delivers the limit alerts.')}</p>
+          <div class="dl-jump">
+            <a href="#${id.pofDl}"><img src="/img/pofuduk-192.png" alt="" width="40" height="40"><span><b>Pofuduk</b><small>${x('Masaüstünde yaşayan panda asistan', 'A panda assistant on your desktop')}</small></span>${icon.arrow}</a>
+            <a href="#${id.aiuDl}">${icon.ring}<span><b>AI Usage</b><small>${x('Abonelik limitlerin tek halkada', 'Your subscription limits in one ring')}</small></span>${icon.arrow}</a>
           </div>
         </div>
-        <p class="dl-foot reveal">${x(`Paketler bir geliştirici sertifikasıyla imzalı değil; bu yüzden sistem ilk açılışta bir kez uyarır. AI Usage’ın kurulumu <a href="#${id.install}">yukarıda</a>.`, `The packages aren’t signed with a developer certificate, so your system warns once on first launch. AI Usage install steps are <a href="#${id.install}">above</a>.`)}</p>
+
+        <div class="dl-app" id="${id.pofDl}">
+          <div class="dl-head reveal">
+            <div class="dl-title"><img src="/img/pofuduk-192.png" alt="" width="48" height="48"><div><h3>Pofuduk</h3><p>${x('Masaüstünde yaşayan panda asistan', 'A panda assistant that lives on your desktop')}</p></div></div>
+            <p id="dl-version">${runtime.version.replace('{v}', '0.1.0')} · <a href="${POF}/releases" rel="noopener">${runtime.allReleases}</a></p>
+          </div>
+          ${en ? '<p class="dl-lang reveal"><b>Language:</b> Pofuduk’s menus, signs and alerts are in Turkish for now. Set chat replies to English under <b>Ayarlar → Genel → Dil</b> (Settings → General → Language).</p>' : ''}
+          <div class="dl-grid reveal" id="dl-grid">
+            <div class="dl-card" data-os="windows" style="--i:0">
+              <h4>Windows <small>${x('10 ve 11', '10 and 11')}</small></h4>
+              <div class="dl-buttons">
+                <a class="btn btn-outline" data-asset="win-x64">${icon.download}x64 (.exe)</a>
+                <a class="btn btn-outline" data-asset="win-arm64">${icon.download}ARM (.exe)</a>
+              </div>
+              <p>${x('Kurulum yönetici yetkisi istemez, Başlat menüsüne ve masaüstüne kısayol ekler.', 'The installer doesn’t need admin rights and adds Start menu and desktop shortcuts.')}</p>
+              <p class="small">${x('“Windows bilgisayarınızı korudu” çıkarsa <b>Ek bilgi → Yine de çalıştır</b>.', 'If you see “Windows protected your PC”, choose <b>More info → Run anyway</b>.')}</p>
+              <p class="trial" data-trial>${x('x64 uygulaması derleme makinesinde açılıp denendi, ARM yalnızca derlendi. Kurulum gerçek bir bilgisayarda henüz denenmedi.', 'The x64 app was started and checked on the build machine; ARM was only built. The installer hasn’t been tried on a real PC yet.')}</p>
+            </div>
+            <div class="dl-card" data-os="mac" style="--i:1">
+              <h4>macOS <small>${x('Apple Silicon ve Intel', 'Apple Silicon and Intel')}</small></h4>
+              <div class="dl-buttons">
+                <a class="btn btn-outline" data-asset="mac-arm64">${icon.download}Apple Silicon (.dmg)</a>
+                <a class="btn btn-outline" data-asset="mac-x64">${icon.download}Intel (.dmg)</a>
+              </div>
+              <p>${x('Pofuduk’u Uygulamalar klasörüne sürükle. İlk açılışı macOS engellerse <b>Sistem Ayarları → Gizlilik ve Güvenlik → Yine de Aç</b>.', 'Drag Pofuduk to Applications. If macOS blocks the first launch, go to <b>System Settings → Privacy &amp; Security → Open Anyway</b>.')}</p>
+              <p class="small">${x('“Hasarlı” derse Terminal’de bir kez:', 'If it says the app is “damaged”, run this once in Terminal:')} <code>xattr -dr com.apple.quarantine /Applications/Pofuduk.app</code></p>
+              <p class="trial" data-trial>${x('Apple Silicon uygulaması derleme makinesinde açılıp denendi, Intel yalnızca derlendi. Gerçek bir Mac’te henüz denenmedi.', 'The Apple Silicon app was started and checked on the build machine; Intel was only built. Not yet tried on a real Mac.')}</p>
+            </div>
+            <div class="dl-card" data-os="linux" style="--i:2">
+              <h4>Linux <small>x86_64</small></h4>
+              <div class="dl-buttons">
+                <a class="btn btn-outline" data-asset="appimage">${icon.download}AppImage</a>
+                <a class="btn btn-outline" data-asset="deb">${icon.download}.deb</a>
+                <a class="btn btn-outline" data-asset="rpm">${icon.download}.rpm</a>
+              </div>
+              <p>${x('AppImage kurulum istemez: <code>chmod +x</code> verip çalıştır. Ubuntu ve Debian için .deb, Fedora ve openSUSE için .rpm.', 'The AppImage needs no install: <code>chmod +x</code> it and run. Use .deb on Ubuntu and Debian, .rpm on Fedora and openSUSE.')}</p>
+              <p class="small">${x('Ubuntu 24.04 ve sonrasında .deb paketini kullan; AppImage oradaki korumalı alan kısıtı yüzünden açılmayabilir.', 'On Ubuntu 24.04 and later, use the .deb; the AppImage may not start there because of sandbox restrictions.')}</p>
+              <p class="trial">${x('AppImage KDE Plasma 6’da kullanılarak denendi; .deb ve .rpm derlendi, kurulup henüz denenmedi.', 'The AppImage was tested in use on KDE Plasma 6; .deb and .rpm were built but not yet installed and tried.')}</p>
+            </div>
+          </div>
+          <p class="dl-foot reveal">${x('Paketler bir geliştirici sertifikasıyla imzalı değil; bu yüzden sistem ilk açılışta bir kez uyarır.', 'The packages aren’t signed with a developer certificate, so your system warns once on first launch.')}</p>
+        </div>
+
+        <div class="dl-app" id="${id.aiuDl}">
+          <div class="dl-head reveal">
+            <div class="dl-title">${icon.ring}<div><h3>AI Usage</h3><p>${x('Yapay zeka aboneliklerinin limitleri tek halkada', 'Your AI subscription limits in one ring')}</p></div></div>
+            <p>${runtime.version.replace('{v}', AIU_VERSION)} · <a href="${AIU}" rel="noopener">GitHub</a></p>
+          </div>
+          <p class="dl-how reveal">${x('AI Usage bir zip ve içindeki kurulum betiğiyle gelir. Python 3.10 ya da yenisi gerekir. Uygulama kendi klasörüne kurulur, sistemin Python’una dokunmaz; Qt yoksa bir kez indirilir (yaklaşık 100 MB).', 'AI Usage comes as a zip with an install script inside. It needs Python 3.10 or newer. The app installs into its own folder and leaves your system Python alone; if Qt is missing, it’s downloaded once (about 100 MB).')}</p>
+          <div class="dl-grid reveal" id="aiu-grid">
+            <div class="dl-card" data-os="windows" style="--i:0">
+              <h4>Windows <small>${x('10 ve 11', '10 and 11')}</small></h4>
+              <div class="dl-buttons"><a class="btn btn-outline" href="${AIU_ZIP}">${icon.download}${x('AI Usage’ı indir (.zip)', 'Download AI Usage (.zip)')}</a></div>
+              <ol class="dl-steps">
+                <li>${x('Python yoksa <a href="https://www.python.org/downloads/" rel="noopener">python.org</a>’dan kur ya da: <code>winget install Python.Python.3.13</code>', 'If you don’t have Python, get it from <a href="https://www.python.org/downloads/" rel="noopener">python.org</a> or run: <code>winget install Python.Python.3.13</code>')}</li>
+                <li>${x('Zip’e sağ tıkla, <b>Tümünü ayıkla</b> de. <code>install.ps1</code> dosyasının olduğu klasörde adres çubuğuna <b>powershell</b> yazıp Enter’a bas.', 'Right-click the zip and choose <b>Extract All</b>. In the folder with <code>install.ps1</code>, type <b>powershell</b> in the address bar and press Enter.')}</li>
+                <li>${x('Açılan pencerede çalıştır:', 'In the window that opens, run:')}<div class="code code-sm"><pre><code>powershell -ExecutionPolicy Bypass -File install.ps1</code></pre><button class="copy" type="button">${runtime.copy}</button></div></li>
+              </ol>
+              <p class="small">${x('Başlat menüsüne eklenir, tepside açılır ve oturum açılışında başlar.', 'It’s added to the Start menu, opens in the tray and starts when you sign in.')}</p>
+              <p class="trial">${x('Windows’ta henüz denenmedi.', 'Not yet tried on Windows.')}</p>
+            </div>
+            <div class="dl-card" data-os="mac" style="--i:1">
+              <h4>macOS</h4>
+              <div class="dl-buttons"><a class="btn btn-outline" href="${AIU_ZIP}">${icon.download}${x('AI Usage’ı indir (.zip)', 'Download AI Usage (.zip)')}</a></div>
+              <ol class="dl-steps">
+                <li>${x('Terminal’de <code>python3 --version</code> 3.10’dan eskiyse <a href="https://www.python.org/downloads/" rel="noopener">python.org</a>’dan yenisini kur ya da: <code>brew install python</code>', 'If <code>python3 --version</code> in Terminal shows something older than 3.10, get a newer one from <a href="https://www.python.org/downloads/" rel="noopener">python.org</a> or run: <code>brew install python</code>')}</li>
+                <li>${x('Zip’i aç; Safari indirince kendisi açar.', 'Open the zip; Safari does this for you after the download.')}</li>
+                <li>${x('Terminal’de çalıştır:', 'Run in Terminal:')}<div class="code code-sm"><pre><code>cd ~/Downloads/ai-usage-main\nsh install.sh</code></pre><button class="copy" type="button">${runtime.copy}</button></div></li>
+              </ol>
+              <p class="small">${x('Oturum açılışında menü çubuğunda başlar. Hemen açmak için: <code>~/.local/bin/ai-usage</code>', 'It starts in the menu bar when you log in. To open it right away: <code>~/.local/bin/ai-usage</code>')}</p>
+              <p class="trial">${x('macOS’ta henüz denenmedi.', 'Not yet tried on macOS.')}</p>
+            </div>
+            <div class="dl-card" data-os="linux" style="--i:2">
+              <h4>Linux</h4>
+              <div class="dl-buttons"><a class="btn btn-outline" href="${AIU_ZIP}">${icon.download}${x('AI Usage’ı indir (.zip)', 'Download AI Usage (.zip)')}</a></div>
+              <ol class="dl-steps">
+                <li>${x('Python çoğu dağıtımda kurulu. Ubuntu ve Debian’da ayrıca: <code>sudo apt install python3-venv</code>', 'Most distributions already have Python. On Ubuntu and Debian, also run: <code>sudo apt install python3-venv</code>')}</li>
+                <li>${x('Zip’i aç ve çıkan <b>ai-usage-main</b> klasöründe bir terminal aç.', 'Unzip it and open a terminal in the <b>ai-usage-main</b> folder.')}</li>
+                <li>${x('Çalıştır:', 'Run:')}<div class="code code-sm"><pre><code>sh install.sh</code></pre><button class="copy" type="button">${runtime.copy}</button></div></li>
+              </ol>
+              <p class="small">${x('KDE Plasma 6’da panele bileşen olarak eklenir; diğer masaüstlerinde tepside ikon olur. GNOME’da tepsi için AppIndicator eklentisi gerekir.', 'On KDE Plasma 6 it’s added to the panel as a widget; on other desktops it’s a tray icon. GNOME needs the AppIndicator extension for the tray.')}</p>
+              <p class="trial">${x('KDE Plasma 6 Wayland’de denendi.', 'Tested on KDE Plasma 6 Wayland.')}</p>
+            </div>
+          </div>
+          <p class="dl-foot reveal">${x('Git kullanıyorsan zip yerine <code>git clone https://github.com/ipeq32/ai-usage</code>, sonra aynı komut. Kurmadan denemek için klasörde <code>python3 -m ai_usage --demo</code>. Kaldırmak için kurulum komutunun sonuna <code>--uninstall</code> ekle (Windows’ta <code>-Uninstall</code>).', 'If you use git, <code>git clone https://github.com/ipeq32/ai-usage</code> instead of the zip, then the same command. To try it without installing, run <code>python3 -m ai_usage --demo</code> in the folder. To uninstall, add <code>--uninstall</code> to the install command (<code>-Uninstall</code> on Windows).')}</p>
+        </div>
       </div>
     </section>
 
@@ -582,13 +614,13 @@ export function render(lang) {
       </div>
       <nav aria-label="Pofuduk">
         <h4>Pofuduk</h4>
-        <a href="#${id.download}">${x('İndir', 'Download')}</a>
+        <a href="#${id.pofDl}">${x('İndir', 'Download')}</a>
         <a href="${POF}/releases" rel="noopener">${x('Sürümler', 'Releases')}</a>
         <a href="${POF}" rel="noopener">GitHub</a>
       </nav>
       <nav aria-label="AI Usage">
         <h4>AI Usage</h4>
-        <a href="#${id.install}">${x('Kur', 'Install')}</a>
+        <a href="#${id.aiuDl}">${x('İndir', 'Download')}</a>
         <a href="${AIU}" rel="noopener">GitHub</a>
       </nav>
       <nav aria-label="${x('Destek', 'Support')}">

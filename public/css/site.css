@@ -423,14 +423,38 @@ sup a { text-decoration: none; padding: 0 2px; }
 .trust-foot { margin-top: 28px; color: var(--ink-muted); font-size: 15px; }
 
 /* download -------------------------------------------------------------------------------------- */
-.dl-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 40px; }
+.dl-intro { max-width: none; margin-bottom: 64px; }
+.dl-intro .lead-sm { max-width: 40em; }
+.dl-jump { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.dl-jump a { text-decoration: none; display: flex; align-items: center; gap: 14px; padding: 12px 18px 12px 12px; border-radius: var(--r-lg); background: var(--card); box-shadow: inset 0 0 0 1px var(--hair); color: var(--ink-strong); transition: box-shadow .2s, transform .2s var(--ease); }
+.dl-jump a:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px var(--hair-strong), 0 14px 30px -22px rgb(0 0 0 / .5); }
+.dl-jump a > svg:last-child { color: var(--ink-subtle); margin-left: 6px; }
+.dl-jump b { display: block; font: 500 18px/1.2 var(--display); letter-spacing: -.01em; }
+.dl-jump small { display: block; margin-top: 2px; font-size: 13.5px; color: var(--ink-subtle); }
+.dl-jump img, .dl-jump .i-ring { width: 40px; height: 40px; flex: none; }
+.i-ring { color: var(--ink-strong); }
+.i-ring .i-ring-arc { stroke: var(--warn); }
+.dl-app + .dl-app { margin-top: 88px; padding-top: 64px; border-top: 1px solid var(--hair); }
+.dl-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 32px; }
+.dl-title { display: flex; align-items: center; gap: 16px; }
+.dl-title img, .dl-title .i-ring { width: 48px; height: 48px; flex: none; }
+.dl-title h3 { font-size: clamp(28px, 3vw, 36px); line-height: 1.1; letter-spacing: -.02em; }
+.dl-title p { margin: 4px 0 0; font-size: 15px; color: var(--ink-muted); }
+.dl-how { margin: -12px 0 28px; max-width: 48em; font-size: 15.5px; color: var(--ink-muted); }
+.dl-steps { list-style: none; counter-reset: step; display: grid; gap: 12px; margin: 0 0 16px; padding: 0; font-size: 14.5px; color: var(--ink-muted); }
+.dl-steps li { position: relative; padding-left: 32px; counter-increment: step; min-width: 0; }
+.dl-steps li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: 50%; font: 600 12px/22px var(--font); text-align: center; color: var(--primary-text); background: var(--primary-tint); box-shadow: inset 0 0 0 1px var(--primary-ring); }
+.dl-steps .code { margin-top: 8px; }
+/* commands never wrap (a break after a hyphen would split a flag); the copy button sits in a top band */
+.code.code-sm pre { padding: 38px 14px 12px; font-size: 12.5px; white-space: pre; overflow-x: auto; }
+.code.code-sm .copy { top: 6px; right: 6px; padding: 6px 8px; font-size: 11.5px; }
 .dl-head p { margin: 0; color: var(--ink-subtle); font-size: 15px; }
 .dl-lang { margin: -16px 0 28px; padding: 12px 16px; border-radius: var(--r-md); font-size: 14.5px; color: var(--ink); background: var(--raised); box-shadow: inset 0 0 0 1px var(--hair); }
 .dl-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
 .dl-card { display: flex; flex-direction: column; padding: 28px; border-radius: var(--r-lg); background: var(--card); box-shadow: inset 0 0 0 1px var(--hair); transition: box-shadow .3s; min-width: 0; }
 .dl-card.is-yours { box-shadow: inset 0 0 0 1.5px var(--primary), 0 24px 60px -36px color-mix(in oklab, var(--primary) 60%, transparent); }
-.dl-card h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin-bottom: 18px; font-size: 24px; }
-.dl-card h3 small { font: 400 14px/1 var(--font); color: var(--ink-subtle); }
+.dl-card h4 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin-bottom: 18px; font-size: 24px; }
+.dl-card h4 small { font: 400 14px/1 var(--font); color: var(--ink-subtle); }
 .yours { font: 600 11px/1 var(--font); letter-spacing: .04em; text-transform: uppercase; color: var(--on-primary); background: var(--primary); padding: 5px 8px; border-radius: var(--r-full); align-self: center; }
 .dl-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
 .dl-card.is-yours .dl-buttons .btn:first-child { background: var(--primary); color: var(--on-primary); box-shadow: none; }

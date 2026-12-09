@@ -37,6 +37,10 @@ npm run build        # panda, yazı tipleri, görüntüler ve sayfalar
 
 `js/site.js` açılışta GitHub'dan son sürümü (`releases/latest`) sorar ve düğmeleri oradaki dosyalarla doldurur; ziyaretçinin sistemine uyan kart ve hero düğmesi seçilir. Sorgu cevap vermezse (depo private, çevrimdışı, istek sınırı) `FALLBACK_TAG` sürümünün dosya adlarına bağlanır. Yeni bir sürüm çıkınca bir şey değiştirmek gerekmez; yalnızca dosya adlarının biçimi değişirse `ASSETS` ve `FALLBACK` güncellenir.
 
+### AI Usage
+
+AI Usage'ın derlenmiş paketi yok. İndirme kartları GitHub'ın `main` dalı için verdiği zip'e (`ai-usage-main.zip`) bağlanır; içindeki `install.sh` / `install.ps1` kurar. Sürüm etiketi (`AIU_VERSION`) ve zip adresi `src/site/page.mjs`'in başında. AI Usage'ın sürümü değişince oradaki sayıyı da güncelle.
+
 ## Yayına alma
 
 Depolar public. Kalan sıra: `v0.1.0` taslak sürümü GitHub'da yayımlanır, sonra site yayına alınır. Sürüm yayımlanana kadar indirme bağlantıları 404 verir.
