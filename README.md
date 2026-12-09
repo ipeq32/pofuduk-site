@@ -35,15 +35,13 @@ npm run build        # panda, yazı tipleri, görüntüler ve sayfalar
 
 ## İndirme bağlantıları
 
-`js/site.js` açılışta GitHub'dan son sürümü (`releases/latest`) sorar ve düğmeleri oradaki dosyalarla doldurur; ziyaretçinin sistemine uyan kart ve hero düğmesi seçilir. Sorgu cevap vermezse (depo private, çevrimdışı, istek sınırı) `FALLBACK_TAG` sürümünün dosya adlarına bağlanır. Yeni bir sürüm çıkınca bir şey değiştirmek gerekmez; yalnızca dosya adlarının biçimi değişirse `ASSETS` ve `FALLBACK` güncellenir.
+`js/site.js` açılışta her iki deponun GitHub'daki son sürümünü (`releases/latest`) sorar ve düğmeleri oradaki dosyalarla doldurur; ziyaretçinin sistemine uyan kart ve hero düğmesi seçilir. Her uygulamanın ayarı `APPS` listesindedir: depo, yedek sürüm etiketi (`tag`), dosya adı kalıpları (`assets`) ve yedek dosya adları (`fallback`). Sorgu cevap vermezse (çevrimdışı, istek sınırı, henüz yayımlanmış sürüm yok) yedek etiketin dosya adlarına bağlanır. Yeni bir sürüm çıkınca bir şey değiştirmek gerekmez; yalnızca dosya adlarının biçimi değişirse `assets` ve `fallback` güncellenir. Sayfada sunucunun yazdığı sürüm numaraları (`src/site/page.mjs`'in başındaki `POF_VERSION` ve `AIU_VERSION`) yalnızca ilk anda görünür.
 
-### AI Usage
-
-AI Usage'ın derlenmiş paketi yok. İndirme kartları GitHub'ın `main` dalı için verdiği zip'e (`ai-usage-main.zip`) bağlanır; içindeki `install.sh` / `install.ps1` kurar. Sürüm etiketi (`AIU_VERSION`) ve zip adresi `src/site/page.mjs`'in başında. AI Usage'ın sürümü değişince oradaki sayıyı da güncelle.
+Her kartın altındaki deneme satırı, o paketin gerçekten nerede denendiğini yazar. Paketler yeniden derlenip başka yerde denendikçe güncelle; denenmemiş bir şeyi denenmiş gibi yazma.
 
 ## Yayına alma
 
-Depolar public. Kalan sıra: `v0.1.0` taslak sürümü GitHub'da yayımlanır, sonra site yayına alınır. Sürüm yayımlanana kadar indirme bağlantıları 404 verir.
+Depolar public. Kalan sıra: Pofuduk `v0.1.0` ve AI Usage `v1.3.0` taslak sürümleri GitHub'da yayımlanır, sonra site yayına alınır. Sürümler yayımlanana kadar indirme bağlantıları 404 verir.
 
 Alan adı belli olunca `src/site/page.mjs` içindeki `og:image` ve `hreflang` bağlantılarını tam adrese çevir.
 

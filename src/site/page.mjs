@@ -10,8 +10,8 @@
 const GH = 'https://github.com/ipeq32';
 const POF = `${GH}/pofuduk`, AIU = `${GH}/ai-usage`;
 const LICENSE = `${POF}/blob/main/LICENSE.md`;
-// AI Usage has no packages: GitHub's zip of the main branch holds the installers (top folder ai-usage-main/)
-const AIU_ZIP = `${AIU}/archive/refs/heads/main.zip`, AIU_VERSION = '1.2.1';
+// shown until GitHub's release list answers; js/site.js (APPS) has the matching fallback tags
+const POF_VERSION = '0.1.0', AIU_VERSION = '1.3.0';
 const issue = (repo, template) => `${repo}/issues/new?template=${template}.yml`;
 
 const icon = {
@@ -157,7 +157,7 @@ export function render(lang) {
           <p class="lead rise" style="--d:2">${x('Pofuduk ekranının kenarında oturur. Bilgisayarındaki Claude Code ya da Codex aboneliğiyle sohbet eder, izin verdiğin işleri yapar ve kodlama ajanın işini bitirince haber verir. Yanındaki <a href="#${id.aiu}">AI Usage</a> da yapay zeka aboneliklerinde ne kadar hakkın kaldığını tek halkada gösterir.', 'Pofuduk sits on the edge of your screen. It chats and works through the Claude Code or Codex subscription already on your computer, asks before it writes a file or runs a command, and tells you when your coding agent is done. Its companion, <a href="#${id.aiu}">AI Usage</a>, shows how much of each AI subscription you have left in one ring.')}</p>
           <div class="cta-row rise" style="--d:3">
             <a class="btn btn-primary btn-lg" id="hero-download" href="#${id.download}">${icon.download}<span id="hero-download-label">${runtime.download}</span></a>
-            <a class="btn btn-subtle btn-lg" href="#${id.aiuDl}">${icon.download}${x('AI Usage’ı indir', 'Download AI Usage')}</a>
+            <a class="btn btn-subtle btn-lg" id="hero-aiu" href="#${id.aiuDl}">${icon.download}${x('AI Usage’ı indir', 'Download AI Usage')}</a>
           </div>
           <p class="hero-meta rise" id="hero-meta" style="--d:4">${runtime.metaAny}</p>
           ${en ? `<p class="hero-note rise" style="--d:4"><b>Heads-up:</b> Pofuduk’s menus, signs and alerts are in Turkish for now; its chat replies can be in English. AI Usage comes in English.</p>` : ''}
@@ -419,7 +419,7 @@ export function render(lang) {
         <div class="dl-app" id="${id.pofDl}">
           <div class="dl-head reveal">
             <div class="dl-title"><img src="/img/pofuduk-192.png" alt="" width="48" height="48"><div><h3>Pofuduk</h3><p>${x('Masaüstünde yaşayan panda asistan', 'A panda assistant that lives on your desktop')}</p></div></div>
-            <p id="dl-version">${runtime.version.replace('{v}', '0.1.0')} · <a href="${POF}/releases" rel="noopener">${runtime.allReleases}</a></p>
+            <p id="dl-version">${runtime.version.replace('{v}', POF_VERSION)} · <a href="${POF}/releases" rel="noopener">${runtime.allReleases}</a></p>
           </div>
           ${en ? '<p class="dl-lang reveal"><b>Language:</b> Pofuduk’s menus, signs and alerts are in Turkish for now. Set chat replies to English under <b>Ayarlar → Genel → Dil</b> (Settings → General → Language).</p>' : ''}
           <div class="dl-grid reveal" id="dl-grid">
@@ -461,45 +461,40 @@ export function render(lang) {
         <div class="dl-app" id="${id.aiuDl}">
           <div class="dl-head reveal">
             <div class="dl-title">${icon.ring}<div><h3>AI Usage</h3><p>${x('Yapay zeka aboneliklerinin limitleri tek halkada', 'Your AI subscription limits in one ring')}</p></div></div>
-            <p>${runtime.version.replace('{v}', AIU_VERSION)} · <a href="${AIU}" rel="noopener">GitHub</a></p>
+            <p id="aiu-version">${runtime.version.replace('{v}', AIU_VERSION)} · <a href="${AIU}/releases" rel="noopener">${runtime.allReleases}</a></p>
           </div>
-          <p class="dl-how reveal">${x('AI Usage bir zip ve içindeki kurulum betiğiyle gelir. Python 3.10 ya da yenisi gerekir. Uygulama kendi klasörüne kurulur, sistemin Python’una dokunmaz; Qt yoksa bir kez indirilir (yaklaşık 100 MB).', 'AI Usage comes as a zip with an install script inside. It needs Python 3.10 or newer. The app installs into its own folder and leaves your system Python alone; if Qt is missing, it’s downloaded once (about 100 MB).')}</p>
           <div class="dl-grid reveal" id="aiu-grid">
             <div class="dl-card" data-os="windows" style="--i:0">
               <h4>Windows <small>${x('10 ve 11', '10 and 11')}</small></h4>
-              <div class="dl-buttons"><a class="btn btn-outline" href="${AIU_ZIP}">${icon.download}${x('AI Usage’ı indir (.zip)', 'Download AI Usage (.zip)')}</a></div>
-              <ol class="dl-steps">
-                <li>${x('Python yoksa <a href="https://www.python.org/downloads/" rel="noopener">python.org</a>’dan kur ya da: <code>winget install Python.Python.3.13</code>', 'If you don’t have Python, get it from <a href="https://www.python.org/downloads/" rel="noopener">python.org</a> or run: <code>winget install Python.Python.3.13</code>')}</li>
-                <li>${x('Zip’e sağ tıkla, <b>Tümünü ayıkla</b> de. <code>install.ps1</code> dosyasının olduğu klasörde adres çubuğuna <b>powershell</b> yazıp Enter’a bas.', 'Right-click the zip and choose <b>Extract All</b>. In the folder with <code>install.ps1</code>, type <b>powershell</b> in the address bar and press Enter.')}</li>
-                <li>${x('Açılan pencerede çalıştır:', 'In the window that opens, run:')}<div class="code code-sm"><pre><code>powershell -ExecutionPolicy Bypass -File install.ps1</code></pre><button class="copy" type="button">${runtime.copy}</button></div></li>
-              </ol>
-              <p class="small">${x('Başlat menüsüne eklenir, tepside açılır ve oturum açılışında başlar.', 'It’s added to the Start menu, opens in the tray and starts when you sign in.')}</p>
-              <p class="trial">${x('Windows’ta henüz denenmedi.', 'Not yet tried on Windows.')}</p>
+              <div class="dl-buttons">
+                <a class="btn btn-outline" data-asset="win-x64">${icon.download}x64 (.exe)</a>
+              </div>
+              <p>${x('Kurulum yönetici yetkisi istemez. Başlat menüsüne eklenir, istersen oturum açılışında tepside başlar.', 'The installer doesn’t need admin rights. It adds a Start menu entry and, if you like, starts in the tray when you sign in.')}</p>
+              <p class="small">${x('“Windows bilgisayarınızı korudu” çıkarsa <b>Ek bilgi → Yine de çalıştır</b>.', 'If you see “Windows protected your PC”, choose <b>More info → Run anyway</b>.')}</p>
+              <p class="trial" data-trial>${x('Kurulum programı derleme makinesinde (Windows Server) sessizce kuruldu, uygulama açılıp denendi; Başlat menüsü ve oturum açılışı girişleri denetlendi, kaldırma hepsini sildi. Gerçek bir Windows bilgisayarda henüz denenmedi.', 'The installer ran silently on the build machine (Windows Server) and the app was started and checked; the Start menu entry and the sign-in item were checked, and uninstalling removed them all. Not yet tried on a real PC.')}</p>
             </div>
             <div class="dl-card" data-os="mac" style="--i:1">
-              <h4>macOS</h4>
-              <div class="dl-buttons"><a class="btn btn-outline" href="${AIU_ZIP}">${icon.download}${x('AI Usage’ı indir (.zip)', 'Download AI Usage (.zip)')}</a></div>
-              <ol class="dl-steps">
-                <li>${x('Terminal’de <code>python3 --version</code> 3.10’dan eskiyse <a href="https://www.python.org/downloads/" rel="noopener">python.org</a>’dan yenisini kur ya da: <code>brew install python</code>', 'If <code>python3 --version</code> in Terminal shows something older than 3.10, get a newer one from <a href="https://www.python.org/downloads/" rel="noopener">python.org</a> or run: <code>brew install python</code>')}</li>
-                <li>${x('Zip’i aç; Safari indirince kendisi açar.', 'Open the zip; Safari does this for you after the download.')}</li>
-                <li>${x('Terminal’de çalıştır:', 'Run in Terminal:')}<div class="code code-sm"><pre><code>cd ~/Downloads/ai-usage-main\nsh install.sh</code></pre><button class="copy" type="button">${runtime.copy}</button></div></li>
-              </ol>
-              <p class="small">${x('Oturum açılışında menü çubuğunda başlar. Hemen açmak için: <code>~/.local/bin/ai-usage</code>', 'It starts in the menu bar when you log in. To open it right away: <code>~/.local/bin/ai-usage</code>')}</p>
-              <p class="trial">${x('macOS’ta henüz denenmedi.', 'Not yet tried on macOS.')}</p>
+              <h4>macOS <small>${x('14 ve sonrası', '14 and later')}</small></h4>
+              <div class="dl-buttons">
+                <a class="btn btn-outline" data-asset="mac-arm64">${icon.download}Apple Silicon (.dmg)</a>
+                <a class="btn btn-outline" data-asset="mac-x64">${icon.download}Intel (.dmg)</a>
+              </div>
+              <p>${x('AI Usage’ı Uygulamalar klasörüne sürükle; menü çubuğunda çalışır. İlk açılışı macOS engellerse <b>Sistem Ayarları → Gizlilik ve Güvenlik → Yine de Aç</b>.', 'Drag AI Usage to Applications; it lives in the menu bar. If macOS blocks the first launch, go to <b>System Settings → Privacy &amp; Security → Open Anyway</b>.')}</p>
+              <p class="trial" data-trial>${x('İki paket de derleme makinesinde (Apple Silicon ve Intel) Uygulamalar klasörüne kurulup açıldı ve denendi. Gerçek bir Mac’te henüz denenmedi.', 'Both packages were installed to Applications, started and checked on the build machines (Apple Silicon and Intel). Not yet tried on a real Mac.')}</p>
             </div>
             <div class="dl-card" data-os="linux" style="--i:2">
-              <h4>Linux</h4>
-              <div class="dl-buttons"><a class="btn btn-outline" href="${AIU_ZIP}">${icon.download}${x('AI Usage’ı indir (.zip)', 'Download AI Usage (.zip)')}</a></div>
-              <ol class="dl-steps">
-                <li>${x('Python çoğu dağıtımda kurulu. Ubuntu ve Debian’da ayrıca: <code>sudo apt install python3-venv</code>', 'Most distributions already have Python. On Ubuntu and Debian, also run: <code>sudo apt install python3-venv</code>')}</li>
-                <li>${x('Zip’i aç ve çıkan <b>ai-usage-main</b> klasöründe bir terminal aç.', 'Unzip it and open a terminal in the <b>ai-usage-main</b> folder.')}</li>
-                <li>${x('Çalıştır:', 'Run:')}<div class="code code-sm"><pre><code>sh install.sh</code></pre><button class="copy" type="button">${runtime.copy}</button></div></li>
-              </ol>
-              <p class="small">${x('KDE Plasma 6’da panele bileşen olarak eklenir; diğer masaüstlerinde tepside ikon olur. GNOME’da tepsi için AppIndicator eklentisi gerekir.', 'On KDE Plasma 6 it’s added to the panel as a widget; on other desktops it’s a tray icon. GNOME needs the AppIndicator extension for the tray.')}</p>
-              <p class="trial">${x('KDE Plasma 6 Wayland’de denendi.', 'Tested on KDE Plasma 6 Wayland.')}</p>
+              <h4>Linux <small>x86_64</small></h4>
+              <div class="dl-buttons">
+                <a class="btn btn-outline" data-asset="appimage">${icon.download}AppImage</a>
+                <a class="btn btn-outline" data-asset="deb">${icon.download}.deb</a>
+                <a class="btn btn-outline" data-asset="rpm">${icon.download}.rpm</a>
+              </div>
+              <p>${x('AppImage kurulum istemez: <code>chmod +x</code> verip çalıştır. Ubuntu ve Debian için .deb, Fedora için .rpm. Ubuntu 22.04, Debian 12 ya da daha yenisi gerekir.', 'The AppImage needs no install: <code>chmod +x</code> it and run. Use .deb on Ubuntu and Debian, .rpm on Fedora. Needs Ubuntu 22.04, Debian 12 or newer.')}</p>
+              <p class="small">${x('Paketler tepside bir ikonla çalışır; GNOME’da bunun için AppIndicator eklentisi gerekir. KDE Plasma’nın panel bileşeni için kaynak koddan kurulum gerekir (aşağıda).', 'The packages run as a tray icon; on GNOME that needs the AppIndicator extension. For the KDE Plasma panel widget, install from source (below).')}</p>
+              <p class="trial" data-trial>${x('.deb temiz Ubuntu 22.04, 24.04 ve Debian 12’ye, .rpm Fedora 41’e kurulup açıldı; AppImage derleme makinesinde açıldı. Hepsi sanal ekranda denendi, gerçek bir masaüstünde henüz değil.', 'The .deb was installed and started on clean Ubuntu 22.04, 24.04 and Debian 12, the .rpm on Fedora 41; the AppImage was started on the build machine. All on a virtual screen, not yet on a real desktop.')}</p>
             </div>
           </div>
-          <p class="dl-foot reveal">${x('Git kullanıyorsan zip yerine <code>git clone https://github.com/ipeq32/ai-usage</code>, sonra aynı komut. Kurmadan denemek için klasörde <code>python3 -m ai_usage --demo</code>. Kaldırmak için kurulum komutunun sonuna <code>--uninstall</code> ekle (Windows’ta <code>-Uninstall</code>).', 'If you use git, <code>git clone https://github.com/ipeq32/ai-usage</code> instead of the zip, then the same command. To try it without installing, run <code>python3 -m ai_usage --demo</code> in the folder. To uninstall, add <code>--uninstall</code> to the install command (<code>-Uninstall</code> on Windows).')}</p>
+          <p class="dl-foot reveal">${x('Paketler bir geliştirici sertifikasıyla imzalı değil; bu yüzden sistem ilk açılışta bir kez uyarır. Kaynak koddan kurmak için (Python 3.10+, KDE Plasma bileşeni dahil): <code>git clone https://github.com/ipeq32/ai-usage</code>, sonra klasörde <code>./install.sh</code>.', 'The packages aren’t signed with a developer certificate, so your system warns once on first launch. To install from source (Python 3.10+, includes the KDE Plasma widget): <code>git clone https://github.com/ipeq32/ai-usage</code>, then <code>./install.sh</code> in the folder.')}</p>
         </div>
       </div>
     </section>
@@ -566,6 +561,10 @@ export function render(lang) {
           <details>
             <summary>${x('Hangi aboneliklerle çalışır?', 'Which subscriptions does it work with?')}</summary>
             <p>${x('Claude Pro ya da Max (Claude Code ile), ChatGPT (Codex ile) ve Google hesabı ya da Google AI Pro (Gemini CLI ile, deneysel). Programın kurulu ve giriş yapılmış olması yeterli; modeli sohbetin altındaki çipten değiştirebilirsin.', 'Claude Pro or Max (through Claude Code), ChatGPT (through Codex), and a Google account or Google AI Pro (through Gemini CLI, experimental). The tool just needs to be installed and signed in; switch models from the chip under the chat.')}</p>
+          </details>
+          <details>
+            <summary>${x('Terminal kullanmam gerekir mi? Claude’u masaüstü uygulamasından kullanıyorum.', 'Do I need the terminal? I use Claude in the desktop app.')}</summary>
+            <p>${x('Hayır, ikisi de normal bir uygulama gibi açılır. Claude aboneliğini kullanmak için ikisi de bilgisayarındaki Claude Code’dan yararlanır: Pofuduk onunla sohbet eder, AI Usage limitini onun girişiyle okur. Bu yüzden Claude Code’un kurulu ve bir kez giriş yapılmış olması gerekir. Limit hesabına bağlı olduğu için masaüstü uygulamasında ve claude.ai’de sohbet ettikçe AI Usage’ın halkası da dolar. Masaüstü uygulamasındaki sıradan sohbetler Claude Code’un kayıtlarına yazılmaz; bu yüzden tokenları sayılmaz ve bittiklerinde haber verilmez.', 'No, both open like any other app. To use your Claude subscription, both rely on Claude Code on your computer: Pofuduk chats through it, and AI Usage reads your limits with its sign-in. So Claude Code needs to be installed and signed in once. Limits belong to your account, so chatting in the desktop app or on claude.ai fills AI Usage’s ring too. Ordinary chats in the desktop app aren’t written to Claude Code’s logs, so their tokens aren’t counted and you aren’t told when they finish.')}</p>
           </details>
           <details>
             <summary>${x('Bir mesaj aboneliğimden ne kadar harcar?', 'How much of my subscription does a message use?')}</summary>

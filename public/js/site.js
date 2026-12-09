@@ -126,21 +126,35 @@ for (const btn of $$('.copy')) {
 }
 
 // ---- downloads --------------------------------------------------------------------------------
-// The buttons are filled from the latest GitHub release. Until that answers (or if it cannot,
-// e.g. offline or rate limited) they point at the files of FALLBACK_TAG, named the way the
-// packaging workflow names them.
-const REPO = 'ipeq32/pofuduk';
-const FALLBACK_TAG = 'v0.1.0';
-const ASSETS = {
-  'win-x64': /-win-x64\.exe$/i, 'win-arm64': /-win-arm64\.exe$/i,
-  'mac-arm64': /-mac-arm64\.dmg$/i, 'mac-x64': /-mac-x64\.dmg$/i,
-  appimage: /-linux-x86_64\.AppImage$/i, deb: /-linux-amd64\.deb$/i, rpm: /-linux-x86_64\.rpm$/i,
-};
-const FALLBACK = (v) => ({
-  'win-x64': `Pofuduk-${v}-win-x64.exe`, 'win-arm64': `Pofuduk-${v}-win-arm64.exe`,
-  'mac-arm64': `Pofuduk-${v}-mac-arm64.dmg`, 'mac-x64': `Pofuduk-${v}-mac-x64.dmg`,
-  appimage: `Pofuduk-${v}-linux-x86_64.AppImage`, deb: `Pofuduk-${v}-linux-amd64.deb`, rpm: `Pofuduk-${v}-linux-x86_64.rpm`,
-});
+// Each app's buttons are filled from its latest GitHub release. Until that answers (or if it
+// cannot: offline, rate limited, no release yet) they point at the files of the app's fallback
+// tag, named the way its packaging workflow names them.
+const APPS = [
+  {
+    repo: 'ipeq32/pofuduk', tag: 'v0.1.0', grid: '#dl-grid', version: '#dl-version', hero: '#hero-download', meta: true,
+    assets: {
+      'win-x64': /-win-x64\.exe$/i, 'win-arm64': /-win-arm64\.exe$/i,
+      'mac-arm64': /-mac-arm64\.dmg$/i, 'mac-x64': /-mac-x64\.dmg$/i,
+      appimage: /-linux-x86_64\.AppImage$/i, deb: /-linux-amd64\.deb$/i, rpm: /-linux-x86_64\.rpm$/i,
+    },
+    fallback: (v) => ({
+      'win-x64': `Pofuduk-${v}-win-x64.exe`, 'win-arm64': `Pofuduk-${v}-win-arm64.exe`,
+      'mac-arm64': `Pofuduk-${v}-mac-arm64.dmg`, 'mac-x64': `Pofuduk-${v}-mac-x64.dmg`,
+      appimage: `Pofuduk-${v}-linux-x86_64.AppImage`, deb: `Pofuduk-${v}-linux-amd64.deb`, rpm: `Pofuduk-${v}-linux-x86_64.rpm`,
+    }),
+  },
+  {
+    repo: 'ipeq32/ai-usage', tag: 'v1.3.0', grid: '#aiu-grid', version: '#aiu-version', hero: '#hero-aiu', meta: false,
+    assets: {
+      'win-x64': /-win-x64\.exe$/i, 'mac-arm64': /-mac-arm64\.dmg$/i, 'mac-x64': /-mac-x64\.dmg$/i,
+      appimage: /-linux-x86_64\.AppImage$/i, deb: /-linux-amd64\.deb$/i, rpm: /-linux-x86_64\.rpm$/i,
+    },
+    fallback: (v) => ({
+      'win-x64': `AI-Usage-${v}-win-x64.exe`, 'mac-arm64': `AI-Usage-${v}-mac-arm64.dmg`, 'mac-x64': `AI-Usage-${v}-mac-x64.dmg`,
+      appimage: `AI-Usage-${v}-linux-x86_64.AppImage`, deb: `AI-Usage-${v}-linux-amd64.deb`, rpm: `AI-Usage-${v}-linux-x86_64.rpm`,
+    }),
+  },
+];
 const mb = (n) => n ? ` · ${(n / 1048576).toFixed(0)} MB` : '';
 
 async function detectSystem() {
@@ -149,57 +163,61 @@ async function detectSystem() {
   const os = /Windows/i.test(ua) ? 'windows' : /Macintosh|Mac OS X/i.test(ua) ? 'mac' : /Linux|X11|CrOS/i.test(ua) ? 'linux' : null;
   let arch = '';
   try { arch = (await navigator.userAgentData?.getHighEntropyValues?.(['architecture']))?.architecture || ''; } catch { /* not offered */ }
-  const pick = os === 'windows' ? (arch === 'arm' ? 'win-arm64' : 'win-x64')
-    : os === 'mac' ? (arch === 'x86' ? 'mac-x64' : 'mac-arm64')
-    : os === 'linux' ? 'appimage' : null;
-  return { os, pick };
+  // in order of preference: an app without a Windows ARM build gets its x64 one (Windows runs it)
+  const picks = os === 'windows' ? (arch === 'arm' ? ['win-arm64', 'win-x64'] : ['win-x64'])
+    : os === 'mac' ? (arch === 'x86' ? ['mac-x64'] : ['mac-arm64'])
+    : os === 'linux' ? ['appimage'] : [];
+  return { os, picks };
 }
 
-function applyDownloads(release, sys) {
+function applyDownloads(app, release, sys) {
+  const grid = $(app.grid);
+  if (!grid) return;
   const version = release.tag.replace(/^v/, '');
-  for (const a of $$('[data-asset]')) {
+  for (const a of $$('[data-asset]', grid)) {
     const asset = release.files[a.dataset.asset];
     if (!asset) { a.remove(); continue; }
     a.href = asset.url;
     a.setAttribute('download', '');
     a.title = asset.name + mb(asset.size);
   }
-  for (const card of $$('.dl-card', $('#dl-grid'))) {
-    if (!$('[data-asset]', card)) {
+  for (const card of $$('.dl-card', grid)) {
+    if (!$('[data-asset]', card) && $('.dl-buttons', card)) {
       $('.dl-buttons', card).outerHTML = `<p class="small">${T.preparing}</p>`;
       $('[data-trial]', card)?.remove();
     }
-  }
-  // the visitor's system, in both apps' grids
-  for (const card of $$('.dl-card[data-os]')) {
-    if (card.dataset.os !== sys.os) continue;
-    card.classList.add('is-yours');
-    if (!$('.yours', card)) {
-      const tag = document.createElement('span');
-      tag.className = 'yours'; tag.textContent = T.yours;
-      $('h4', card).append(tag);
+    if (card.dataset.os === sys.os) {
+      card.classList.add('is-yours');
+      if (!$('.yours', card)) {
+        const tag = document.createElement('span');
+        tag.className = 'yours'; tag.textContent = T.yours;
+        $('h4', card).append(tag);
+      }
     }
   }
-  $('#dl-version').innerHTML = `${fill(T.version, { v: version })} · <a href="https://github.com/${REPO}/releases" rel="noopener">${T.allReleases}</a>`;
-  const hero = $('#hero-download'), meta = $('#hero-meta');
-  const mine = sys.pick && release.files[sys.pick];
+  const versionEl = $(app.version);
+  if (versionEl) versionEl.innerHTML = `${fill(T.version, { v: version })} · <a href="https://github.com/${app.repo}/releases" rel="noopener">${T.allReleases}</a>`;
+  const hero = $(app.hero);
+  const pick = sys.picks.find(key => release.files[key]);
+  const mine = pick && release.files[pick];
   if (mine) {
     hero.href = mine.url; hero.setAttribute('download', '');
-    $('#hero-download-label').textContent = T.download;
-    meta.textContent = fill(T.metaMine, { label: T.labels[sys.pick], v: version, size: mb(mine.size) });
   } else {
-    hero.href = `#${$('#dl-grid').closest('.dl-app').id}`; hero.removeAttribute('download');
-    $('#hero-download-label').textContent = T.download;
-    meta.textContent = sys.os ? T.metaAny : T.metaPhone;
+    hero.href = `#${grid.closest('.dl-app').id}`; hero.removeAttribute('download');
+  }
+  if (app.meta) {
+    const meta = $('#hero-meta');
+    meta.textContent = mine ? fill(T.metaMine, { label: T.labels[pick], v: version, size: mb(mine.size) })
+      : sys.os ? T.metaAny : T.metaPhone;
   }
 }
 
-async function latestRelease() {
-  const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { accept: 'application/vnd.github+json' } });
+async function latestRelease(app) {
+  const res = await fetch(`https://api.github.com/repos/${app.repo}/releases/latest`, { headers: { accept: 'application/vnd.github+json' } });
   if (!res.ok) throw new Error(`GitHub ${res.status}`);
   const json = await res.json();
   const files = {};
-  for (const [key, re] of Object.entries(ASSETS)) {
+  for (const [key, re] of Object.entries(app.assets)) {
     const a = json.assets?.find(x => re.test(x.name));
     if (a) files[key] = { name: a.name, url: a.browser_download_url, size: a.size };
   }
@@ -208,15 +226,19 @@ async function latestRelease() {
 
 (async () => {
   const sys = await detectSystem();
-  const v = FALLBACK_TAG.replace(/^v/, '');
-  const fallback = { tag: FALLBACK_TAG, files: Object.fromEntries(Object.entries(FALLBACK(v)).map(([k, name]) => [k, { name, url: `https://github.com/${REPO}/releases/download/${FALLBACK_TAG}/${name}` }])) };
-  // the fallback first, so the buttons work at once; the live list only replaces it when it has files
-  const keep = $('#dl-grid').innerHTML;
-  applyDownloads(fallback, sys);
-  try {
-    const live = await latestRelease();
-    if (Object.keys(live.files).length) { $('#dl-grid').innerHTML = keep; applyDownloads(live, sys); }
-  } catch { /* the fallback stays */ }
+  await Promise.all(APPS.map(async (app) => {
+    const grid = $(app.grid);
+    if (!grid) return;
+    const v = app.tag.replace(/^v/, '');
+    const fallback = { tag: app.tag, files: Object.fromEntries(Object.entries(app.fallback(v)).map(([k, name]) => [k, { name, url: `https://github.com/${app.repo}/releases/download/${app.tag}/${name}` }])) };
+    // the fallback first, so the buttons work at once; the live list only replaces it when it has files
+    const keep = grid.innerHTML;
+    applyDownloads(app, fallback, sys);
+    try {
+      const live = await latestRelease(app);
+      if (Object.keys(live.files).length) { grid.innerHTML = keep; applyDownloads(app, live, sys); }
+    } catch { /* the fallback stays */ }
+  }));
 })();
 
 // ---- hero: the panda --------------------------------------------------------------------------

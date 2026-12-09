@@ -74,7 +74,7 @@
           <p class="lead rise" style="--d:2">Pofuduk ekranının kenarında oturur. Bilgisayarındaki Claude Code ya da Codex aboneliğiyle sohbet eder, izin verdiğin işleri yapar ve kodlama ajanın işini bitirince haber verir. Yanındaki <a href="#${id.aiu}">AI Usage</a> da yapay zeka aboneliklerinde ne kadar hakkın kaldığını tek halkada gösterir.</p>
           <div class="cta-row rise" style="--d:3">
             <a class="btn btn-primary btn-lg" id="hero-download" href="#indir"><svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="hero-download-label">Pofuduk’u indir</span></a>
-            <a class="btn btn-subtle btn-lg" href="#ai-usage-indir"><svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>AI Usage’ı indir</a>
+            <a class="btn btn-subtle btn-lg" id="hero-aiu" href="#ai-usage-indir"><svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>AI Usage’ı indir</a>
           </div>
           <p class="hero-meta rise" id="hero-meta" style="--d:4">İkisi de ücretsiz · Linux, Windows ve macOS · Kaynak kodu açık</p>
           
@@ -378,46 +378,40 @@
         <div class="dl-app" id="ai-usage-indir">
           <div class="dl-head reveal">
             <div class="dl-title"><svg class="i-ring" aria-hidden="true" viewBox="0 0 40 40" width="40" height="40"><circle cx="20" cy="20" r="14" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="5"/><path d="M20 6a14 14 0 0 1 13.3 18.3" fill="none" class="i-ring-arc" stroke-width="5" stroke-linecap="round"/></svg><div><h3>AI Usage</h3><p>Yapay zeka aboneliklerinin limitleri tek halkada</p></div></div>
-            <p>Sürüm 1.2.1 · <a href="https://github.com/ipeq32/ai-usage" rel="noopener">GitHub</a></p>
+            <p id="aiu-version">Sürüm 1.3.0 · <a href="https://github.com/ipeq32/ai-usage/releases" rel="noopener">bütün sürümler</a></p>
           </div>
-          <p class="dl-how reveal">AI Usage bir zip ve içindeki kurulum betiğiyle gelir. Python 3.10 ya da yenisi gerekir. Uygulama kendi klasörüne kurulur, sistemin Python’una dokunmaz; Qt yoksa bir kez indirilir (yaklaşık 100 MB).</p>
           <div class="dl-grid reveal" id="aiu-grid">
             <div class="dl-card" data-os="windows" style="--i:0">
               <h4>Windows <small>10 ve 11</small></h4>
-              <div class="dl-buttons"><a class="btn btn-outline" href="https://github.com/ipeq32/ai-usage/archive/refs/heads/main.zip"><svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>AI Usage’ı indir (.zip)</a></div>
-              <ol class="dl-steps">
-                <li>Python yoksa <a href="https://www.python.org/downloads/" rel="noopener">python.org</a>’dan kur ya da: <code>winget install Python.Python.3.13</code></li>
-                <li>Zip’e sağ tıkla, <b>Tümünü ayıkla</b> de. <code>install.ps1</code> dosyasının olduğu klasörde adres çubuğuna <b>powershell</b> yazıp Enter’a bas.</li>
-                <li>Açılan pencerede çalıştır:<div class="code code-sm"><pre><code>powershell -ExecutionPolicy Bypass -File install.ps1</code></pre><button class="copy" type="button">Kopyala</button></div></li>
-              </ol>
-              <p class="small">Başlat menüsüne eklenir, tepside açılır ve oturum açılışında başlar.</p>
-              <p class="trial">Windows’ta henüz denenmedi.</p>
+              <div class="dl-buttons">
+                <a class="btn btn-outline" data-asset="win-x64"><svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>x64 (.exe)</a>
+              </div>
+              <p>Kurulum yönetici yetkisi istemez. Başlat menüsüne eklenir, istersen oturum açılışında tepside başlar.</p>
+              <p class="small">“Windows bilgisayarınızı korudu” çıkarsa <b>Ek bilgi → Yine de çalıştır</b>.</p>
+              <p class="trial" data-trial>Kurulum programı derleme makinesinde (Windows Server) sessizce kuruldu, uygulama açılıp denendi; Başlat menüsü ve oturum açılışı girişleri denetlendi, kaldırma hepsini sildi. Gerçek bir Windows bilgisayarda henüz denenmedi.</p>
             </div>
             <div class="dl-card" data-os="mac" style="--i:1">
-              <h4>macOS</h4>
-              <div class="dl-buttons"><a class="btn btn-outline" href="https://github.com/ipeq32/ai-usage/archive/refs/heads/main.zip"><svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>AI Usage’ı indir (.zip)</a></div>
-              <ol class="dl-steps">
-                <li>Terminal’de <code>python3 --version</code> 3.10’dan eskiyse <a href="https://www.python.org/downloads/" rel="noopener">python.org</a>’dan yenisini kur ya da: <code>brew install python</code></li>
-                <li>Zip’i aç; Safari indirince kendisi açar.</li>
-                <li>Terminal’de çalıştır:<div class="code code-sm"><pre><code>cd ~/Downloads/ai-usage-main
-sh install.sh</code></pre><button class="copy" type="button">Kopyala</button></div></li>
-              </ol>
-              <p class="small">Oturum açılışında menü çubuğunda başlar. Hemen açmak için: <code>~/.local/bin/ai-usage</code></p>
-              <p class="trial">macOS’ta henüz denenmedi.</p>
+              <h4>macOS <small>14 ve sonrası</small></h4>
+              <div class="dl-buttons">
+                <a class="btn btn-outline" data-asset="mac-arm64"><svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Apple Silicon (.dmg)</a>
+                <a class="btn btn-outline" data-asset="mac-x64"><svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Intel (.dmg)</a>
+              </div>
+              <p>AI Usage’ı Uygulamalar klasörüne sürükle; menü çubuğunda çalışır. İlk açılışı macOS engellerse <b>Sistem Ayarları → Gizlilik ve Güvenlik → Yine de Aç</b>.</p>
+              <p class="trial" data-trial>İki paket de derleme makinesinde (Apple Silicon ve Intel) Uygulamalar klasörüne kurulup açıldı ve denendi. Gerçek bir Mac’te henüz denenmedi.</p>
             </div>
             <div class="dl-card" data-os="linux" style="--i:2">
-              <h4>Linux</h4>
-              <div class="dl-buttons"><a class="btn btn-outline" href="https://github.com/ipeq32/ai-usage/archive/refs/heads/main.zip"><svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>AI Usage’ı indir (.zip)</a></div>
-              <ol class="dl-steps">
-                <li>Python çoğu dağıtımda kurulu. Ubuntu ve Debian’da ayrıca: <code>sudo apt install python3-venv</code></li>
-                <li>Zip’i aç ve çıkan <b>ai-usage-main</b> klasöründe bir terminal aç.</li>
-                <li>Çalıştır:<div class="code code-sm"><pre><code>sh install.sh</code></pre><button class="copy" type="button">Kopyala</button></div></li>
-              </ol>
-              <p class="small">KDE Plasma 6’da panele bileşen olarak eklenir; diğer masaüstlerinde tepside ikon olur. GNOME’da tepsi için AppIndicator eklentisi gerekir.</p>
-              <p class="trial">KDE Plasma 6 Wayland’de denendi.</p>
+              <h4>Linux <small>x86_64</small></h4>
+              <div class="dl-buttons">
+                <a class="btn btn-outline" data-asset="appimage"><svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>AppImage</a>
+                <a class="btn btn-outline" data-asset="deb"><svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>.deb</a>
+                <a class="btn btn-outline" data-asset="rpm"><svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>.rpm</a>
+              </div>
+              <p>AppImage kurulum istemez: <code>chmod +x</code> verip çalıştır. Ubuntu ve Debian için .deb, Fedora için .rpm. Ubuntu 22.04, Debian 12 ya da daha yenisi gerekir.</p>
+              <p class="small">Paketler tepside bir ikonla çalışır; GNOME’da bunun için AppIndicator eklentisi gerekir. KDE Plasma’nın panel bileşeni için kaynak koddan kurulum gerekir (aşağıda).</p>
+              <p class="trial" data-trial>.deb temiz Ubuntu 22.04, 24.04 ve Debian 12’ye, .rpm Fedora 41’e kurulup açıldı; AppImage derleme makinesinde açıldı. Hepsi sanal ekranda denendi, gerçek bir masaüstünde henüz değil.</p>
             </div>
           </div>
-          <p class="dl-foot reveal">Git kullanıyorsan zip yerine <code>git clone https://github.com/ipeq32/ai-usage</code>, sonra aynı komut. Kurmadan denemek için klasörde <code>python3 -m ai_usage --demo</code>. Kaldırmak için kurulum komutunun sonuna <code>--uninstall</code> ekle (Windows’ta <code>-Uninstall</code>).</p>
+          <p class="dl-foot reveal">Paketler bir geliştirici sertifikasıyla imzalı değil; bu yüzden sistem ilk açılışta bir kez uyarır. Kaynak koddan kurmak için (Python 3.10+, KDE Plasma bileşeni dahil): <code>git clone https://github.com/ipeq32/ai-usage</code>, sonra klasörde <code>./install.sh</code>.</p>
         </div>
       </div>
     </section>
@@ -481,6 +475,10 @@ sh install.sh</code></pre><button class="copy" type="button">Kopyala</button></d
           <details>
             <summary>Hangi aboneliklerle çalışır?</summary>
             <p>Claude Pro ya da Max (Claude Code ile), ChatGPT (Codex ile) ve Google hesabı ya da Google AI Pro (Gemini CLI ile, deneysel). Programın kurulu ve giriş yapılmış olması yeterli; modeli sohbetin altındaki çipten değiştirebilirsin.</p>
+          </details>
+          <details>
+            <summary>Terminal kullanmam gerekir mi? Claude’u masaüstü uygulamasından kullanıyorum.</summary>
+            <p>Hayır, ikisi de normal bir uygulama gibi açılır. Claude aboneliğini kullanmak için ikisi de bilgisayarındaki Claude Code’dan yararlanır: Pofuduk onunla sohbet eder, AI Usage limitini onun girişiyle okur. Bu yüzden Claude Code’un kurulu ve bir kez giriş yapılmış olması gerekir. Limit hesabına bağlı olduğu için masaüstü uygulamasında ve claude.ai’de sohbet ettikçe AI Usage’ın halkası da dolar. Masaüstü uygulamasındaki sıradan sohbetler Claude Code’un kayıtlarına yazılmaz; bu yüzden tokenları sayılmaz ve bittiklerinde haber verilmez.</p>
           </details>
           <details>
             <summary>Bir mesaj aboneliğimden ne kadar harcar?</summary>
