@@ -14,7 +14,7 @@
   --ink: light-dark(#2a2c28, #e2e5e1);
   --ink-strong: light-dark(#0c0d0b, #ffffff);
   --ink-muted: light-dark(#5b5e57, #a3a8a2);
-  --ink-subtle: light-dark(#7a7d75, #7b807a);
+  --ink-subtle: light-dark(#6b6e66, #80857f);
   --primary: light-dark(#2fae63, #5fd68a);
   --primary-press: light-dark(#279a56, #4cc678);
   --on-primary: #08120c;
@@ -392,7 +392,8 @@ sup a { text-decoration: none; padding: 0 2px; }
 .install-copy p:not(.small) { color: var(--ink-muted); }
 .code-tabs { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 12px; min-width: 0; }
 .code { position: relative; width: 100%; border-radius: var(--r-md); background: var(--term); color: var(--term-ink); box-shadow: 0 0 0 1px var(--term-line); }
-.code pre { padding: 18px 20px; overflow-x: auto; font-size: 13.5px; }
+.code pre { padding: 18px 84px 18px 20px; overflow-x: auto; font-size: 13.5px; }
+@media (max-width: 640px) { .code pre { padding: 46px 18px 16px; } }
 .copy { position: absolute; top: 10px; right: 10px; border: 0; cursor: pointer; font: 500 12px/1 var(--font); color: var(--term-ink); background: #1d211d; box-shadow: inset 0 0 0 1px #323832; padding: 7px 10px; border-radius: var(--r-sm); }
 .copy:hover { background: #262b26; }
 

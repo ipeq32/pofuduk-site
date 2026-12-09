@@ -151,7 +151,7 @@ export function render(lang) {
         <div class="hero-copy">
           <a class="badge rise" href="#${id.download}" style="--d:0"><span class="badge-dot"></span>${x('İlk sürüm: 0.1.0', 'First release: 0.1.0')}${icon.arrow}</a>
           <h1 class="display rise" style="--d:1">${x('Masaüstünde yaşayan <em>bir panda asistan.</em>', 'A panda assistant <em>that lives on your desktop.</em>')}</h1>
-          <p class="lead rise" style="--d:2">${x('Pofuduk ekranının kenarında oturur. Bilgisayarındaki Claude Code ya da Codex aboneliğiyle sohbet eder, izin verdiğin işleri yapar ve kodlama ajanın işini bitirince haber verir.', 'Pofuduk sits on the edge of your screen. It chats and works through the Claude Code or Codex subscription already on your computer, asks before it touches anything, and tells you when your coding agent is done.')}</p>
+          <p class="lead rise" style="--d:2">${x('Pofuduk ekranının kenarında oturur. Bilgisayarındaki Claude Code ya da Codex aboneliğiyle sohbet eder, izin verdiğin işleri yapar ve kodlama ajanın işini bitirince haber verir.', 'Pofuduk sits on the edge of your screen. It chats and works through the Claude Code or Codex subscription already on your computer, asks before it writes a file or runs a command, and tells you when your coding agent is done.')}</p>
           <div class="cta-row rise" style="--d:3">
             <a class="btn btn-primary btn-lg" id="hero-download" href="#${id.download}">${icon.download}<span id="hero-download-label">${runtime.download}</span></a>
             <a class="btn btn-subtle btn-lg" href="#${id.how}">${x('Nasıl çalışır?', 'How it works')}</a>
@@ -199,7 +199,7 @@ export function render(lang) {
       <div class="wrap">
         <div class="section-head reveal">
           <h2>${x('Üç adımda <em>hazır.</em>', 'Ready in <em>three steps.</em>')}</h2>
-          <p class="lead-sm">${x('Hesap açman ya da API anahtarı girmen gerekmez.', 'No account to create, no API key to paste.')}</p>
+          <p class="lead-sm">${x('Claude Code ya da Codex zaten kuruluysa hesap açman ya da API anahtarı girmen gerekmez.', 'If Claude Code or Codex is already set up, there’s no account to create and no API key to paste.')}</p>
         </div>
         <ol class="steps reveal">
           <li style="--i:0">
@@ -233,7 +233,7 @@ export function render(lang) {
           <article class="card card-wide reveal">
             <div class="card-copy">
               <p class="eyebrow">${x('Onaylı işler', 'Approved actions')}</p>
-              <h3>${x('Sormadan hiçbir şeye dokunmaz.', 'Nothing happens without your OK.')}</h3>
+              <h3>${x('Dosya yazmadan, komut çalıştırmadan önce sorar.', 'Asks before it writes a file or runs a command.')}</h3>
               <p>${x('Okuma araçları kendiliğinden çalışır. Komut çalıştırmak, dosya yazmak, web’e ya da panoya erişmek varsayılan olarak her seferinde onay ister. <code>rm -r</code>, <code>sudo</code>, <code>git push --force</code> gibi komutlar her zaman sorulur; üzerine yazılan dosyanın önce yedeği alınır.', 'Reading tools run on their own. Running a command, writing a file, using the web or the clipboard asks every time by default. Commands like <code>rm -r</code>, <code>sudo</code> and <code>git push --force</code> always ask, and a file is backed up before it’s overwritten.')}</p>
             </div>
             <div class="demo demo-chat" data-demo aria-label="${x('Örnek: Pofuduk sohbetinde bir onay kartı', 'Example: an approval card in Pofuduk’s chat')}">
@@ -482,7 +482,7 @@ export function render(lang) {
             </div>
             <p>${x('AppImage kurulum istemez: <code>chmod +x</code> verip çalıştır. Ubuntu ve Debian için .deb, Fedora ve openSUSE için .rpm.', 'The AppImage needs no install: <code>chmod +x</code> it and run. Use .deb on Ubuntu and Debian, .rpm on Fedora and openSUSE.')}</p>
             <p class="small">${x('Ubuntu 24.04 ve sonrasında .deb paketini kullan; AppImage oradaki korumalı alan kısıtı yüzünden açılmayabilir.', 'On Ubuntu 24.04 and later, use the .deb; the AppImage may not start there because of sandbox restrictions.')}</p>
-            <p class="trial">${x('AppImage KDE Plasma 6’da kullanılarak denendi; .deb ve .rpm derlendi, kurulup henüz denenmedi.', 'The AppImage has been in daily use on KDE Plasma 6; .deb and .rpm were built but not yet installed and tried.')}</p>
+            <p class="trial">${x('AppImage KDE Plasma 6’da kullanılarak denendi; .deb ve .rpm derlendi, kurulup henüz denenmedi.', 'The AppImage was tested in use on KDE Plasma 6; .deb and .rpm were built but not yet installed and tried.')}</p>
           </div>
         </div>
         <p class="dl-foot reveal">${x(`Paketler bir geliştirici sertifikasıyla imzalı değil; bu yüzden sistem ilk açılışta bir kez uyarır. AI Usage’ın kurulumu <a href="#${id.install}">yukarıda</a>.`, `The packages aren’t signed with a developer certificate, so your system warns once on first launch. AI Usage install steps are <a href="#${id.install}">above</a>.`)}</p>
