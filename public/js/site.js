@@ -99,11 +99,11 @@ function applyDownloads(release, sys) {
   if (mine) {
     hero.href = mine.url; hero.setAttribute('download', '');
     $('#hero-download-label').textContent = "Pofuduk'u indir";
-    meta.textContent = `${LABEL[sys.pick]} · sürüm ${version}${mb(mine.size)}. Ücretsiz ve MIT lisanslı.`;
+    meta.textContent = `${LABEL[sys.pick]} · sürüm ${version}${mb(mine.size)}. Kişisel kullanımda ücretsiz.`;
   } else {
     hero.href = '#indir'; hero.removeAttribute('download');
     $('#hero-download-label').textContent = 'İndirme seçenekleri';
-    meta.textContent = sys.os ? 'Ücretsiz ve MIT lisanslı. Linux, Windows ve macOS.' : 'Pofuduk bir masaüstü uygulaması: Linux, Windows ve macOS.';
+    meta.textContent = sys.os ? 'Kişisel kullanımda ücretsiz. Linux, Windows ve macOS.' : 'Pofuduk bir masaüstü uygulaması: Linux, Windows ve macOS.';
   }
 }
 
