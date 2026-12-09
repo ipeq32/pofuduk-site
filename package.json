@@ -1,0 +1,16 @@
+{
+  "name": "pofuduk-site",
+  "private": true,
+  "description": "Pofuduk ve AI Usage tanıtım ve indirme sitesi (statik)",
+  "scripts": {
+    "build": "esbuild src/panda.js --bundle --format=esm --minify --target=es2020 --outfile=public/js/panda.js && node scripts/assets.mjs",
+    "serve": "python3 -m http.server 8642 -d public"
+  },
+  "devDependencies": {
+    "@fontsource-variable/ibm-plex-sans": "^5",
+    "@fontsource-variable/nunito": "^5",
+    "@fontsource/ibm-plex-mono": "^5",
+    "esbuild": "^0.25",
+    "three": "0.187.0"
+  }
+}
