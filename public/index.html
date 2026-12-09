@@ -11,10 +11,12 @@
   <meta property="og:description" content="Masaüstünde yaşayan, iş yapan bir panda ve yapay zeka aboneliklerinin limitlerini gösteren bir halka. Ücretsiz.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="tr_TR">
-  <meta property="og:image" content="/img/pofuduk-192.png">
-  <link rel="alternate" hreflang="tr" href="/">
-  <link rel="alternate" hreflang="en" href="/en/">
-  <link rel="alternate" hreflang="x-default" href="/">
+  <meta property="og:image" content="https://pofuduk.kshup.com/img/pofuduk-192.png">
+  <meta property="og:url" content="https://pofuduk.kshup.com/">
+  <link rel="canonical" href="https://pofuduk.kshup.com/">
+  <link rel="alternate" hreflang="tr" href="https://pofuduk.kshup.com/">
+  <link rel="alternate" hreflang="en" href="https://pofuduk.kshup.com/en/">
+  <link rel="alternate" hreflang="x-default" href="https://pofuduk.kshup.com/">
   <link rel="icon" href="/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <script src="/js/theme.js"></script>
@@ -130,7 +132,7 @@
           <li style="--i:1">
             <span class="step-n">2</span>
             <h3>Aboneliğini kendisi bulur.</h3>
-            <p>İlk açılışta Claude Code, Codex ve Gemini CLI’ı arar, bulduğunu seçer ve onun hızlı, ucuz modeliyle başlar.</p>
+            <p>İlk açılışta Claude Code, Codex ve Gemini CLI’ı arar, bulduğunu seçer ve onun hızlı, ucuz modeliyle başlar. Hiçbiri yoksa sohbetteki bir düğme Claude Code’u kurup girişi başlatır.</p>
           </li>
           <li style="--i:2">
             <span class="step-n">3</span>
@@ -336,7 +338,7 @@
         <div class="dl-app" id="pofuduk-indir">
           <div class="dl-head reveal">
             <div class="dl-title"><img src="/img/pofuduk-192.png" alt="" width="48" height="48"><div><h3>Pofuduk</h3><p>Masaüstünde yaşayan panda asistan</p></div></div>
-            <p id="dl-version">Sürüm 0.1.0 · <a href="https://github.com/ipeq32/pofuduk/releases" rel="noopener">bütün sürümler</a></p>
+            <p id="dl-version">Sürüm 0.1.1 · <a href="https://github.com/ipeq32/pofuduk/releases" rel="noopener">bütün sürümler</a></p>
           </div>
           
           <div class="dl-grid reveal" id="dl-grid">
@@ -378,7 +380,7 @@
         <div class="dl-app" id="ai-usage-indir">
           <div class="dl-head reveal">
             <div class="dl-title"><svg class="i-ring" aria-hidden="true" viewBox="0 0 40 40" width="40" height="40"><circle cx="20" cy="20" r="14" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="5"/><path d="M20 6a14 14 0 0 1 13.3 18.3" fill="none" class="i-ring-arc" stroke-width="5" stroke-linecap="round"/></svg><div><h3>AI Usage</h3><p>Yapay zeka aboneliklerinin limitleri tek halkada</p></div></div>
-            <p id="aiu-version">Sürüm 1.3.0 · <a href="https://github.com/ipeq32/ai-usage/releases" rel="noopener">bütün sürümler</a></p>
+            <p id="aiu-version">Sürüm 1.3.1 · <a href="https://github.com/ipeq32/ai-usage/releases" rel="noopener">bütün sürümler</a></p>
           </div>
           <div class="dl-grid reveal" id="aiu-grid">
             <div class="dl-card" data-os="windows" style="--i:0">
@@ -478,7 +480,7 @@
           </details>
           <details>
             <summary>Terminal kullanmam gerekir mi? Claude’u masaüstü uygulamasından kullanıyorum.</summary>
-            <p>Hayır, ikisi de normal bir uygulama gibi açılır. Claude aboneliğini kullanmak için ikisi de bilgisayarındaki Claude Code’dan yararlanır: Pofuduk onunla sohbet eder, AI Usage limitini onun girişiyle okur. Bu yüzden Claude Code’un kurulu ve bir kez giriş yapılmış olması gerekir. Limit hesabına bağlı olduğu için masaüstü uygulamasında ve claude.ai’de sohbet ettikçe AI Usage’ın halkası da dolar. Masaüstü uygulamasındaki sıradan sohbetler Claude Code’un kayıtlarına yazılmaz; bu yüzden tokenları sayılmaz ve bittiklerinde haber verilmez.</p>
+            <p>Hayır, ikisi de normal bir uygulama gibi açılır. Claude aboneliğini kullanmak için ikisi de bilgisayarındaki Claude Code’dan yararlanır: Pofuduk onunla sohbet eder, AI Usage limitini onun girişiyle okur. Claude Code kurulu değilse ya da giriş yapılmamışsa ikisi de bir düğme gösterir. Düğme bir terminal penceresi açar, Claude Code’u Anthropic’in resmi komutuyla kurar ve girişi başlatır; pencerede Claude Code’un birkaç sorusunu yanıtlayıp tarayıcıda Claude hesabınla giriş yaparsın. Claude Code için Claude Pro, Max ya da üstü bir plan gerekir. Limit hesabına bağlı olduğu için masaüstü uygulamasında ve claude.ai’de sohbet ettikçe AI Usage’ın halkası da dolar. Masaüstü uygulamasının Code sekmesindeki işler Claude Code’un kayıtlarına yazılır: Pofuduk bunlar bitince de haber verir, AI Usage tokenlarını sayar. Sıradan sohbetler bu kayıtlara yazılmaz; tokenları sayılmaz ve bittiklerinde haber verilmez.</p>
           </details>
           <details>
             <summary>Bir mesaj aboneliğimden ne kadar harcar?</summary>

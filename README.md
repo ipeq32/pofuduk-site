@@ -41,11 +41,9 @@ Her kartın altındaki deneme satırı, o paketin gerçekten nerede denendiğini
 
 ## Yayına alma
 
-Depolar public. Kalan sıra: Pofuduk `v0.1.0` ve AI Usage `v1.3.0` taslak sürümleri GitHub'da yayımlanır, sonra site yayına alınır. Sürümler yayımlanana kadar indirme bağlantıları 404 verir.
+Site **https://pofuduk.kshup.com** adresinde yayınlanır. Bu adres `src/site/page.mjs`'in başındaki `SITE` değişkenindedir; `og:image`, `og:url`, `canonical` ve `hreflang` bağlantıları ondan kurulur. İndirme düğmelerinin yedek etiketleri Pofuduk `v0.1.1` ve AI Usage `v1.3.1`'dir. Bu sürümler GitHub'da yayımlanana kadar indirme bağlantıları 404 verir.
 
-Alan adı belli olunca `src/site/page.mjs` içindeki `og:image` ve `hreflang` bağlantılarını tam adrese çevir.
-
-- **Cloudflare Pages:** Bu depoyu bağla. Build command boş, build output directory `public`. Başlıklar `public/_headers` dosyasından gelir.
+- **Cloudflare Workers (kullanılan):** `npx wrangler login` ile bir kez giriş yap, sonra `npm run deploy`. Bu komut siteyi derler ve `public` klasörünü `pofuduk-site` adlı Worker'a yükler. `wrangler.jsonc` Worker'ı `pofuduk.kshup.com` özel alan adına bağlar; DNS kaydını ve sertifikayı Cloudflare kendisi kurar. Başlıklar `public/_headers` dosyasından gelir.
 - **Vercel:** Bu depoyu içe aktar. `vercel.json` derlemeyi kapatır, `public` klasörünü yayınlar ve aynı başlıkları ekler.
 
 Güvenlik başlıkları (CSP) sayfanın yalnızca kendi dosyalarını ve GitHub'ın sürüm sorgusunu (`api.github.com`) yüklemesine izin verir. Dışarıdan font, analitik ya da betik yoktur.

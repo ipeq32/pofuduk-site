@@ -11,7 +11,8 @@ const GH = 'https://github.com/ipeq32';
 const POF = `${GH}/pofuduk`, AIU = `${GH}/ai-usage`;
 const LICENSE = `${POF}/blob/main/LICENSE.md`;
 // shown until GitHub's release list answers; js/site.js (APPS) has the matching fallback tags
-const POF_VERSION = '0.1.0', AIU_VERSION = '1.3.0';
+const POF_VERSION = '0.1.1', AIU_VERSION = '1.3.1';
+const SITE = 'https://pofuduk.kshup.com';   // absolute links for previews and search engines
 const issue = (repo, template) => `${repo}/issues/new?template=${template}.yml`;
 
 const icon = {
@@ -94,10 +95,12 @@ export function render(lang) {
   <meta property="og:description" content="${x('Masaüstünde yaşayan, iş yapan bir panda ve yapay zeka aboneliklerinin limitlerini gösteren bir halka. Ücretsiz.', 'A desktop panda that gets things done, and a ring that shows your AI subscription limits. Free.')}">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="${x('tr_TR', 'en_US')}">
-  <meta property="og:image" content="/img/pofuduk-192.png">
-  <link rel="alternate" hreflang="tr" href="/">
-  <link rel="alternate" hreflang="en" href="/en/">
-  <link rel="alternate" hreflang="x-default" href="/">
+  <meta property="og:image" content="${SITE}/img/pofuduk-192.png">
+  <meta property="og:url" content="${SITE}${x('/', '/en/')}">
+  <link rel="canonical" href="${SITE}${x('/', '/en/')}">
+  <link rel="alternate" hreflang="tr" href="${SITE}/">
+  <link rel="alternate" hreflang="en" href="${SITE}/en/">
+  <link rel="alternate" hreflang="x-default" href="${SITE}/">
   <link rel="icon" href="/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <script src="/js/theme.js"></script>
@@ -213,7 +216,7 @@ export function render(lang) {
           <li style="--i:1">
             <span class="step-n">2</span>
             <h3>${x('Aboneliğini kendisi bulur.', 'It finds your subscription.')}</h3>
-            <p>${x('İlk açılışta Claude Code, Codex ve Gemini CLI’ı arar, bulduğunu seçer ve onun hızlı, ucuz modeliyle başlar.', 'On first launch it looks for Claude Code, Codex and Gemini CLI, picks what it finds, and starts with that tool’s fast, low-cost model.')}</p>
+            <p>${x('İlk açılışta Claude Code, Codex ve Gemini CLI’ı arar, bulduğunu seçer ve onun hızlı, ucuz modeliyle başlar. Hiçbiri yoksa sohbetteki bir düğme Claude Code’u kurup girişi başlatır.', 'On first launch it looks for Claude Code, Codex and Gemini CLI, picks what it finds, and starts with that tool’s fast, low-cost model. If none is there, a button in the chat installs Claude Code and starts the sign-in.')}</p>
           </li>
           <li style="--i:2">
             <span class="step-n">3</span>
@@ -564,7 +567,7 @@ export function render(lang) {
           </details>
           <details>
             <summary>${x('Terminal kullanmam gerekir mi? Claude’u masaüstü uygulamasından kullanıyorum.', 'Do I need the terminal? I use Claude in the desktop app.')}</summary>
-            <p>${x('Hayır, ikisi de normal bir uygulama gibi açılır. Claude aboneliğini kullanmak için ikisi de bilgisayarındaki Claude Code’dan yararlanır: Pofuduk onunla sohbet eder, AI Usage limitini onun girişiyle okur. Bu yüzden Claude Code’un kurulu ve bir kez giriş yapılmış olması gerekir. Limit hesabına bağlı olduğu için masaüstü uygulamasında ve claude.ai’de sohbet ettikçe AI Usage’ın halkası da dolar. Masaüstü uygulamasındaki sıradan sohbetler Claude Code’un kayıtlarına yazılmaz; bu yüzden tokenları sayılmaz ve bittiklerinde haber verilmez.', 'No, both open like any other app. To use your Claude subscription, both rely on Claude Code on your computer: Pofuduk chats through it, and AI Usage reads your limits with its sign-in. So Claude Code needs to be installed and signed in once. Limits belong to your account, so chatting in the desktop app or on claude.ai fills AI Usage’s ring too. Ordinary chats in the desktop app aren’t written to Claude Code’s logs, so their tokens aren’t counted and you aren’t told when they finish.')}</p>
+            <p>${x('Hayır, ikisi de normal bir uygulama gibi açılır. Claude aboneliğini kullanmak için ikisi de bilgisayarındaki Claude Code’dan yararlanır: Pofuduk onunla sohbet eder, AI Usage limitini onun girişiyle okur. Claude Code kurulu değilse ya da giriş yapılmamışsa ikisi de bir düğme gösterir. Düğme bir terminal penceresi açar, Claude Code’u Anthropic’in resmi komutuyla kurar ve girişi başlatır; pencerede Claude Code’un birkaç sorusunu yanıtlayıp tarayıcıda Claude hesabınla giriş yaparsın. Claude Code için Claude Pro, Max ya da üstü bir plan gerekir. Limit hesabına bağlı olduğu için masaüstü uygulamasında ve claude.ai’de sohbet ettikçe AI Usage’ın halkası da dolar. Masaüstü uygulamasının Code sekmesindeki işler Claude Code’un kayıtlarına yazılır: Pofuduk bunlar bitince de haber verir, AI Usage tokenlarını sayar. Sıradan sohbetler bu kayıtlara yazılmaz; tokenları sayılmaz ve bittiklerinde haber verilmez.', 'No, both open like any other app. To use your Claude subscription, both rely on Claude Code on your computer: Pofuduk chats through it, and AI Usage reads your limits with its sign-in. If Claude Code isn’t installed or signed in, both show a button. It opens a terminal window, installs Claude Code with Anthropic’s official command and starts the sign-in; you answer a few of Claude Code’s questions there and sign in with your Claude account in the browser. Claude Code needs a Claude Pro, Max or higher plan. Limits belong to your account, so chatting in the desktop app or on claude.ai fills AI Usage’s ring too. Work in the desktop app’s Code tab is written to Claude Code’s logs: Pofuduk tells you when it finishes, and AI Usage counts its tokens. Ordinary chats aren’t written there, so their tokens aren’t counted and you aren’t told when they finish.')}</p>
           </details>
           <details>
             <summary>${x('Bir mesaj aboneliğimden ne kadar harcar?', 'How much of my subscription does a message use?')}</summary>

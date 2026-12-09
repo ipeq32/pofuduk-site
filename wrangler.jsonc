@@ -1,0 +1,16 @@
+// Cloudflare Workers, static files only: `npm run deploy` uploads public/ and serves it at
+// pofuduk.kshup.com (the DNS record and certificate come with the custom domain). Response
+// headers (CSP and caching) come from public/_headers.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pofuduk-site",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public"
+  },
+  "routes": [
+    { "pattern": "pofuduk.kshup.com", "custom_domain": true }
+  ],
+  "workers_dev": false,
+  "preview_urls": false
+}

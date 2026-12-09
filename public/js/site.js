@@ -131,7 +131,7 @@ for (const btn of $$('.copy')) {
 // tag, named the way its packaging workflow names them.
 const APPS = [
   {
-    repo: 'ipeq32/pofuduk', tag: 'v0.1.0', grid: '#dl-grid', version: '#dl-version', hero: '#hero-download', meta: true,
+    repo: 'ipeq32/pofuduk', tag: 'v0.1.1', grid: '#dl-grid', version: '#dl-version', hero: '#hero-download', meta: true,
     assets: {
       'win-x64': /-win-x64\.exe$/i, 'win-arm64': /-win-arm64\.exe$/i,
       'mac-arm64': /-mac-arm64\.dmg$/i, 'mac-x64': /-mac-x64\.dmg$/i,
@@ -144,7 +144,7 @@ const APPS = [
     }),
   },
   {
-    repo: 'ipeq32/ai-usage', tag: 'v1.3.0', grid: '#aiu-grid', version: '#aiu-version', hero: '#hero-aiu', meta: false,
+    repo: 'ipeq32/ai-usage', tag: 'v1.3.1', grid: '#aiu-grid', version: '#aiu-version', hero: '#hero-aiu', meta: false,
     assets: {
       'win-x64': /-win-x64\.exe$/i, 'mac-arm64': /-mac-arm64\.dmg$/i, 'mac-x64': /-mac-x64\.dmg$/i,
       appimage: /-linux-x86_64\.AppImage$/i, deb: /-linux-amd64\.deb$/i, rpm: /-linux-x86_64\.rpm$/i,
