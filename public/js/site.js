@@ -1,43 +1,127 @@
-// Page behaviour: menu, scroll reveals, copy buttons, download links for the visitor's system,
-// and the hero panda with its speech bubble.
+// Page behaviour: theme and language, menu, scroll reveals, the animated feature demos, tabs and
+// copy buttons, download links for the visitor's system, and the hero panda with its bubble.
+// Every visible string comes from the page's #i18n block, so one script serves both languages.
 document.documentElement.classList.add('js');
+const T = JSON.parse(document.getElementById('i18n').textContent);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const fill = (s, vars) => s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch { /* storage blocked */ } },
+};
 const DEBUG = new URLSearchParams(location.search).has('debug');   // ?debug: no autoplay, window.pofi
 
-// ---- nav --------------------------------------------------------------------------------------
-const nav = $('.nav'), toggle = $('#nav-toggle'), links = $('#nav-links');
-toggle.addEventListener('click', () => {
-  const open = links.classList.toggle('is-open');
-  toggle.setAttribute('aria-expanded', String(open));
-  toggle.setAttribute('aria-label', open ? 'Menüyü kapat' : 'Menüyü aç');
+// ---- theme ------------------------------------------------------------------------------------
+// theme.js already set data-theme before paint; this is the button and following the system.
+const root = document.documentElement, themeBtn = $('#theme-toggle');
+const themeLabel = () => themeBtn.setAttribute('aria-label', root.dataset.theme === 'dark' ? T.toLight : T.toDark);
+themeLabel();
+themeBtn.addEventListener('click', () => {
+  const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  if (!calm) root.classList.add('theme-anim');
+  root.dataset.theme = next;
+  store.set('pofuduk-theme', next);
+  themeLabel();
+  setTimeout(() => root.classList.remove('theme-anim'), 450);
 });
-links.addEventListener('click', (e) => { if (e.target.closest('a')) { links.classList.remove('is-open'); toggle.setAttribute('aria-expanded', 'false'); } });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+  if (store.get('pofuduk-theme')) return;   // the visitor chose one
+  root.dataset.theme = e.matches ? 'dark' : 'light';
+  themeLabel();
+});
+
+// ---- the other language -----------------------------------------------------------------------
+(() => {
+  const first = (navigator.languages?.[0] || navigator.language || '').toLowerCase();
+  const wantsOther = T.lang === 'tr' ? first && !first.startsWith('tr') : first.startsWith('tr');
+  if (!wantsOther || store.get('pofuduk-lang-hint')) return;
+  $('#lang-hint-text').textContent = T.hint.text;
+  const link = $('#lang-hint-link');
+  link.textContent = `${T.hint.link} →`; link.href = T.hint.href;
+  const x = $('#lang-hint-x');
+  x.setAttribute('aria-label', T.hintClose);
+  x.addEventListener('click', () => { $('#lang-hint').hidden = true; store.set('pofuduk-lang-hint', '1'); });
+  $('#lang-hint').hidden = false;
+})();
+
+// ---- nav --------------------------------------------------------------------------------------
+const nav = $('#nav'), toggle = $('#nav-toggle'), links = $('#nav-links');
+const setMenu = (open) => {
+  links.classList.toggle('is-open', open);
+  toggle.setAttribute('aria-expanded', String(open));
+  toggle.setAttribute('aria-label', open ? T.menuClose : T.menuOpen);
+};
+toggle.addEventListener('click', () => setMenu(!links.classList.contains('is-open')));
+links.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
 const onScroll = () => nav.classList.toggle('is-stuck', scrollY > 8);
 addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+// highlight the section in view
+const navFor = new Map($$('a[href^="#"]', links).map(a => [a.getAttribute('href').slice(1), a]));
+const spy = new IntersectionObserver((entries) => {
+  for (const e of entries) navFor.get(e.target.id)?.classList.toggle('is-active', e.isIntersecting);
+}, { rootMargin: '-45% 0px -50% 0px' });
+for (const id of navFor.keys()) { const s = document.getElementById(id); if (s) spy.observe(s); }
 
 // ---- reveal -----------------------------------------------------------------------------------
 const io = new IntersectionObserver((entries) => {
   for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-}, { rootMargin: '0px 0px -12% 0px' });
+}, { rootMargin: '0px 0px -10% 0px' });
 $$('.reveal').forEach(el => io.observe(el));
+
+// ---- feature demos ----------------------------------------------------------------------------
+// Each [data-step] appears after its own delay (ms) while the card is on screen, then the demo
+// holds and starts over. Off screen it stops; reduced motion shows the finished state.
+for (const demo of $$('[data-demo]')) {
+  const steps = $$('[data-step]', demo);
+  if (calm) { steps.forEach(s => s.classList.add('on')); continue; }
+  let visible = false, running = false;
+  const run = async () => {
+    if (running) return;
+    running = true;
+    while (visible) {
+      steps.forEach(s => s.classList.remove('on'));
+      demo.classList.remove('is-playing'); void demo.offsetWidth; demo.classList.add('is-playing');
+      await sleep(400);
+      for (const s of steps) {
+        await sleep(+s.dataset.step || 600);
+        if (!visible) break;
+        s.classList.add('on');
+      }
+      for (let t = 0; t < 50 && visible; t++) await sleep(100);   // hold the finished state ~5 s
+    }
+    running = false;
+  };
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) run(); }, { threshold: .4 }).observe(demo);
+}
 
 // ---- tabs and copy ----------------------------------------------------------------------------
 for (const box of $$('[data-tabs]')) {
   const tabs = $$('[role="tab"]', box);
-  tabs.forEach(tab => tab.addEventListener('click', () => {
-    tabs.forEach(t => t.setAttribute('aria-selected', String(t === tab)));
+  const select = (tab) => {
+    tabs.forEach(t => { t.setAttribute('aria-selected', String(t === tab)); t.tabIndex = t === tab ? 0 : -1; });
     $$('[data-panel]', box).forEach(p => { p.hidden = p.dataset.panel !== tab.dataset.tab; });
-  }));
+  };
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => select(tab));
+    tab.addEventListener('keydown', (e) => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!d) return;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      select(next); next.focus();
+    });
+  });
 }
 for (const btn of $$('.copy')) {
   btn.addEventListener('click', async () => {
-    const text = btn.parentElement.querySelector('code').innerText.trim();
-    try { await navigator.clipboard.writeText(text); btn.textContent = 'Kopyalandı'; }
-    catch { btn.textContent = 'Seçip kopyala'; }
-    setTimeout(() => { btn.textContent = 'Kopyala'; }, 1800);
+    const text = $('code', btn.parentElement).innerText.split('\n').map(l => l.replace(/^[$>]\s?/, '')).join('\n').trim();
+    try { await navigator.clipboard.writeText(text); btn.textContent = T.copied; }
+    catch { btn.textContent = T.copyFail; }
+    setTimeout(() => { btn.textContent = T.copy; }, 1800);
   });
 }
 
@@ -56,10 +140,6 @@ const FALLBACK = (v) => ({
   'win-x64': `Pofuduk-${v}-win-x64.exe`, 'win-arm64': `Pofuduk-${v}-win-arm64.exe`,
   appimage: `Pofuduk-${v}-linux-x86_64.AppImage`, deb: `Pofuduk-${v}-linux-amd64.deb`, rpm: `Pofuduk-${v}-linux-x86_64.rpm`,
 });
-const LABEL = {
-  'win-x64': 'Windows · x64', 'win-arm64': 'Windows · ARM', 'mac-arm64': 'macOS · Apple Silicon', 'mac-x64': 'macOS · Intel',
-  appimage: 'Linux · AppImage', deb: 'Linux · .deb', rpm: 'Linux · .rpm',
-};
 const mb = (n) => n ? ` · ${(n / 1048576).toFixed(0)} MB` : '';
 
 async function detectSystem() {
@@ -85,25 +165,29 @@ function applyDownloads(release, sys) {
   }
   for (const card of $$('.dl-card')) {
     if (!$('[data-asset]', card)) {
-      $('.dl-buttons', card).outerHTML = '<p class="small"><b>Bu sistemin paketi hazırlanıyor.</b> Şimdilik kaynak koddan çalıştırabilirsin.</p>';
+      $('.dl-buttons', card).outerHTML = `<p class="small">${T.preparing}</p>`;
       $('[data-trial]', card)?.remove();
     }
     if (card.dataset.os === sys.os) {
       card.classList.add('is-yours');
-      if (!$('.yours', card)) $('h3', card).insertAdjacentHTML('beforeend', '<span class="yours">Senin sistemin</span>');
+      if (!$('.yours', card)) {
+        const tag = document.createElement('span');
+        tag.className = 'yours'; tag.textContent = T.yours;
+        $('h3', card).append(tag);
+      }
     }
   }
-  $('#dl-version').innerHTML = `Sürüm ${version} · <a href="https://github.com/${REPO}/releases" rel="noopener">bütün sürümler</a>`;
+  $('#dl-version').innerHTML = `${fill(T.version, { v: version })} · <a href="https://github.com/${REPO}/releases" rel="noopener">${T.allReleases}</a>`;
   const hero = $('#hero-download'), meta = $('#hero-meta');
   const mine = sys.pick && release.files[sys.pick];
   if (mine) {
     hero.href = mine.url; hero.setAttribute('download', '');
-    $('#hero-download-label').textContent = "Pofuduk'u indir";
-    meta.textContent = `${LABEL[sys.pick]} · sürüm ${version}${mb(mine.size)}. Kişisel kullanımda ücretsiz.`;
+    $('#hero-download-label').textContent = T.download;
+    meta.textContent = fill(T.metaMine, { label: T.labels[sys.pick], v: version, size: mb(mine.size) });
   } else {
-    hero.href = '#indir'; hero.removeAttribute('download');
-    $('#hero-download-label').textContent = 'İndirme seçenekleri';
-    meta.textContent = sys.os ? 'Kişisel kullanımda ücretsiz. Linux, Windows ve macOS.' : 'Pofuduk bir masaüstü uygulaması: Linux, Windows ve macOS.';
+    hero.href = `#${$('.dl-grid').closest('section').id}`; hero.removeAttribute('download');
+    $('#hero-download-label').textContent = sys.os ? T.download : T.options;
+    meta.textContent = sys.os ? T.metaAny : T.metaPhone;
   }
 }
 
@@ -149,8 +233,10 @@ function placeBubble() {
   bubble.style.left = `${left}px`; bubble.style.top = `${Math.max(bubble.offsetHeight, y + 6)}px`;
   bubble.style.setProperty('--tail', `${Math.max(10, Math.min(x - left, bubble.offsetWidth - 24))}px`);
 }
-function say(text, ms = 3200) {
-  bubble.textContent = text;
+// line: [text, English gloss or null] (the app's own lines stay Turkish on the English page)
+function say([text, gloss], ms = 3200) {
+  bubble.replaceChildren(text);
+  if (gloss) { const g = document.createElement('small'); g.className = 'gloss'; g.textContent = gloss; bubble.append(g); }
   placeBubble();
   bubble.classList.add('is-on');
   panda?.talk(Math.min(1600, 300 + text.length * 35));
@@ -161,28 +247,12 @@ function say(text, ms = 3200) {
   bubbleTimer = setTimeout(() => { bubble.classList.remove('is-on'); cancelAnimationFrame(bubbleRaf); }, ms);
 }
 
-const DONE = { text: 'Claude bitti!', sub: 'site taslağı' };
 const actions = {
-  wave() { panda?.act('wave', 2200); say('Selam! Ben Pofi.', 2400); },
-  dance() { panda?.act('dance', 4200); say('♪ Bambu bambu ♪', 3600); },
-  sign() { panda?.sign(DONE, 6500); say('4 dakika sürdü. Ana sayfanın taslağı hazır.', 5200); },
+  wave() { panda?.act('wave', 2200); say(T.hello, 2400); },
+  dance() { panda?.act('dance', 4200); say(T.dance, 3600); },
+  sign() { panda?.sign(T.sign, 6500); say(T.signSay, 5200); },
 };
-for (const btn of $$('[data-act]')) {
-  btn.addEventListener('click', () => {
-    if (btn.hasAttribute('data-scroll-stage')) {
-      stage.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
-      setTimeout(() => actions[btn.dataset.act](), calm ? 0 : 600);
-    } else actions[btn.dataset.act]();
-  });
-}
-
-const POKES = ['Hihi, gıdıklanıyorum!', 'Buradayım!', 'Bambu getirdin mi?', 'Pofi hazır!', 'Bir iş mi var?'];
-const IDLE = [
-  'Haftalık Claude limitin %80\'de. Bu hızla perşembe dolar.',
-  'Su içmeyi unutma. 💧',
-  'Bilgisayar 7 gündür açık. Bir yeniden başlatmaya ne dersin?',
-  'İşlemci rahat, bellek rahat. Ben de rahatım.',
-];
+for (const btn of $$('[data-act]')) btn.addEventListener('click', () => actions[btn.dataset.act]());
 
 async function playTerminal() {
   const lines = $$('span', term).filter(s => !s.classList.contains('t-dim'));
@@ -198,7 +268,7 @@ async function playTerminal() {
 
 async function heroScript() {
   if (calm || DEBUG) return;
-  await sleep(500);
+  await sleep(900);
   actions.wave();
   await playTerminal();
   actions.sign();
@@ -207,9 +277,9 @@ async function heroScript() {
     await sleep(14000);
     while (!heroVisible || document.hidden) await sleep(1000);
     if (bubble.classList.contains('is-on')) continue;
-    const line = IDLE[i++ % IDLE.length];
-    if (line.includes('limit')) panda?.act('think', 2600);
-    say(line, 4200);
+    const line = T.idle[i++ % T.idle.length];
+    if (/limit/i.test(line[0])) panda?.act('think', 2600);
+    say(line, 4600);
   }
 }
 
@@ -217,8 +287,8 @@ async function startPanda() {
   const probe = document.createElement('canvas');
   if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) throw new Error('no WebGL');
   const [{ createPanda }] = await Promise.all([import('./panda.js'), document.fonts?.load('900 60px Nunito').catch(() => {})]);
-  panda = await createPanda(canvas, { model: 'models/panda.glb', calm });
-  panda.onPoke((kind) => say(kind === 'dizzy' ? 'Başım döndü…' : POKES[Math.floor(Math.random() * POKES.length)], 1800));
+  panda = await createPanda(canvas, { model: '/models/panda.glb', calm });
+  panda.onPoke((kind) => say(kind === 'dizzy' ? T.dizzy : T.pokes[Math.floor(Math.random() * T.pokes.length)], 1900));
   wrap.classList.add('is-ready');
   if (DEBUG) window.pofi = panda;
 }

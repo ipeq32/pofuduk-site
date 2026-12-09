@@ -1,0 +1,615 @@
+// The whole page in one template. x('Türkçe', 'English') picks the language at build time, so both
+// languages stay side by side and in step; scripts/pages.mjs writes / (tr) and /en/ (en).
+//
+// Honesty rules for the copy (they are why some lines look the way they do):
+// - Pofuduk's menus, signs and alerts are Turkish; only its chat follows the language setting. On
+//   the English page, text the app itself shows stays Turkish, with an English gloss under it.
+// - Say only what was tried: which packages were started, which were only built.
+// - "kaynak kodu açık" / "source-available", never "open source": the licence forbids selling.
+
+const GH = 'https://github.com/ipeq32';
+const POF = `${GH}/pofuduk`, AIU = `${GH}/ai-usage`;
+const LICENSE = `${POF}/blob/main/LICENSE.md`;
+const issue = (repo, template) => `${repo}/issues/new?template=${template}.yml`;
+
+const icon = {
+  download: '<svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  arrow: '<svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M3 8h9m-3.5-3.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  github: '<svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>',
+  bug: '<svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="6" y="6.5" width="8" height="10" rx="4"/><path d="M8 6.5V5.5a2 2 0 0 1 4 0v1M10 9.5v7M6 10.5H3m14 0h-3M6 14H3.5m13 0H14M6.5 7.5 4.5 5.5m9 2 2-2"/></g></svg>',
+  idea: '<svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 14.5h5M8.5 17h3M10 3a5 5 0 0 0-3 9c.6.5 1 1.2 1 2h4c0-.8.4-1.5 1-2a5 5 0 0 0-3-9z"/></g></svg>',
+  code: '<svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16"><path d="m7 6-4 4 4 4m6-8 4 4-4 4m-2-10-2 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  sun: '<svg class="i-sun" aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="3.4"/><path d="M10 2v1.6M10 16.4V18M2 10h1.6M16.4 10H18M4.3 4.3l1.2 1.2M14.5 14.5l1.2 1.2M4.3 15.7l1.2-1.2M14.5 5.5l1.2-1.2"/></g></svg>',
+  moon: '<svg class="i-moon" aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M16.5 12.3A7 7 0 0 1 7.7 3.5a7 7 0 1 0 8.8 8.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+  check: '<svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+};
+
+export function render(lang) {
+  const en = lang === 'en';
+  const x = (tr, english) => (en ? english : tr);
+  // a line the app itself shows (always Turkish), with a translation under it on the English page
+  const app = (tr, english) => (en ? `${tr}<small class="gloss">${english}</small>` : tr);
+  const home = x('/', '/en/');
+  const id = {
+    how: x('nasil-calisir', 'how-it-works'), features: x('ozellikler', 'features'), aiu: 'ai-usage',
+    install: x('ai-usage-kur', 'install-ai-usage'), privacy: x('guvenlik', 'privacy'),
+    download: x('indir', 'download'), support: x('destek', 'support'), faq: x('sss', 'faq'),
+  };
+
+  // strings the page script needs at run time
+  const runtime = {
+    lang,
+    menuOpen: x('Menüyü aç', 'Open menu'), menuClose: x('Menüyü kapat', 'Close menu'),
+    toDark: x('Koyu temaya geç', 'Switch to dark theme'), toLight: x('Açık temaya geç', 'Switch to light theme'),
+    copy: x('Kopyala', 'Copy'), copied: x('Kopyalandı', 'Copied'), copyFail: x('Seçip kopyala', 'Select and copy'),
+    download: x("Pofuduk'u indir", 'Download Pofuduk'), options: x('İndirme seçenekleri', 'Download options'),
+    metaMine: x('{label} · sürüm {v}{size} · ücretsiz', '{label} · version {v}{size} · free'),
+    metaAny: x('Ücretsiz · Linux, Windows ve macOS · Kaynak kodu açık', 'Free · Linux, Windows and macOS · Source on GitHub'),
+    metaPhone: x('Pofuduk bir masaüstü uygulaması: Linux, Windows ve macOS.', 'Pofuduk is a desktop app for Linux, Windows and macOS.'),
+    preparing: x('<b>Bu sistemin paketi hazırlanıyor.</b> Şimdilik kaynak koddan çalıştırabilirsin.', '<b>The package for this system is on its way.</b> For now you can run it from source.'),
+    yours: x('Senin sistemin', 'Your system'),
+    version: x('Sürüm {v}', 'Version {v}'), allReleases: x('bütün sürümler', 'all releases'),
+    labels: {
+      'win-x64': 'Windows · x64', 'win-arm64': 'Windows · ARM', 'mac-arm64': 'macOS · Apple Silicon', 'mac-x64': 'macOS · Intel',
+      appimage: 'Linux · AppImage', deb: 'Linux · .deb', rpm: 'Linux · .rpm',
+    },
+    // the hero panda: [text, English gloss or null]
+    hello: [x('Selam! Ben Pofi.', 'Hi! I’m Pofi.'), null],
+    dance: ['♪ Bambu bambu ♪', null],
+    sign: { text: 'Claude bitti!', sub: 'site taslağı' },
+    signSay: ['4 dakika sürdü. Ana sayfanın taslağı hazır.', en ? 'Took 4 minutes. The home page draft is ready.' : null],
+    pokes: [
+      ['Hihi, gıdıklanıyorum!', 'Hehe, that tickles!'], ['Buradayım!', 'Right here!'], ['Bambu getirdin mi?', 'Did you bring bamboo?'],
+      ['Pofi hazır!', 'Pofi’s ready!'], ['Bir iş mi var?', 'Got a job for me?'],
+    ].map(([t, g]) => [t, en ? g : null]),
+    dizzy: ['Başım döndü…', en ? 'I’m dizzy…' : null],
+    idle: [
+      ["Haftalık Claude limitin %80'de. Bu hızla perşembe dolar.", 'Your weekly Claude limit is at 80%. At this pace it runs out Thursday.'],
+      ['Su içmeyi unutma. 💧', 'Don’t forget to drink water. 💧'],
+      ['Bilgisayar 7 gündür açık. Bir yeniden başlatmaya ne dersin?', 'Your computer has been on for 7 days. How about a restart?'],
+      ['İşlemci rahat, bellek rahat. Ben de rahatım.', 'CPU’s relaxed, memory’s relaxed. So am I.'],
+    ].map(([t, g]) => [t, en ? g : null]),
+    hint: en
+      ? { text: 'Bu sayfanın Türkçesi de var.', link: 'Türkçe oku', href: '/', match: 'tr' }
+      : { text: 'This page is also in English.', link: 'Read in English', href: '/en/', match: 'en' },
+    hintClose: x('Kapat', 'Close'),
+  };
+  const json = JSON.stringify(runtime).replace(/</g, '\\u003c');
+
+  const tick = `<span class="tick">${icon.check}</span>`;
+
+  return `<!DOCTYPE html>
+<html lang="${lang}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${x('Pofuduk: masaüstünde yaşayan panda asistan · AI Usage', 'Pofuduk: a panda assistant that lives on your desktop · AI Usage')}</title>
+  <meta name="description" content="${x('Pofuduk ekranının kenarında oturan bir panda asistan: bilgisayarındaki Claude Code ya da Codex aboneliğiyle sohbet eder, izin verdiğin işleri yapar. AI Usage aboneliklerinin limitlerini tek halkada gösterir. İkisi de ücretsiz.', 'Pofuduk is a panda assistant that sits on the edge of your screen, chatting and working through the Claude Code or Codex subscription on your computer. AI Usage shows your AI subscription limits in one ring. Both are free.')}">
+  <meta name="theme-color" content="#fafaf7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a0b0a" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="Pofuduk · AI Usage">
+  <meta property="og:description" content="${x('Masaüstünde yaşayan, iş yapan bir panda ve yapay zeka aboneliklerinin limitlerini gösteren bir halka. Ücretsiz.', 'A desktop panda that gets things done, and a ring that shows your AI subscription limits. Free.')}">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="${x('tr_TR', 'en_US')}">
+  <meta property="og:image" content="/img/pofuduk-192.png">
+  <link rel="alternate" hreflang="tr" href="/">
+  <link rel="alternate" hreflang="en" href="/en/">
+  <link rel="alternate" hreflang="x-default" href="/">
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <script src="/js/theme.js"></script>
+  <link rel="preload" href="/fonts/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="modulepreload" href="/js/panda.js">
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/site.css">
+  <script type="application/json" id="i18n">${json}</script>
+</head>
+<body>
+  <a class="skip" href="#main">${x('İçeriğe geç', 'Skip to content')}</a>
+
+  <div class="lang-hint" id="lang-hint" hidden>
+    <div class="wrap lang-hint-row">
+      <span id="lang-hint-text"></span>
+      <a id="lang-hint-link" href="#"></a>
+      <button class="lang-hint-x" id="lang-hint-x" type="button" aria-label="">×</button>
+    </div>
+  </div>
+
+  <header class="nav" id="nav">
+    <div class="wrap nav-row">
+      <a class="brand" href="${home}">
+        <img src="/img/pofuduk-192.png" alt="" width="28" height="28">
+        <span>Pofuduk</span>
+      </a>
+      <nav class="nav-links" id="nav-links" aria-label="${x('Sayfa bölümleri', 'Page sections')}">
+        <a href="#${id.features}">${x('Özellikler', 'Features')}</a>
+        <a href="#${id.aiu}">AI Usage</a>
+        <a href="#${id.download}">${x('İndir', 'Download')}</a>
+        <a href="#${id.faq}">${x('SSS', 'FAQ')}</a>
+        <a class="nav-links-report" href="#${id.support}">${icon.bug}${x('Hata bildir', 'Report a bug')}</a>
+      </nav>
+      <div class="nav-tools">
+        <a class="btn btn-ghost btn-sm nav-report" href="#${id.support}">${icon.bug}<span>${x('Hata bildir', 'Report a bug')}</span></a>
+        <div class="lang-switch" role="group" aria-label="${x('Dil', 'Language')}">
+          <a href="/" lang="tr" hreflang="tr"${en ? '' : ' aria-current="page"'}>TR</a>
+          <a href="/en/" lang="en" hreflang="en"${en ? ' aria-current="page"' : ''}>EN</a>
+        </div>
+        <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="${x('Temayı değiştir', 'Change theme')}">${icon.sun}${icon.moon}</button>
+        <a class="icon-btn nav-gh" href="${POF}" rel="noopener" aria-label="GitHub">${icon.github}</a>
+        <a class="btn btn-primary btn-sm nav-dl" href="#${id.download}">${x('İndir', 'Download')}</a>
+        <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="${runtime.menuOpen}"><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- hero -------------------------------------------------------------------------------- -->
+    <section class="hero">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <a class="badge rise" href="#${id.download}" style="--d:0"><span class="badge-dot"></span>${x('İlk sürüm: 0.1.0', 'First release: 0.1.0')}${icon.arrow}</a>
+          <h1 class="display rise" style="--d:1">${x('Masaüstünde yaşayan <em>bir panda asistan.</em>', 'A panda assistant <em>that lives on your desktop.</em>')}</h1>
+          <p class="lead rise" style="--d:2">${x('Pofuduk ekranının kenarında oturur. Bilgisayarındaki Claude Code ya da Codex aboneliğiyle sohbet eder, izin verdiğin işleri yapar ve kodlama ajanın işini bitirince haber verir.', 'Pofuduk sits on the edge of your screen. It chats and works through the Claude Code or Codex subscription already on your computer, asks before it touches anything, and tells you when your coding agent is done.')}</p>
+          <div class="cta-row rise" style="--d:3">
+            <a class="btn btn-primary btn-lg" id="hero-download" href="#${id.download}">${icon.download}<span id="hero-download-label">${runtime.download}</span></a>
+            <a class="btn btn-subtle btn-lg" href="#${id.how}">${x('Nasıl çalışır?', 'How it works')}</a>
+          </div>
+          <p class="hero-meta rise" id="hero-meta" style="--d:4">${runtime.metaAny}</p>
+          ${en ? `<p class="hero-note rise" style="--d:4"><b>Heads-up:</b> the app’s menus, signs and alerts are in Turkish for now. Chat replies can be in English.</p>` : ''}
+        </div>
+
+        <div class="stage rise" id="stage" style="--d:2">
+          <div class="stage-glow" aria-hidden="true"></div>
+          <div class="panda-wrap" id="panda-wrap">
+            <canvas id="panda" role="img" aria-label="${x('Terminal penceresinin üst kenarında oturan, bacaklarını sallayan panda', 'A panda sitting on the top edge of a terminal window, swinging its legs')}"></canvas>
+            <img class="panda-fallback" id="panda-fallback" src="/img/pofuduk-192.png" alt="Pofuduk" width="150" height="150" hidden>
+          </div>
+          <div class="bubble" id="bubble" role="status" aria-live="polite"></div>
+          <div class="term" aria-label="${x('Örnek: terminalde çalışan bir kodlama ajanı', 'Example: a coding agent working in a terminal')}">
+            <div class="term-bar"><i></i><i></i><i></i><span>${x('~/Projeler/site', '~/projects/site')}</span></div>
+            <pre class="term-body" id="term"><span class="t-dim">$</span> claude
+<span class="t-you">› ${x('Ana sayfanın taslağını çıkar, indirme bölümünü ekle.', 'Draft the home page and add a download section.')}</span>
+<span class="t-step">● ${x('index.html okunuyor', 'Reading index.html')}</span>
+<span class="t-step">● ${x('Bölümler yazılıyor', 'Writing sections')}</span>
+<span class="t-step">● ${x('Bağlantılar denetleniyor', 'Checking links')}</span>
+<span class="t-done">✓ ${x('Bitti · 4 dk 12 sn', 'Done · 4m 12s')}</span></pre>
+          </div>
+          <div class="stage-controls">
+            <button class="chip" data-act="wave" type="button">👋 ${x('El salla', 'Wave')}</button>
+            <button class="chip" data-act="dance" type="button">💃 ${x('Dans et', 'Dance')}</button>
+            <button class="chip" data-act="sign" type="button">🪧 ${x('Tabela kaldır', 'Hold up the sign')}</button>
+            <span class="stage-hint">${x("Pofi'ye tıklayabilirsin.", 'You can poke Pofi, too.')}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="wrap works rise" style="--d:5">
+        <p>${x('Bilgisayarında kurulu olanla çalışır', 'Works with what’s already on your computer')}</p>
+        <ul>
+          <li>Claude Code</li><li>Codex</li><li>Gemini CLI <small>${x('deneysel', 'experimental')}</small></li>
+          <li>Ollama</li><li>${x('OpenAI uyumlu servisler', 'OpenAI-compatible servers')}</li><li>Anthropic API</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- how it works ------------------------------------------------------------------------ -->
+    <section class="section" id="${id.how}">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <h2>${x('Üç adımda <em>hazır.</em>', 'Ready in <em>three steps.</em>')}</h2>
+          <p class="lead-sm">${x('Hesap açman ya da API anahtarı girmen gerekmez.', 'No account to create, no API key to paste.')}</p>
+        </div>
+        <ol class="steps reveal">
+          <li style="--i:0">
+            <span class="step-n">1</span>
+            <h3>${x('İndir, aç.', 'Download and open.')}</h3>
+            <p>${x('Windows, macOS ya da Linux paketini kur. Pofuduk ekranının kenarına oturur.', 'Install the package for Windows, macOS or Linux. Pofuduk takes a seat on the edge of your screen.')}</p>
+          </li>
+          <li style="--i:1">
+            <span class="step-n">2</span>
+            <h3>${x('Aboneliğini kendisi bulur.', 'It finds your subscription.')}</h3>
+            <p>${x('İlk açılışta Claude Code, Codex ve Gemini CLI’ı arar, bulduğunu seçer ve onun hızlı, ucuz modeliyle başlar.', 'On first launch it looks for Claude Code, Codex and Gemini CLI, picks what it finds, and starts with that tool’s fast, low-cost model.')}</p>
+          </li>
+          <li style="--i:2">
+            <span class="step-n">3</span>
+            <h3>${x('Konuş, iş ver.', 'Talk, hand out work.')}</h3>
+            <p>${x('Sohbet et, bir iş ver, kodlama ajanını takip etsin. Dosya yazmadan ya da komut çalıştırmadan önce sana sorar.', 'Chat, give it a task, let it watch your coding agent. It asks before it writes a file or runs a command.')}</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- features ---------------------------------------------------------------------------- -->
+    <section class="section" id="${id.features}">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="eyebrow">Pofuduk</p>
+          <h2>${x('Ekranının kenarında oturur, <em>işini de görür.</em>', 'It sits on your screen <em>and gets things done.</em>')}</h2>
+        </div>
+
+        <div class="bento">
+          <article class="card card-wide reveal">
+            <div class="card-copy">
+              <p class="eyebrow">${x('Onaylı işler', 'Approved actions')}</p>
+              <h3>${x('Sormadan hiçbir şeye dokunmaz.', 'Nothing happens without your OK.')}</h3>
+              <p>${x('Okuma araçları kendiliğinden çalışır. Komut çalıştırmak, dosya yazmak, web’e ya da panoya erişmek varsayılan olarak her seferinde onay ister. <code>rm -r</code>, <code>sudo</code>, <code>git push --force</code> gibi komutlar her zaman sorulur; üzerine yazılan dosyanın önce yedeği alınır.', 'Reading tools run on their own. Running a command, writing a file, using the web or the clipboard asks every time by default. Commands like <code>rm -r</code>, <code>sudo</code> and <code>git push --force</code> always ask, and a file is backed up before it’s overwritten.')}</p>
+            </div>
+            <div class="demo demo-chat" data-demo aria-label="${x('Örnek: Pofuduk sohbetinde bir onay kartı', 'Example: an approval card in Pofuduk’s chat')}">
+              <div class="msg msg-you" data-step="500">${x('İndirilenler’deki ekran görüntülerini bir klasöre topla.', 'Gather the screenshots in Downloads into one folder.')}</div>
+              <div class="msg msg-pofi" data-step="1100">${x('7 ekran görüntüsü buldum. Hepsini <b>İndirilenler/Ekran görüntüleri</b> klasörüne taşıyacağım.', 'Found 7 screenshots. I’ll move them all to <b>Downloads/Screenshots</b>.')}</div>
+              <div class="approve" data-step="900">
+                <div class="approve-head">${app('Komut çalıştırmak istiyor', 'wants to run a command')}</div>
+                <pre>${x('mkdir -p "Ekran görüntüleri" &amp;&amp; mv Screenshot_*.png "Ekran görüntüleri/"', 'mkdir -p Screenshots &amp;&amp; mv Screenshot_*.png Screenshots/')}</pre>
+                <div class="approve-actions">
+                  <span class="pill pill-on" data-step="1300" data-press>İzin ver</span>
+                  <span class="pill">Bu görev boyunca izin ver</span>
+                  <span class="pill">Reddet</span>
+                </div>
+                ${en ? '<small class="gloss approve-gloss">Allow · Allow for this task · Deny</small>' : ''}
+              </div>
+              <div class="msg msg-pofi msg-done" data-step="900">${icon.check} ${x('Tamam, 7 dosya taşındı.', 'Done, 7 files moved.')}</div>
+            </div>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-copy">
+              <p class="eyebrow">${x('Ajan takibi', 'Agent watch')}</p>
+              <h3>${x('Ajanın bitince tabela kaldırır.', 'Holds up a sign when your agent is done.')}</h3>
+              <p>${x('Claude Code ya da Codex bir işi bitirince tabelada ajanın adını, balonda işin ne kadar sürdüğünü ve son cevabın ilk cümlesini gösterir. Panda gizliyse sistem bildirimi gönderir.', 'When Claude Code or Codex finishes, the sign says which agent it was, and the bubble says how long it took plus the first sentence of its last reply. If the panda is hidden, you get a system notification.')}</p>
+            </div>
+            <div class="demo demo-sign" data-demo aria-label="${x('Örnek: iş bitti tabelası', 'Example: the job-done sign')}">
+              <div class="board" data-step="400"><b>Claude bitti!</b><small>giriş sayfası</small></div>
+              <div class="say" data-step="700">${app('12 dakika sürdü. Giriş sayfası yeni tasarıma geçti.', 'Took 12 minutes. The login page now uses the new design.')}</div>
+            </div>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-copy">
+              <p class="eyebrow">${x('Abonelikle düşünür', 'Runs on your subscription')}</p>
+              <h3>${x('Zaten ödediğin aboneliği kullanır.', 'Uses the subscription you already pay for.')}</h3>
+              <p>${x('Kurulu programın kendi girişini kullanır, giriş dosyalarını okumaz. Ollama seçersen her şey bilgisayarında kalır.', 'It uses the installed tool’s own sign-in and never reads its login files. Pick Ollama and everything stays on your machine.')}</p>
+            </div>
+            <div class="demo demo-scan" data-demo aria-label="${x('Örnek: Pofuduk kurulu araçları arıyor', 'Example: Pofuduk looking for installed tools')}">
+              <div class="scan-row is-pick" data-step="500"><span class="scan-name">Claude Code</span><span class="scan-model">Haiku</span>${tick}</div>
+              <div class="scan-row" data-step="500"><span class="scan-name">Codex</span><span class="scan-model">${x('hızlı model', 'fast model')}</span>${tick}</div>
+              <div class="scan-row" data-step="500"><span class="scan-name">Gemini CLI</span><span class="scan-model">Flash-Lite</span><span class="tag tag-soft">${x('deneysel', 'experimental')}</span></div>
+              <div class="scan-row" data-step="500"><span class="scan-name">Ollama</span><span class="scan-model">${x('yerel', 'local')}</span><span class="tag">${x('isteğe bağlı', 'optional')}</span></div>
+            </div>
+          </article>
+
+          <article class="card card-wide reveal">
+            <div class="card-copy">
+              <p class="eyebrow">${x('Uyarılar', 'Heads-ups')}</p>
+              <h3>${x('Limitin dolmadan, bilgisayarın ısınmadan söyler.', 'Speaks up before a limit runs out or your PC overheats.')}</h3>
+              <p>${x('Bir abonelik limiti %80’e ya da %95’e gelince ve bu hızla sıfırlanmadan dolacaksa haber verir. İşlemci uzun süre yoğunsa, bellek ya da disk azaldıysa, bir güncelleme yeniden başlatma bekliyorsa da söyler. Sessiz saatlerde yalnızca önemli uyarılar gelir.', 'It tells you when a subscription limit reaches 80% or 95%, or will run out before it resets at the current pace. It also speaks up when the CPU stays busy, memory or disk runs low, or an update is waiting for a restart. During quiet hours only important alerts come through.')}</p>
+            </div>
+            <div class="demo demo-alerts" data-demo aria-label="${x('Örnek: Pofuduk’un uyarı balonları', 'Example: Pofuduk’s alert bubbles')}">
+              <div class="say" data-step="400">${app('Haftalık Codex limitin %80’de. Bu hızla cuma sabahı dolar.', 'Your weekly Codex limit is at 80%. At this pace it runs out Friday morning.')}</div>
+              <div class="say" data-step="1200">${app('Tarayıcı 10 dakikadır 4 çekirdeği meşgul ediyor.', 'The browser has kept 4 cores busy for 10 minutes.')}</div>
+              <div class="say" data-step="1200">${app('Çekirdek güncellendi, yeniden başlatınca yenisi yüklenecek.', 'The kernel was updated; the new one loads after a restart.')}</div>
+            </div>
+          </article>
+        </div>
+
+        <div class="tiles reveal">
+          <div class="tile" style="--i:0">
+            <h4>${x('Sesle yaz', 'Voice typing')}</h4>
+            <p>${x('Bilgisayarında çalışan bir whisper.cpp sunucusunu kendisi bulur; konuşursun, yazıya döker.', 'Finds a whisper.cpp server running on your computer and turns what you say into text.')}</p>
+          </div>
+          <div class="tile" style="--i:1">
+            <h4>${x('Sesli cevap', 'Spoken replies')}</h4>
+            <p>${x('Kısa panda mırıltıları, yerel Piper sesi ya da OpenAI uyumlu bir ses sunucusu.', 'Little panda murmurs, a local Piper voice, or any OpenAI-compatible speech server.')}</p>
+          </div>
+          <div class="tile" style="--i:2">
+            <h4>${x('Hafif', 'Lightweight')}</h4>
+            <p>${x('Yalnızca pandanın sığdığı alanı çizer. Boştayken tek çekirdeğin yaklaşık %2’sini kullanır, gizlenince çizim durur.', 'Draws only the small area the panda needs. Idle, it uses about 2% of one core, and drawing stops while it’s hidden.')}<sup><a href="#olcum">1</a></sup></p>
+          </div>
+          <div class="tile" style="--i:3">
+            <h4>${x('Komut satırı', 'Command line')}</h4>
+            <p>${x('<code>pofuduk --task "İndirilenler’i düzenle"</code> arka planda görev verir. <code>--chat</code> ve <code>--toggle</code> da var.', '<code>pofuduk --task "Tidy up Downloads"</code> hands it a background task. <code>--chat</code> and <code>--toggle</code> work too.')}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ai usage ---------------------------------------------------------------------------- -->
+    <section class="section section-band" id="${id.aiu}">
+      <div class="wrap">
+        <div class="aiu-head">
+          <div class="aiu-copy reveal">
+            <p class="eyebrow">${x('AI Usage · ayrı, ücretsiz bir uygulama', 'AI Usage · a separate, free app')}</p>
+            <h2>${x('Hangi abonelikte ne kadar hakkın kaldığını <em>tek halkada gör.</em>', 'See what’s left of every AI subscription <em>in one ring.</em>')}</h2>
+            <p class="lead-sm">${x('Panelde ya da tepside duran halka, en kısıtlı pencerede kalan yüzdeyi gösterir. Tıklayınca Claude’un 5 saatlik ve haftalık pencereleri, Codex’in limitleri ve OmniRoute’a bağlı hesaplar açılır.', 'A ring in your panel or tray shows what’s left in your tightest window. Click it for Claude’s 5-hour and weekly windows, Codex limits, and every account behind OmniRoute.')}</p>
+            <div class="cta-row">
+              <a class="btn btn-white" href="#${id.install}">${x('AI Usage’ı kur', 'Install AI Usage')}${icon.arrow}</a>
+              <a class="btn btn-outline" href="${AIU}" rel="noopener">${icon.github}GitHub</a>
+            </div>
+          </div>
+          <div class="ring-card reveal" aria-label="${x('Örnek: AI Usage halkası ve pencereleri', 'Example: the AI Usage ring and its windows')}">
+            <div class="ring-top">
+              <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+                <circle cx="60" cy="60" r="50" class="ring-track"/>
+                <circle cx="60" cy="60" r="50" class="ring-fill" style="--v:.29"/>
+              </svg>
+              <div class="ring-label"><b>${x('%29', '29%')}</b><small>${x('en kısıtlı pencerede kalan', 'left in your tightest window')}</small></div>
+            </div>
+            <div class="bars">
+              <div class="bar" style="--v:.58"><span>${x('Claude · 5 saatlik', 'Claude · 5-hour')}</span><i></i><em>${x('%58 kullanıldı', '58% used')}</em></div>
+              <div class="bar is-hot" style="--v:.71"><span>${x('Claude · haftalık', 'Claude · weekly')}</span><i></i><em>${x('%71 · perşembe dolar', '71% · runs out Thursday')}</em></div>
+              <div class="bar" style="--v:.24"><span>${x('Codex · haftalık', 'Codex · weekly')}</span><i></i><em>${x('%24 kullanıldı', '24% used')}</em></div>
+            </div>
+            <p class="ring-note">${x('Örnek veri', 'Sample data')}</p>
+          </div>
+        </div>
+
+        <div class="shots reveal" data-tabs>
+          <div class="seg" role="tablist" aria-label="${x('Ekran görüntüleri', 'Screenshots')}">
+            <button role="tab" aria-selected="true" data-tab="limits" type="button">${x('Limitler', 'Limits')}</button>
+            <button role="tab" aria-selected="false" data-tab="tokens" type="button">${x('Tokenlar', 'Tokens')}</button>
+            <button role="tab" aria-selected="false" data-tab="omni" type="button">OmniRoute</button>
+          </div>
+          <div class="shot-stage">
+            <figure data-panel="limits"><img src="/img/panel-limits.webp" alt="${x('AI Usage paneli: Claude ve Codex limitleri', 'AI Usage panel: Claude and Codex limits')}" width="440" height="660" loading="lazy"></figure>
+            <figure data-panel="tokens" hidden><img src="/img/window-tokens.webp" alt="${x('AI Usage penceresi: son 30 günün token kullanımı', 'AI Usage window: token use over the last 30 days')}" width="980" height="780" loading="lazy"></figure>
+            <figure data-panel="omni" hidden><img src="/img/panel-omniroute.webp" alt="${x('AI Usage paneli: OmniRoute hesapları', 'AI Usage panel: OmniRoute accounts')}" width="440" height="660" loading="lazy"></figure>
+          </div>
+          <p class="shots-note">${x('Görüntüler örnek veriyle (<code>--demo</code>) alındı, gerçek hesap içermez.', 'Screenshots use sample data (<code>--demo</code>) and show the Turkish interface; AI Usage also runs in English.')}</p>
+        </div>
+
+        <div class="cols3 reveal">
+          <div style="--i:0">
+            <h4>${x('Limitler', 'Limits')}</h4>
+            <p>${x('Claude, Codex ve OmniRoute hesaplarının kotaları. %80’de, %95’te ve bu hızla dolacağı anlaşılınca bildirim gönderir.', 'Quotas for Claude, Codex and OmniRoute accounts, with a notification at 80%, at 95%, and when the current pace will use it up.')}</p>
+          </div>
+          <div style="--i:1">
+            <h4>${x('Tokenlar', 'Tokens')}</h4>
+            <p>${x('Ajanların yerel kayıtlarından günlük, haftalık ve aylık token sayısı, API fiyatlarıyla karşılığı. Geçmiş bu cihazda saklanır.', 'Daily, weekly and monthly token counts from your agents’ local logs, priced at API rates. History stays on this device.')}</p>
+          </div>
+          <div style="--i:2">
+            <h4>${x('Yönlendiriciler', 'Routers')}</h4>
+            <p>${x('OmniRoute’un kaydettiği trafik: maliyet, başarı oranı, gecikme, yedek geçişler, model ve hesap dağılımı.', 'Traffic recorded by OmniRoute: cost, success rate, latency, fallbacks, and the split by model and account.')}</p>
+          </div>
+        </div>
+
+        <div class="install reveal" id="${id.install}">
+          <div class="install-copy">
+            <h3>${x('AI Usage’ı kur', 'Install AI Usage')}</h3>
+            <p>${x('KDE Plasma 6’da panelde Plasma bileşeni olarak durur; diğer masaüstlerinde, macOS’ta ve Windows’ta tepside ikon olur. Python 3.10 ya da yenisi gerekir. Qt yoksa kurulum betiği bir kez indirir (yaklaşık 100 MB).', 'On KDE Plasma 6 it lives in the panel as a Plasma widget; on other desktops, macOS and Windows it’s a tray icon. It needs Python 3.10 or newer. If Qt is missing, the installer downloads it once (about 100 MB).')}</p>
+            <p class="small">${x('Kurmadan denemek için proje klasöründe <code>python3 -m ai_usage --demo</code>. KDE Plasma 6 Wayland’de denendi; macOS ve Windows’ta henüz denenmedi.', 'To try it without installing, run <code>python3 -m ai_usage --demo</code> in the project folder. Tested on KDE Plasma 6 Wayland; not yet tried on macOS or Windows.')}</p>
+          </div>
+          <div class="code-tabs" data-tabs>
+            <div class="seg seg-sm" role="tablist">
+              <button role="tab" aria-selected="true" data-tab="unix" type="button">${x('Linux ve macOS', 'Linux and macOS')}</button>
+              <button role="tab" aria-selected="false" data-tab="win" type="button">Windows</button>
+            </div>
+            <div class="code" data-panel="unix">
+              <pre><code><span class="t-dim">$</span> git clone https://github.com/ipeq32/ai-usage
+<span class="t-dim">$</span> cd ai-usage
+<span class="t-dim">$</span> ./install.sh</code></pre>
+              <button class="copy" type="button">${runtime.copy}</button>
+            </div>
+            <div class="code" data-panel="win" hidden>
+              <pre><code><span class="t-dim">&gt;</span> git clone https://github.com/ipeq32/ai-usage
+<span class="t-dim">&gt;</span> cd ai-usage
+<span class="t-dim">&gt;</span> powershell -ExecutionPolicy Bypass -File install.ps1</code></pre>
+              <button class="copy" type="button">${runtime.copy}</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="together reveal">
+          <div class="together-art" aria-hidden="true">
+            <div class="mini-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" class="ring-track"/><circle cx="60" cy="60" r="50" class="ring-fill" style="--v:.2"/></svg><b>${x('%20', '20%')}</b></div>
+            <svg class="flow" viewBox="0 0 80 24"><path d="M2 12h70m-10-8 10 8-10 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div class="say">${app('Claude limitinin %80’i gitti. Bu hızla perşembe dolar.', '80% of your Claude limit is gone. At this pace it runs out Thursday.')}</div>
+          </div>
+          <div>
+            <h3>${x('AI Usage ölçer, <em>Pofuduk söyler.</em>', 'AI Usage measures, <em>Pofuduk tells you.</em>')}</h3>
+            <p>${x('İkisi birlikte kuruluysa limit uyarılarını panda verir; bir işin bittiğini söylerken limit dolmak üzereyse onu da ekler. Sohbette “Limitlerim ne durumda?” diye sorabilirsin.', 'With both installed, the panda delivers the limit alerts, and when it reports a finished job it mentions a limit that’s about to run out. You can ask “How are my limits?” in chat.')}</p>
+            <p class="small">${x('AI Usage yoksa Pofuduk yalnızca Codex limitlerini, Codex’in kendi kayıtlarından okur.', 'Without AI Usage, Pofuduk reads only Codex limits, from Codex’s own logs.')}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- privacy ----------------------------------------------------------------------------- -->
+    <section class="section" id="${id.privacy}">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <h2>${x('Neye dokunur, <em>neye dokunmaz?</em>', 'What it touches, <em>and what it doesn’t.</em>')}</h2>
+        </div>
+        <div class="trust reveal">
+          <div class="trust-card" style="--i:0">
+            <h3>Pofuduk</h3>
+            <ul class="checks">
+              <li>${x('Claude Code, Codex ve Gemini CLI’ın giriş dosyalarını okumaz; resmi programları çalıştırır. Claude Code ile Codex’in kendi araçlarını kapatır. Gemini CLI için aynı kısıtlar ayarlı, ama gerçek bir oturumda henüz doğrulanmadı.', 'It never reads the login files of Claude Code, Codex or Gemini CLI; it runs the official programs. It turns off Claude Code’s and Codex’s own tools. Gemini CLI gets the same restrictions, but they haven’t been verified in a real session yet.')}</li>
+              <li>${x('Kendiliğinden internete çıkmaz: yalnızca seçtiğin modele, ses sunucusuna ve izin verdiğin web isteklerine bağlanır. Kullanım verisi toplamaz.', 'It doesn’t go online on its own: it connects only to the model you chose, your speech server, and web requests you allow. No usage data is collected.')}</li>
+              <li>${x('Web aracı varsayılan olarak <code>localhost</code> ya da <code>192.168.x.x</code> gibi iç adreslere gidemez. Komutlar, adında anahtar, şifre ya da token geçen ortam değişkenleri silinmiş olarak çalışır.', 'By default the web tool can’t reach internal addresses such as <code>localhost</code> or <code>192.168.x.x</code>. Commands run without environment variables whose names mention a key, password or token.')}</li>
+              <li>${x('API anahtarlarını sistemin anahtar zincirinde şifreli saklar.', 'API keys are stored encrypted in your system keychain.')}</li>
+            </ul>
+          </div>
+          <div class="trust-card" style="--i:1">
+            <h3>AI Usage</h3>
+            <ul class="checks">
+              <li>${x('Limitleri her sağlayıcının kendi sunucusuna sorar. Bunun için Claude Code, Codex ve açtığın diğer araçların bilgisayarında sakladığı oturumu okur; giriş yapmaz, oturumu yenilemez, o dosyalara yazmaz.', 'It asks each provider’s own server for your limits, using the session that Claude Code, Codex and the other tools you enable keep on your computer. It never signs in, refreshes the session or writes to those files.')}</li>
+              <li>${x('Fiyat karşılığı için LiteLLM’in herkese açık fiyat listesini indirir. Başka bir yere veri göndermez, kullanım verisi toplamaz.', 'It downloads LiteLLM’s public price list to work out costs. Nothing else leaves your computer, and no usage data is collected.')}</li>
+              <li>${x('Token geçmişi bu cihazda, SQLite veritabanında durur.', 'Token history stays on this device, in a SQLite database.')}</li>
+            </ul>
+            <p class="note">${x('Sağlayıcıların kullanım servisleri belgelenmiş değil. Bir sağlayıcı değiştirirse o kaynak, güncelleme gelene kadar çalışmayabilir.', 'Providers’ usage endpoints aren’t documented. If a provider changes one, that source may stop working until an update ships.')}</p>
+          </div>
+        </div>
+        <p class="trust-foot reveal">${x(`İkisinin de kaynak kodu açık: neyi okuduklarını <a href="${POF}" rel="noopener">Pofuduk</a> ve <a href="${AIU}" rel="noopener">AI Usage</a> depolarında görebilirsin.`, `Both are source-available: see exactly what they read in the <a href="${POF}" rel="noopener">Pofuduk</a> and <a href="${AIU}" rel="noopener">AI Usage</a> repositories.`)}</p>
+      </div>
+    </section>
+
+    <!-- download ---------------------------------------------------------------------------- -->
+    <section class="section section-band" id="${id.download}">
+      <div class="wrap">
+        <div class="dl-head reveal">
+          <h2>${x('Pofuduk’u <em>indir.</em>', 'Download <em>Pofuduk.</em>')}</h2>
+          <p id="dl-version">${runtime.version.replace('{v}', '0.1.0')} · <a href="${POF}/releases" rel="noopener">${runtime.allReleases}</a></p>
+        </div>
+        ${en ? '<p class="dl-lang reveal"><b>Language:</b> Pofuduk’s menus, signs and alerts are in Turkish for now. Set chat replies to English under <b>Ayarlar → Genel → Dil</b> (Settings → General → Language).</p>' : ''}
+        <div class="dl-grid reveal" id="dl-grid">
+          <div class="dl-card" data-os="windows" style="--i:0">
+            <h3>Windows <small>${x('10 ve 11', '10 and 11')}</small></h3>
+            <div class="dl-buttons">
+              <a class="btn btn-outline" data-asset="win-x64">${icon.download}x64 (.exe)</a>
+              <a class="btn btn-outline" data-asset="win-arm64">${icon.download}ARM (.exe)</a>
+            </div>
+            <p>${x('Kurulum yönetici yetkisi istemez, Başlat menüsüne ve masaüstüne kısayol ekler.', 'The installer doesn’t need admin rights and adds Start menu and desktop shortcuts.')}</p>
+            <p class="small">${x('“Windows bilgisayarınızı korudu” çıkarsa <b>Ek bilgi → Yine de çalıştır</b>.', 'If you see “Windows protected your PC”, choose <b>More info → Run anyway</b>.')}</p>
+            <p class="trial" data-trial>${x('x64 uygulaması derleme makinesinde açılıp denendi, ARM yalnızca derlendi. Kurulum gerçek bir bilgisayarda henüz denenmedi.', 'The x64 app was started and checked on the build machine; ARM was only built. The installer hasn’t been tried on a real PC yet.')}</p>
+          </div>
+          <div class="dl-card" data-os="mac" style="--i:1">
+            <h3>macOS <small>${x('Apple Silicon ve Intel', 'Apple Silicon and Intel')}</small></h3>
+            <div class="dl-buttons">
+              <a class="btn btn-outline" data-asset="mac-arm64">${icon.download}Apple Silicon (.dmg)</a>
+              <a class="btn btn-outline" data-asset="mac-x64">${icon.download}Intel (.dmg)</a>
+            </div>
+            <p>${x('Pofuduk’u Uygulamalar klasörüne sürükle. İlk açılışı macOS engellerse <b>Sistem Ayarları → Gizlilik ve Güvenlik → Yine de Aç</b>.', 'Drag Pofuduk to Applications. If macOS blocks the first launch, go to <b>System Settings → Privacy &amp; Security → Open Anyway</b>.')}</p>
+            <p class="small">${x('“Hasarlı” derse Terminal’de bir kez:', 'If it says the app is “damaged”, run this once in Terminal:')} <code>xattr -dr com.apple.quarantine /Applications/Pofuduk.app</code></p>
+            <p class="trial" data-trial>${x('Apple Silicon uygulaması derleme makinesinde açılıp denendi, Intel yalnızca derlendi. Gerçek bir Mac’te henüz denenmedi.', 'The Apple Silicon app was started and checked on the build machine; Intel was only built. Not yet tried on a real Mac.')}</p>
+          </div>
+          <div class="dl-card" data-os="linux" style="--i:2">
+            <h3>Linux <small>x86_64</small></h3>
+            <div class="dl-buttons">
+              <a class="btn btn-outline" data-asset="appimage">${icon.download}AppImage</a>
+              <a class="btn btn-outline" data-asset="deb">${icon.download}.deb</a>
+              <a class="btn btn-outline" data-asset="rpm">${icon.download}.rpm</a>
+            </div>
+            <p>${x('AppImage kurulum istemez: <code>chmod +x</code> verip çalıştır. Ubuntu ve Debian için .deb, Fedora ve openSUSE için .rpm.', 'The AppImage needs no install: <code>chmod +x</code> it and run. Use .deb on Ubuntu and Debian, .rpm on Fedora and openSUSE.')}</p>
+            <p class="small">${x('Ubuntu 24.04 ve sonrasında .deb paketini kullan; AppImage oradaki korumalı alan kısıtı yüzünden açılmayabilir.', 'On Ubuntu 24.04 and later, use the .deb; the AppImage may not start there because of sandbox restrictions.')}</p>
+            <p class="trial">${x('AppImage KDE Plasma 6’da kullanılarak denendi; .deb ve .rpm derlendi, kurulup henüz denenmedi.', 'The AppImage has been in daily use on KDE Plasma 6; .deb and .rpm were built but not yet installed and tried.')}</p>
+          </div>
+        </div>
+        <p class="dl-foot reveal">${x(`Paketler bir geliştirici sertifikasıyla imzalı değil; bu yüzden sistem ilk açılışta bir kez uyarır. AI Usage’ın kurulumu <a href="#${id.install}">yukarıda</a>.`, `The packages aren’t signed with a developer certificate, so your system warns once on first launch. AI Usage install steps are <a href="#${id.install}">above</a>.`)}</p>
+      </div>
+    </section>
+
+    <!-- support ----------------------------------------------------------------------------- -->
+    <section class="section" id="${id.support}">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <h2>${x('Bir sorun mu var, <em>bir fikrin mi?</em>', 'Found a bug? <em>Have an idea?</em>')}</h2>
+          <p class="lead-sm">${x('Hata bildirimleri ve öneriler GitHub’da toplanıyor. Kısa bir form var; GitHub hesabı gerekir.', 'Bug reports and ideas live on GitHub. There’s a short form; you’ll need a GitHub account.')}</p>
+        </div>
+        <div class="support-grid reveal">
+          <div class="support-card is-main" style="--i:0">
+            <span class="support-icon">${icon.bug}</span>
+            <h3>${x('Hata bildir', 'Report a bug')}</h3>
+            <p>${x('Ne yaptın, ne bekliyordun, ne oldu? Sürümü ve sistemini yazman yeterli.', 'What did you do, what did you expect, what happened? Add your version and system.')}</p>
+            <div class="support-actions">
+              <a class="btn btn-primary btn-sm" href="${issue(POF, 'hata')}" rel="noopener">Pofuduk${icon.arrow}</a>
+              <a class="btn btn-outline btn-sm" href="${issue(AIU, 'hata')}" rel="noopener">AI Usage${icon.arrow}</a>
+            </div>
+          </div>
+          <div class="support-card" style="--i:1">
+            <span class="support-icon">${icon.idea}</span>
+            <h3>${x('Fikir öner', 'Suggest an idea')}</h3>
+            <p>${x('Pandanın yapmasını istediğin bir şey ya da AI Usage’ta görmek istediğin bir sağlayıcı.', 'Something you’d like the panda to do, or a provider you’d like AI Usage to show.')}</p>
+            <div class="support-actions">
+              <a class="btn btn-outline btn-sm" href="${issue(POF, 'oneri')}" rel="noopener">Pofuduk${icon.arrow}</a>
+              <a class="btn btn-outline btn-sm" href="${issue(AIU, 'oneri')}" rel="noopener">AI Usage${icon.arrow}</a>
+            </div>
+          </div>
+          <div class="support-card" style="--i:2">
+            <span class="support-icon">${icon.code}</span>
+            <h3>${x('Kodu incele', 'Read the code')}</h3>
+            <p>${x('İkisinin de kaynak kodu GitHub’da. Bir değişiklik önermek için pull request açabilirsin.', 'Both live on GitHub. Open a pull request to propose a change.')}</p>
+            <div class="support-actions">
+              <a class="btn btn-outline btn-sm" href="${POF}" rel="noopener">${icon.github}Pofuduk</a>
+              <a class="btn btn-outline btn-sm" href="${AIU}" rel="noopener">${icon.github}AI Usage</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- faq --------------------------------------------------------------------------------- -->
+    <section class="section faq" id="${id.faq}">
+      <div class="wrap faq-grid">
+        <div class="section-head reveal">
+          <h2>${x('Sık <em>sorulanlar</em>', 'Frequently <em>asked</em>')}</h2>
+          <p class="lead-sm">${x(`Cevabını bulamadın mı? <a href="#${id.support}">GitHub’da sor.</a>`, `Didn’t find your answer? <a href="#${id.support}">Ask on GitHub.</a>`)}</p>
+        </div>
+        <div class="faq-list reveal">
+          <details>
+            <summary>${x('Ücretli mi?', 'Does it cost anything?')}</summary>
+            <p>${x('Hayır, ikisi de ücretsiz. Pofuduk’un kullandığı modelin maliyeti bağladığın abonelikten ya da API hesabından düşer; Ollama ile bilgisayarında çalışan bir model seçersen ek maliyet yok.', 'No, both are free. The model Pofuduk uses is paid by the subscription or API account you connect; pick a model running locally with Ollama and there’s no extra cost.')}</p>
+          </details>
+          <details>
+            <summary>${x('İşte kullanabilir miyim?', 'Can I use it at work?')}</summary>
+            <p>${x(`Evet. İkisi de <a href="${LICENSE}" rel="noopener">Commons Clause koşuluyla MIT</a> lisanslı: iş dahil her yerde kullanabilir, kodu değiştirip paylaşabilirsin. Yasak olan tek şey satmak, yani yazılımı ya da değerini büyük ölçüde ondan alan bir ürünü veya hizmeti para karşılığı sunmak.`, `Yes. Both are licensed under <a href="${LICENSE}" rel="noopener">MIT with the Commons Clause</a>: use them anywhere, work included, and change and share the code. The one thing you can’t do is sell them, meaning offer the software, or a product or service whose value comes mostly from it, for a fee.`)}</p>
+          </details>
+          ${en ? `<details>
+            <summary>Is the app in English?</summary>
+            <p>Partly. Pofuduk’s menus, signs and alerts are in Turkish for now; its chat replies follow the language you pick under Ayarlar → Genel → Dil (Settings → General → Language). AI Usage already comes in English and Turkish and follows your system language.</p>
+          </details>` : ''}
+          <details>
+            <summary>${x('Hangi aboneliklerle çalışır?', 'Which subscriptions does it work with?')}</summary>
+            <p>${x('Claude Pro ya da Max (Claude Code ile), ChatGPT (Codex ile) ve Google hesabı ya da Google AI Pro (Gemini CLI ile, deneysel). Programın kurulu ve giriş yapılmış olması yeterli; modeli sohbetin altındaki çipten değiştirebilirsin.', 'Claude Pro or Max (through Claude Code), ChatGPT (through Codex), and a Google account or Google AI Pro (through Gemini CLI, experimental). The tool just needs to be installed and signed in; switch models from the chip under the chat.')}</p>
+          </details>
+          <details>
+            <summary>${x('Bir mesaj aboneliğimden ne kadar harcar?', 'How much of my subscription does a message use?')}</summary>
+            <p>${x('Pofuduk’un attığı her adım, kurulu programa bir istektir. Denemelerimizde Claude Haiku ile bir adım yaklaşık 3 saniye sürdü. Codex her adımda yeniden açıldığı için 7–10 saniye sürüyor ve limitten daha fazla harcıyor.', 'Every step Pofuduk takes is one request to the installed tool. In our tests a step with Claude Haiku took about 3 seconds. Codex restarts for every step, so it takes 7–10 seconds and uses more of your limit.')}</p>
+          </details>
+          <details>
+            <summary>${x('Neden “bilinmeyen geliştirici” uyarısı çıkıyor?', 'Why do I get an “unknown developer” warning?')}</summary>
+            <p>${x('Paketler bir geliştirici sertifikasıyla imzalı değil. Sistem bu yüzden ilk açılışta bir kez uyarır; nasıl geçileceği indirme kartlarında yazıyor. İstersen paketi kaynak koddan kendin de derleyebilirsin.', 'The packages aren’t signed with a developer certificate, so your system warns once on first launch; the download cards say how to get past it. You can also build the package from source yourself.')}</p>
+          </details>
+          <details>
+            <summary>${x('Linux’ta hangi masaüstlerinde çalışır?', 'Which Linux desktops does it run on?')}</summary>
+            <p>${x('Pofuduk X11 üzerinden çizilir, Wayland oturumlarında XWayland ile açılır. KDE Plasma 6 Wayland’de geliştirilip denendi. GNOME’da AI Usage’ın tepsi ikonu için AppIndicator eklentisi gerekir.', 'Pofuduk draws through X11 and opens through XWayland in Wayland sessions. It was built and tested on KDE Plasma 6 Wayland. On GNOME, AI Usage’s tray icon needs the AppIndicator extension.')}</p>
+          </details>
+          <details>
+            <summary>${x('AI Usage limitleri nereden biliyor?', 'Where does AI Usage get the limits from?')}</summary>
+            <p>${x('Claude ve Codex için sağlayıcının kendi kullanım servisine, OmniRoute için OmniRoute’un arayüzüne sorar. Tokenları ajanların bilgisayarındaki kayıt dosyalarından sayar.', 'For Claude and Codex it asks the provider’s own usage service; for OmniRoute, OmniRoute’s own API. It counts tokens from your agents’ log files on your computer.')}</p>
+          </details>
+        </div>
+      </div>
+      <p class="wrap footnote" id="olcum"><sup>1</sup> ${x('Ryzen 9 9950X3D’de ölçüldü: boştayken tek çekirdeğin ~%2,3’ü, bütün işlemcinin ~%0,07’si.', 'Measured on a Ryzen 9 9950X3D: idle, about 2.3% of one core, about 0.07% of the whole CPU.')}</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="${home}"><img src="/img/pofuduk-192.png" alt="" width="28" height="28"><span>Pofuduk</span></a>
+        <p>${x('Masaüstünde yaşayan panda asistan ve yapay zeka limitlerini gösteren halka.', 'A desktop panda assistant, and a ring that shows your AI limits.')}</p>
+      </div>
+      <nav aria-label="Pofuduk">
+        <h4>Pofuduk</h4>
+        <a href="#${id.download}">${x('İndir', 'Download')}</a>
+        <a href="${POF}/releases" rel="noopener">${x('Sürümler', 'Releases')}</a>
+        <a href="${POF}" rel="noopener">GitHub</a>
+      </nav>
+      <nav aria-label="AI Usage">
+        <h4>AI Usage</h4>
+        <a href="#${id.install}">${x('Kur', 'Install')}</a>
+        <a href="${AIU}" rel="noopener">GitHub</a>
+      </nav>
+      <nav aria-label="${x('Destek', 'Support')}">
+        <h4>${x('Destek', 'Support')}</h4>
+        <a href="#${id.support}">${x('Hata bildir', 'Report a bug')}</a>
+        <a href="#${id.support}">${x('Fikir öner', 'Suggest an idea')}</a>
+        <a href="#${id.faq}">${x('SSS', 'FAQ')}</a>
+      </nav>
+    </div>
+    <div class="wrap footer-bottom">
+      <p>${x(`Kaynak kodu açık · <a href="${LICENSE}" rel="noopener">Commons Clause koşuluyla MIT</a>: kullanmak serbest, satmak yasak.`, `Source-available · <a href="${LICENSE}" rel="noopener">MIT with the Commons Clause</a>: free to use, not for sale.`)}</p>
+      <div class="lang-switch" role="group" aria-label="${x('Dil', 'Language')}">
+        <a href="/" lang="tr" hreflang="tr"${en ? '' : ' aria-current="page"'}>Türkçe</a>
+        <a href="/en/" lang="en" hreflang="en"${en ? ' aria-current="page"' : ''}>English</a>
+      </div>
+    </div>
+    <p class="wrap legal">${x('Claude, Claude Code, ChatGPT, Codex, Gemini ve diğer ürün adları sahiplerinin markalarıdır. Bu projeler Anthropic, OpenAI ya da Google ile bağlantılı değildir ve onlar tarafından onaylanmamıştır.', 'Claude, Claude Code, ChatGPT, Codex, Gemini and other product names are trademarks of their owners. These projects aren’t affiliated with or endorsed by Anthropic, OpenAI or Google.')}</p>
+  </footer>
+
+  <script type="module" src="/js/site.js"></script>
+</body>
+</html>
+`;
+}

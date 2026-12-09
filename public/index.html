@@ -4,402 +4,527 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pofuduk: masaüstünde yaşayan panda asistan · AI Usage</title>
-  <meta name="description" content="Pofuduk ekranının kenarında oturan, sohbet eden ve iş yapan bir panda. Bilgisayarındaki Claude Code ya da Codex ile düşünür. AI Usage aboneliklerinin limitlerini tek halkada gösterir. İkisi de kişisel kullanımda ücretsiz, kaynak kodu açık.">
-  <meta name="theme-color" content="#f0efe7">
-  <meta property="og:title" content="Pofuduk ve AI Usage">
-  <meta property="og:description" content="Masaüstünde yaşayan, iş yapan bir panda ve yapay zeka aboneliklerinin limitlerini gösteren bir halka. Kişisel kullanımda ücretsiz, kaynak kodu açık.">
+  <meta name="description" content="Pofuduk ekranının kenarında oturan bir panda asistan: bilgisayarındaki Claude Code ya da Codex aboneliğiyle sohbet eder, izin verdiğin işleri yapar. AI Usage aboneliklerinin limitlerini tek halkada gösterir. İkisi de ücretsiz.">
+  <meta name="theme-color" content="#fafaf7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a0b0a" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="Pofuduk · AI Usage">
+  <meta property="og:description" content="Masaüstünde yaşayan, iş yapan bir panda ve yapay zeka aboneliklerinin limitlerini gösteren bir halka. Ücretsiz.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="img/pofuduk-192.png">
-  <link rel="icon" href="favicon.png" type="image/png">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="preload" href="fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="modulepreload" href="js/panda.js">
-  <link rel="stylesheet" href="css/fonts.css">
-  <link rel="stylesheet" href="css/site.css">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:image" content="/img/pofuduk-192.png">
+  <link rel="alternate" hreflang="tr" href="/">
+  <link rel="alternate" hreflang="en" href="/en/">
+  <link rel="alternate" hreflang="x-default" href="/">
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <script src="/js/theme.js"></script>
+  <link rel="preload" href="/fonts/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="modulepreload" href="/js/panda.js">
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/site.css">
+  <script type="application/json" id="i18n">{"lang":"tr","menuOpen":"Menüyü aç","menuClose":"Menüyü kapat","toDark":"Koyu temaya geç","toLight":"Açık temaya geç","copy":"Kopyala","copied":"Kopyalandı","copyFail":"Seçip kopyala","download":"Pofuduk'u indir","options":"İndirme seçenekleri","metaMine":"{label} · sürüm {v}{size} · ücretsiz","metaAny":"Ücretsiz · Linux, Windows ve macOS · Kaynak kodu açık","metaPhone":"Pofuduk bir masaüstü uygulaması: Linux, Windows ve macOS.","preparing":"\u003cb>Bu sistemin paketi hazırlanıyor.\u003c/b> Şimdilik kaynak koddan çalıştırabilirsin.","yours":"Senin sistemin","version":"Sürüm {v}","allReleases":"bütün sürümler","labels":{"win-x64":"Windows · x64","win-arm64":"Windows · ARM","mac-arm64":"macOS · Apple Silicon","mac-x64":"macOS · Intel","appimage":"Linux · AppImage","deb":"Linux · .deb","rpm":"Linux · .rpm"},"hello":["Selam! Ben Pofi.",null],"dance":["♪ Bambu bambu ♪",null],"sign":{"text":"Claude bitti!","sub":"site taslağı"},"signSay":["4 dakika sürdü. Ana sayfanın taslağı hazır.",null],"pokes":[["Hihi, gıdıklanıyorum!",null],["Buradayım!",null],["Bambu getirdin mi?",null],["Pofi hazır!",null],["Bir iş mi var?",null]],"dizzy":["Başım döndü…",null],"idle":[["Haftalık Claude limitin %80'de. Bu hızla perşembe dolar.",null],["Su içmeyi unutma. 💧",null],["Bilgisayar 7 gündür açık. Bir yeniden başlatmaya ne dersin?",null],["İşlemci rahat, bellek rahat. Ben de rahatım.",null]],"hint":{"text":"This page is also in English.","link":"Read in English","href":"/en/","match":"en"},"hintClose":"Kapat"}</script>
 </head>
 <body>
-  <a class="skip" href="#icerik">İçeriğe geç</a>
+  <a class="skip" href="#main">İçeriğe geç</a>
 
-  <header class="nav">
+  <div class="lang-hint" id="lang-hint" hidden>
+    <div class="wrap lang-hint-row">
+      <span id="lang-hint-text"></span>
+      <a id="lang-hint-link" href="#"></a>
+      <button class="lang-hint-x" id="lang-hint-x" type="button" aria-label="">×</button>
+    </div>
+  </div>
+
+  <header class="nav" id="nav">
     <div class="wrap nav-row">
-      <a class="brand" href="#">
-        <img src="img/pofuduk-192.png" alt="" width="32" height="32">
+      <a class="brand" href="/">
+        <img src="/img/pofuduk-192.png" alt="" width="28" height="28">
         <span>Pofuduk</span>
       </a>
       <nav class="nav-links" id="nav-links" aria-label="Sayfa bölümleri">
-        <a href="#pofuduk">Pofuduk</a>
+        <a href="#ozellikler">Özellikler</a>
         <a href="#ai-usage">AI Usage</a>
-        <a href="#guvenlik">Güvenlik</a>
+        <a href="#indir">İndir</a>
         <a href="#sss">SSS</a>
-        <a href="https://github.com/ipeq32/pofuduk" rel="noopener">GitHub</a>
+        <a class="nav-links-report" href="#destek"><svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="6" y="6.5" width="8" height="10" rx="4"/><path d="M8 6.5V5.5a2 2 0 0 1 4 0v1M10 9.5v7M6 10.5H3m14 0h-3M6 14H3.5m13 0H14M6.5 7.5 4.5 5.5m9 2 2-2"/></g></svg>Hata bildir</a>
       </nav>
-      <a class="btn btn-primary btn-sm" href="#indir">İndir</a>
-      <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Menüyü aç">
-        <span></span><span></span>
-      </button>
+      <div class="nav-tools">
+        <a class="btn btn-ghost btn-sm nav-report" href="#destek"><svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="6" y="6.5" width="8" height="10" rx="4"/><path d="M8 6.5V5.5a2 2 0 0 1 4 0v1M10 9.5v7M6 10.5H3m14 0h-3M6 14H3.5m13 0H14M6.5 7.5 4.5 5.5m9 2 2-2"/></g></svg><span>Hata bildir</span></a>
+        <div class="lang-switch" role="group" aria-label="Dil">
+          <a href="/" lang="tr" hreflang="tr" aria-current="page">TR</a>
+          <a href="/en/" lang="en" hreflang="en">EN</a>
+        </div>
+        <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Temayı değiştir"><svg class="i-sun" aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="3.4"/><path d="M10 2v1.6M10 16.4V18M2 10h1.6M16.4 10H18M4.3 4.3l1.2 1.2M14.5 14.5l1.2 1.2M4.3 15.7l1.2-1.2M14.5 5.5l1.2-1.2"/></g></svg><svg class="i-moon" aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M16.5 12.3A7 7 0 0 1 7.7 3.5a7 7 0 1 0 8.8 8.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+        <a class="icon-btn nav-gh" href="https://github.com/ipeq32/pofuduk" rel="noopener" aria-label="GitHub"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+        <a class="btn btn-primary btn-sm nav-dl" href="#indir">İndir</a>
+        <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Menüyü aç"><span></span><span></span></button>
+      </div>
     </div>
   </header>
 
-  <main id="icerik">
-    <!-- hero ------------------------------------------------------------------------------- -->
-    <section class="hero wrap">
-      <div class="hero-copy">
-        <p class="eyebrow">Kaynak kodu açık masaüstü yardımcıları</p>
-        <h1>Ekranının kenarında oturan, iş de yapan bir panda.</h1>
-        <p class="lead">Pofuduk bilgisayarındaki Claude Code ya da Codex ile düşünür, ayrı bir API anahtarı istemez. Dosya düzenlemeden ya da komut çalıştırmadan önce sana sorar. Kodlama ajanın işini bitirince tabelasını kaldırır.</p>
-        <div class="cta-row">
-          <a class="btn btn-primary" id="hero-download" href="#indir">
-            <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span id="hero-download-label">Pofuduk'u indir</span>
-          </a>
-          <a class="btn btn-secondary" href="#ai-usage">AI Usage'ı tanı</a>
+  <main id="main">
+    <!-- hero -------------------------------------------------------------------------------- -->
+    <section class="hero">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <a class="badge rise" href="#indir" style="--d:0"><span class="badge-dot"></span>İlk sürüm: 0.1.0<svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M3 8h9m-3.5-3.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <h1 class="display rise" style="--d:1">Masaüstünde yaşayan <em>bir panda asistan.</em></h1>
+          <p class="lead rise" style="--d:2">Pofuduk ekranının kenarında oturur. Bilgisayarındaki Claude Code ya da Codex aboneliğiyle sohbet eder, izin verdiğin işleri yapar ve kodlama ajanın işini bitirince haber verir.</p>
+          <div class="cta-row rise" style="--d:3">
+            <a class="btn btn-primary btn-lg" id="hero-download" href="#indir"><svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="hero-download-label">Pofuduk'u indir</span></a>
+            <a class="btn btn-subtle btn-lg" href="#nasil-calisir">Nasıl çalışır?</a>
+          </div>
+          <p class="hero-meta rise" id="hero-meta" style="--d:4">Ücretsiz · Linux, Windows ve macOS · Kaynak kodu açık</p>
+          
         </div>
-        <p class="hero-meta" id="hero-meta">Kişisel kullanımda ücretsiz. Linux, Windows ve macOS.</p>
-      </div>
 
-      <div class="stage" id="stage">
-        <div class="panda-wrap" id="panda-wrap">
-          <canvas id="panda" role="img" aria-label="Terminal penceresinin üst kenarında oturan, bacaklarını sallayan panda"></canvas>
-          <img class="panda-fallback" id="panda-fallback" src="img/pofuduk-192.png" alt="Pofuduk" width="150" height="150" hidden>
-        </div>
-        <div class="bubble" id="bubble" role="status" aria-live="polite"></div>
-        <div class="term" aria-label="Örnek: terminalde çalışan bir kodlama ajanı">
-          <div class="term-bar"><i></i><i></i><i></i><span>~/Projeler/site</span></div>
-          <pre class="term-body" id="term"><span class="t-dim">$</span> claude
+        <div class="stage rise" id="stage" style="--d:2">
+          <div class="stage-glow" aria-hidden="true"></div>
+          <div class="panda-wrap" id="panda-wrap">
+            <canvas id="panda" role="img" aria-label="Terminal penceresinin üst kenarında oturan, bacaklarını sallayan panda"></canvas>
+            <img class="panda-fallback" id="panda-fallback" src="/img/pofuduk-192.png" alt="Pofuduk" width="150" height="150" hidden>
+          </div>
+          <div class="bubble" id="bubble" role="status" aria-live="polite"></div>
+          <div class="term" aria-label="Örnek: terminalde çalışan bir kodlama ajanı">
+            <div class="term-bar"><i></i><i></i><i></i><span>~/Projeler/site</span></div>
+            <pre class="term-body" id="term"><span class="t-dim">$</span> claude
 <span class="t-you">› Ana sayfanın taslağını çıkar, indirme bölümünü ekle.</span>
 <span class="t-step">● index.html okunuyor</span>
 <span class="t-step">● Bölümler yazılıyor</span>
 <span class="t-step">● Bağlantılar denetleniyor</span>
 <span class="t-done">✓ Bitti · 4 dk 12 sn</span></pre>
+          </div>
+          <div class="stage-controls">
+            <button class="chip" data-act="wave" type="button">👋 El salla</button>
+            <button class="chip" data-act="dance" type="button">💃 Dans et</button>
+            <button class="chip" data-act="sign" type="button">🪧 Tabela kaldır</button>
+            <span class="stage-hint">Pofi'ye tıklayabilirsin.</span>
+          </div>
         </div>
-        <div class="stage-controls">
-          <button class="chip" data-act="wave" type="button">👋 El salla</button>
-          <button class="chip" data-act="dance" type="button">💃 Dans et</button>
-          <button class="chip" data-act="sign" type="button">🪧 Tabela kaldır</button>
-          <span class="stage-hint">Pofi'ye tıklayabilirsin.</span>
+      </div>
+
+      <div class="wrap works rise" style="--d:5">
+        <p>Bilgisayarında kurulu olanla çalışır</p>
+        <ul>
+          <li>Claude Code</li><li>Codex</li><li>Gemini CLI <small>deneysel</small></li>
+          <li>Ollama</li><li>OpenAI uyumlu servisler</li><li>Anthropic API</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- how it works ------------------------------------------------------------------------ -->
+    <section class="section" id="nasil-calisir">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <h2>Üç adımda <em>hazır.</em></h2>
+          <p class="lead-sm">Hesap açman ya da API anahtarı girmen gerekmez.</p>
+        </div>
+        <ol class="steps reveal">
+          <li style="--i:0">
+            <span class="step-n">1</span>
+            <h3>İndir, aç.</h3>
+            <p>Windows, macOS ya da Linux paketini kur. Pofuduk ekranının kenarına oturur.</p>
+          </li>
+          <li style="--i:1">
+            <span class="step-n">2</span>
+            <h3>Aboneliğini kendisi bulur.</h3>
+            <p>İlk açılışta Claude Code, Codex ve Gemini CLI’ı arar, bulduğunu seçer ve onun hızlı, ucuz modeliyle başlar.</p>
+          </li>
+          <li style="--i:2">
+            <span class="step-n">3</span>
+            <h3>Konuş, iş ver.</h3>
+            <p>Sohbet et, bir iş ver, kodlama ajanını takip etsin. Dosya yazmadan ya da komut çalıştırmadan önce sana sorar.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- features ---------------------------------------------------------------------------- -->
+    <section class="section" id="ozellikler">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="eyebrow">Pofuduk</p>
+          <h2>Ekranının kenarında oturur, <em>işini de görür.</em></h2>
+        </div>
+
+        <div class="bento">
+          <article class="card card-wide reveal">
+            <div class="card-copy">
+              <p class="eyebrow">Onaylı işler</p>
+              <h3>Sormadan hiçbir şeye dokunmaz.</h3>
+              <p>Okuma araçları kendiliğinden çalışır. Komut çalıştırmak, dosya yazmak, web’e ya da panoya erişmek varsayılan olarak her seferinde onay ister. <code>rm -r</code>, <code>sudo</code>, <code>git push --force</code> gibi komutlar her zaman sorulur; üzerine yazılan dosyanın önce yedeği alınır.</p>
+            </div>
+            <div class="demo demo-chat" data-demo aria-label="Örnek: Pofuduk sohbetinde bir onay kartı">
+              <div class="msg msg-you" data-step="500">İndirilenler’deki ekran görüntülerini bir klasöre topla.</div>
+              <div class="msg msg-pofi" data-step="1100">7 ekran görüntüsü buldum. Hepsini <b>İndirilenler/Ekran görüntüleri</b> klasörüne taşıyacağım.</div>
+              <div class="approve" data-step="900">
+                <div class="approve-head">Komut çalıştırmak istiyor</div>
+                <pre>mkdir -p "Ekran görüntüleri" &amp;&amp; mv Screenshot_*.png "Ekran görüntüleri/"</pre>
+                <div class="approve-actions">
+                  <span class="pill pill-on" data-step="1300" data-press>İzin ver</span>
+                  <span class="pill">Bu görev boyunca izin ver</span>
+                  <span class="pill">Reddet</span>
+                </div>
+                
+              </div>
+              <div class="msg msg-pofi msg-done" data-step="900"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Tamam, 7 dosya taşındı.</div>
+            </div>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-copy">
+              <p class="eyebrow">Ajan takibi</p>
+              <h3>Ajanın bitince tabela kaldırır.</h3>
+              <p>Claude Code ya da Codex bir işi bitirince tabelada ajanın adını, balonda işin ne kadar sürdüğünü ve son cevabın ilk cümlesini gösterir. Panda gizliyse sistem bildirimi gönderir.</p>
+            </div>
+            <div class="demo demo-sign" data-demo aria-label="Örnek: iş bitti tabelası">
+              <div class="board" data-step="400"><b>Claude bitti!</b><small>giriş sayfası</small></div>
+              <div class="say" data-step="700">12 dakika sürdü. Giriş sayfası yeni tasarıma geçti.</div>
+            </div>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-copy">
+              <p class="eyebrow">Abonelikle düşünür</p>
+              <h3>Zaten ödediğin aboneliği kullanır.</h3>
+              <p>Kurulu programın kendi girişini kullanır, giriş dosyalarını okumaz. Ollama seçersen her şey bilgisayarında kalır.</p>
+            </div>
+            <div class="demo demo-scan" data-demo aria-label="Örnek: Pofuduk kurulu araçları arıyor">
+              <div class="scan-row is-pick" data-step="500"><span class="scan-name">Claude Code</span><span class="scan-model">Haiku</span><span class="tick"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+              <div class="scan-row" data-step="500"><span class="scan-name">Codex</span><span class="scan-model">hızlı model</span><span class="tick"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+              <div class="scan-row" data-step="500"><span class="scan-name">Gemini CLI</span><span class="scan-model">Flash-Lite</span><span class="tag tag-soft">deneysel</span></div>
+              <div class="scan-row" data-step="500"><span class="scan-name">Ollama</span><span class="scan-model">yerel</span><span class="tag">isteğe bağlı</span></div>
+            </div>
+          </article>
+
+          <article class="card card-wide reveal">
+            <div class="card-copy">
+              <p class="eyebrow">Uyarılar</p>
+              <h3>Limitin dolmadan, bilgisayarın ısınmadan söyler.</h3>
+              <p>Bir abonelik limiti %80’e ya da %95’e gelince ve bu hızla sıfırlanmadan dolacaksa haber verir. İşlemci uzun süre yoğunsa, bellek ya da disk azaldıysa, bir güncelleme yeniden başlatma bekliyorsa da söyler. Sessiz saatlerde yalnızca önemli uyarılar gelir.</p>
+            </div>
+            <div class="demo demo-alerts" data-demo aria-label="Örnek: Pofuduk’un uyarı balonları">
+              <div class="say" data-step="400">Haftalık Codex limitin %80’de. Bu hızla cuma sabahı dolar.</div>
+              <div class="say" data-step="1200">Tarayıcı 10 dakikadır 4 çekirdeği meşgul ediyor.</div>
+              <div class="say" data-step="1200">Çekirdek güncellendi, yeniden başlatınca yenisi yüklenecek.</div>
+            </div>
+          </article>
+        </div>
+
+        <div class="tiles reveal">
+          <div class="tile" style="--i:0">
+            <h4>Sesle yaz</h4>
+            <p>Bilgisayarında çalışan bir whisper.cpp sunucusunu kendisi bulur; konuşursun, yazıya döker.</p>
+          </div>
+          <div class="tile" style="--i:1">
+            <h4>Sesli cevap</h4>
+            <p>Kısa panda mırıltıları, yerel Piper sesi ya da OpenAI uyumlu bir ses sunucusu.</p>
+          </div>
+          <div class="tile" style="--i:2">
+            <h4>Hafif</h4>
+            <p>Yalnızca pandanın sığdığı alanı çizer. Boştayken tek çekirdeğin yaklaşık %2’sini kullanır, gizlenince çizim durur.<sup><a href="#olcum">1</a></sup></p>
+          </div>
+          <div class="tile" style="--i:3">
+            <h4>Komut satırı</h4>
+            <p><code>pofuduk --task "İndirilenler’i düzenle"</code> arka planda görev verir. <code>--chat</code> ve <code>--toggle</code> da var.</p>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- pofuduk ---------------------------------------------------------------------------- -->
-    <section class="section wrap" id="pofuduk">
-      <h2 class="section-title">Pofuduk neler yapar?</h2>
+    <!-- ai usage ---------------------------------------------------------------------------- -->
+    <section class="section section-band" id="ai-usage">
+      <div class="wrap">
+        <div class="aiu-head">
+          <div class="aiu-copy reveal">
+            <p class="eyebrow">AI Usage · ayrı, ücretsiz bir uygulama</p>
+            <h2>Hangi abonelikte ne kadar hakkın kaldığını <em>tek halkada gör.</em></h2>
+            <p class="lead-sm">Panelde ya da tepside duran halka, en kısıtlı pencerede kalan yüzdeyi gösterir. Tıklayınca Claude’un 5 saatlik ve haftalık pencereleri, Codex’in limitleri ve OmniRoute’a bağlı hesaplar açılır.</p>
+            <div class="cta-row">
+              <a class="btn btn-white" href="#ai-usage-kur">AI Usage’ı kur<svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M3 8h9m-3.5-3.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+              <a class="btn btn-outline" href="https://github.com/ipeq32/ai-usage" rel="noopener"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+            </div>
+          </div>
+          <div class="ring-card reveal" aria-label="Örnek: AI Usage halkası ve pencereleri">
+            <div class="ring-top">
+              <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+                <circle cx="60" cy="60" r="50" class="ring-track"/>
+                <circle cx="60" cy="60" r="50" class="ring-fill" style="--v:.29"/>
+              </svg>
+              <div class="ring-label"><b>%29</b><small>en kısıtlı pencerede kalan</small></div>
+            </div>
+            <div class="bars">
+              <div class="bar" style="--v:.58"><span>Claude · 5 saatlik</span><i></i><em>%58 kullanıldı</em></div>
+              <div class="bar is-hot" style="--v:.71"><span>Claude · haftalık</span><i></i><em>%71 · perşembe dolar</em></div>
+              <div class="bar" style="--v:.24"><span>Codex · haftalık</span><i></i><em>%24 kullanıldı</em></div>
+            </div>
+            <p class="ring-note">Örnek veri</p>
+          </div>
+        </div>
 
-      <article class="feature reveal">
-        <div class="feature-copy">
-          <p class="eyebrow">Abonelikle düşünür</p>
-          <h3>Zaten ödediğin aboneliği beyin olarak kullanır.</h3>
-          <p>İlk açılışta bilgisayarında Claude Code, Codex ve Gemini CLI'ı arar, bulduğunu seçer. Programın kendi girişini kullanır ve giriş dosyalarını okumaz. Claude Code ile Codex'in kendi araçlarını kapatır: işler yalnızca Pofuduk'un onaylı araçlarıyla yapılır. Gemini CLI desteği deneysel.</p>
-          <p>Varsayılan olarak her birinin hızlı ve ucuz modeliyle başlar: Claude'da Haiku, Gemini'de Flash-Lite, Codex'te listedeki hızlı model. Ollama seçersen her şey bilgisayarında kalır. OpenAI uyumlu servisler (OmniRoute, LM Studio, OpenRouter) ve Anthropic API anahtarı da bağlanır.</p>
+        <div class="shots reveal" data-tabs>
+          <div class="seg" role="tablist" aria-label="Ekran görüntüleri">
+            <button role="tab" aria-selected="true" data-tab="limits" type="button">Limitler</button>
+            <button role="tab" aria-selected="false" data-tab="tokens" type="button">Tokenlar</button>
+            <button role="tab" aria-selected="false" data-tab="omni" type="button">OmniRoute</button>
+          </div>
+          <div class="shot-stage">
+            <figure data-panel="limits"><img src="/img/panel-limits.webp" alt="AI Usage paneli: Claude ve Codex limitleri" width="440" height="660" loading="lazy"></figure>
+            <figure data-panel="tokens" hidden><img src="/img/window-tokens.webp" alt="AI Usage penceresi: son 30 günün token kullanımı" width="980" height="780" loading="lazy"></figure>
+            <figure data-panel="omni" hidden><img src="/img/panel-omniroute.webp" alt="AI Usage paneli: OmniRoute hesapları" width="440" height="660" loading="lazy"></figure>
+          </div>
+          <p class="shots-note">Görüntüler örnek veriyle (<code>--demo</code>) alındı, gerçek hesap içermez.</p>
         </div>
-        <div class="mock mock-models" aria-label="Örnek: Pofuduk'un model ayarları">
-          <div class="mock-title">Ayarlar · Model</div>
-          <div class="model-row is-active">
-            <div><b>Claude aboneliği</b><small>Claude Code · bulundu · haiku</small></div>
-            <span class="pill pill-on">kullanılıyor</span>
-          </div>
-          <div class="model-row">
-            <div><b>ChatGPT aboneliği</b><small>Codex · bulundu · hızlı model</small></div>
-            <span class="pill">Bunu kullan</span>
-          </div>
-          <div class="model-row">
-            <div><b>Gemini aboneliği</b><small>Gemini CLI · flash-lite</small></div>
-            <span class="pill pill-soft">deneysel</span>
-          </div>
-          <div class="model-row">
-            <div><b>Ollama</b><small>yerel · qwen2.5-coder:14b</small></div>
-            <span class="pill">Bunu kullan</span>
-          </div>
-        </div>
-      </article>
 
-      <article class="feature feature-flip reveal">
-        <div class="feature-copy">
-          <p class="eyebrow">Onaylı işler</p>
-          <h3>Bilgisayarında iş yapar, önce sana sorar.</h3>
-          <p>Okuma araçları kendiliğinden çalışır. Komut çalıştırma, dosya yazma, web ve pano her seferinde onay ister; her aracı ayrı ayrı Otomatik, Sor ya da Kapalı yapabilirsin.</p>
-          <p><code>rm -r</code>, <code>sudo</code>, <code>git push --force</code> gibi komutlar Otomatik seçiliyken bile sorulur. Üzerine yazılacak dosyanın önce yedeği alınır ve yapılan her iş İşlem kaydı sekmesinde görünür.</p>
+        <div class="cols3 reveal">
+          <div style="--i:0">
+            <h4>Limitler</h4>
+            <p>Claude, Codex ve OmniRoute hesaplarının kotaları. %80’de, %95’te ve bu hızla dolacağı anlaşılınca bildirim gönderir.</p>
+          </div>
+          <div style="--i:1">
+            <h4>Tokenlar</h4>
+            <p>Ajanların yerel kayıtlarından günlük, haftalık ve aylık token sayısı, API fiyatlarıyla karşılığı. Geçmiş bu cihazda saklanır.</p>
+          </div>
+          <div style="--i:2">
+            <h4>Yönlendiriciler</h4>
+            <p>OmniRoute’un kaydettiği trafik: maliyet, başarı oranı, gecikme, yedek geçişler, model ve hesap dağılımı.</p>
+          </div>
         </div>
-        <div class="mock mock-chat" aria-label="Örnek: Pofuduk sohbetinde bir onay kartı">
-          <div class="msg msg-you">İndirilenler'deki ekran görüntülerini bir klasöre topla.</div>
-          <div class="msg msg-pofi">7 ekran görüntüsü buldum. Hepsini <b>İndirilenler/Ekran görüntüleri</b> klasörüne taşıyacağım.</div>
-          <div class="approve">
-            <div class="approve-head">Komut çalıştırmak istiyor</div>
-            <pre>mkdir -p "Ekran görüntüleri" &amp;&amp; mv Screenshot_*.png "Ekran görüntüleri/"</pre>
-            <div class="approve-actions">
-              <span class="pill pill-on">İzin ver</span>
-              <span class="pill">Bu görev boyunca izin ver</span>
-              <span class="pill">Reddet</span>
+
+        <div class="install reveal" id="ai-usage-kur">
+          <div class="install-copy">
+            <h3>AI Usage’ı kur</h3>
+            <p>KDE Plasma 6’da panelde Plasma bileşeni olarak durur; diğer masaüstlerinde, macOS’ta ve Windows’ta tepside ikon olur. Python 3.10 ya da yenisi gerekir. Qt yoksa kurulum betiği bir kez indirir (yaklaşık 100 MB).</p>
+            <p class="small">Kurmadan denemek için proje klasöründe <code>python3 -m ai_usage --demo</code>. KDE Plasma 6 Wayland’de denendi; macOS ve Windows’ta henüz denenmedi.</p>
+          </div>
+          <div class="code-tabs" data-tabs>
+            <div class="seg seg-sm" role="tablist">
+              <button role="tab" aria-selected="true" data-tab="unix" type="button">Linux ve macOS</button>
+              <button role="tab" aria-selected="false" data-tab="win" type="button">Windows</button>
+            </div>
+            <div class="code" data-panel="unix">
+              <pre><code><span class="t-dim">$</span> git clone https://github.com/ipeq32/ai-usage
+<span class="t-dim">$</span> cd ai-usage
+<span class="t-dim">$</span> ./install.sh</code></pre>
+              <button class="copy" type="button">Kopyala</button>
+            </div>
+            <div class="code" data-panel="win" hidden>
+              <pre><code><span class="t-dim">&gt;</span> git clone https://github.com/ipeq32/ai-usage
+<span class="t-dim">&gt;</span> cd ai-usage
+<span class="t-dim">&gt;</span> powershell -ExecutionPolicy Bypass -File install.ps1</code></pre>
+              <button class="copy" type="button">Kopyala</button>
             </div>
           </div>
         </div>
-      </article>
 
-      <article class="feature reveal">
-        <div class="feature-copy">
-          <p class="eyebrow">Ajan takibi</p>
-          <h3>Claude Code ya da Codex işini bitirince tabelayı kaldırır.</h3>
-          <p>Ajanların kayıt dosyalarında yalnızca yeni eklenen satırlara bakar, ayarlarına dokunmaz. İş bitince tabelada ajanın adını, balonda işin ne kadar sürdüğünü ve son cevabın ilk cümlesini gösterir.</p>
-          <p>Bir dakikadan kısa süren işler için varsayılan olarak haber vermez. Panda gizliyse sistem bildirimi gönderir.</p>
-          <button class="btn btn-tertiary" type="button" data-act="sign" data-scroll-stage>Tabelayı yukarıda göster ↑</button>
-        </div>
-        <div class="mock mock-feed" aria-label="Örnek: Pofuduk'un iş bitti haberleri">
-          <div class="done">
-            <div class="board"><b>Codex bitti!</b><small>api testleri</small></div>
-            <div class="say">7 dakika sürdü. Testler geçiyor, 3 dosya değişti.</div>
+        <div class="together reveal">
+          <div class="together-art" aria-hidden="true">
+            <div class="mini-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" class="ring-track"/><circle cx="60" cy="60" r="50" class="ring-fill" style="--v:.2"/></svg><b>%20</b></div>
+            <svg class="flow" viewBox="0 0 80 24"><path d="M2 12h70m-10-8 10 8-10 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div class="say">Claude limitinin %80’i gitti. Bu hızla perşembe dolar.</div>
           </div>
-          <div class="done">
-            <div class="board"><b>Claude bitti!</b><small>giriş sayfası</small></div>
-            <div class="say">12 dakika sürdü. Giriş sayfası yeni tasarıma geçti.</div>
-          </div>
-        </div>
-      </article>
-
-      <article class="feature feature-flip reveal">
-        <div class="feature-copy">
-          <p class="eyebrow">Uyarılar</p>
-          <h3>Limitin dolmadan, bilgisayarın ısınmadan haber verir.</h3>
-          <p>Bir abonelik limiti %80'e ya da %95'e geldiğinde ve bu hızla sıfırlanmadan önce dolacaksa söyler. İşlemci dakikalarca %85'in üstünde kalırsa, bellek ya da disk azalırsa, işlemci 90 °C'yi geçerse ya da bir güncelleme yeniden başlatma bekliyorsa uyarır.</p>
-          <p>Önemsiz tepkiler saatte en fazla altı kez gelir. Sessiz saatlerde yalnızca önemli uyarılar gelir, onlar da sessizce.</p>
-        </div>
-        <div class="mock mock-bubbles" aria-label="Örnek: Pofuduk'un uyarı balonları">
-          <div class="say">Haftalık Codex limitin %80'de. Bu hızla cuma sabahı dolar.</div>
-          <div class="say">Tarayıcı 10 dakikadır 4 çekirdeği meşgul ediyor.</div>
-          <div class="say">Çekirdek güncellendi, yeniden başlatınca yenisi yüklenecek.</div>
-        </div>
-      </article>
-
-      <div class="tiles reveal">
-        <div class="tile">
-          <h4>Sesle yaz</h4>
-          <p>Bilgisayarında çalışan bir whisper.cpp sunucusunu kendisi bulur. Mikrofona konuşursun, yazıya döker.</p>
-        </div>
-        <div class="tile">
-          <h4>Sesli cevap</h4>
-          <p>Kısa panda mırıltıları, yerel Piper sesi ya da OpenAI uyumlu bir ses sunucusu.</p>
-        </div>
-        <div class="tile">
-          <h4>Hafif</h4>
-          <p>Yalnızca pandanın sığdığı küçük bir alanı çizer. Boştayken tek çekirdeğin yaklaşık %2'sini kullanır, gizlenince çizim durur.<sup><a href="#olcum">1</a></sup></p>
-        </div>
-        <div class="tile">
-          <h4>Komut satırı</h4>
-          <p><code>pofuduk --task "İndirilenler'i düzenle"</code> arka planda görev verir. <code>--chat</code> ve <code>--toggle</code> da var.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ai usage --------------------------------------------------------------------------- -->
-    <section class="section wrap" id="ai-usage">
-      <div class="split">
-        <div class="split-copy reveal">
-          <p class="eyebrow">AI Usage</p>
-          <h2>Hangi abonelikte ne kadar hakkın kaldığını tek halkada gör.</h2>
-          <p class="lead">Panelde ya da tepside duran halka, en kısıtlı pencerede kalan yüzdeyi gösterir. Tıklayınca açılan panelde Claude'un 5 saatlik ve haftalık pencereleri, Codex'in limitleri ve kredisi, OmniRoute'a bağlı bütün hesaplar var.</p>
-          <p>Her pencerede bir hız çizgisi bulunur. Bu hızla limit sıfırlanmadan dolacaksa ne zaman dolacağını yazar.</p>
-        </div>
-        <div class="ring-card reveal" aria-label="Örnek: AI Usage halkası ve pencereleri">
-          <div class="ring-top">
-            <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
-              <circle cx="60" cy="60" r="50" class="ring-track"/>
-              <circle cx="60" cy="60" r="50" class="ring-fill" id="ring-fill"/>
-            </svg>
-            <div class="ring-label"><b id="ring-pct">%29</b><small>en kısıtlı pencerede kalan</small></div>
-          </div>
-          <div class="bars">
-            <div class="bar" style="--v:.58"><span>Claude · 5 saatlik</span><i></i><em>%58 kullanıldı</em></div>
-            <div class="bar" style="--v:.71" data-pace=".55"><span>Claude · haftalık</span><i></i><em>%71 · perşembe dolar</em></div>
-            <div class="bar" style="--v:.24"><span>Codex · haftalık</span><i></i><em>%24 kullanıldı</em></div>
-          </div>
-          <p class="ring-note">Örnek veri</p>
-        </div>
-      </div>
-
-      <div class="cols3 reveal">
-        <div>
-          <h4>Limitler</h4>
-          <p>Claude, Codex ve OmniRoute'a bağlı hesapların kotaları. %80 ve %95'te, bir de bu hızla sıfırlanmadan dolacağı anlaşılınca bildirim gönderir.</p>
-        </div>
-        <div>
-          <h4>Tokenlar</h4>
-          <p>Claude Code, Codex ve diğer ajanların yerel kayıtlarından günlük, haftalık, aylık token sayısı ve API fiyatlarıyla karşılığı. Geçmiş bu cihazda saklanır; Claude Code eski kayıtlarını silse de sayılar kalır.</p>
-        </div>
-        <div>
-          <h4>Yönlendiriciler</h4>
-          <p>OmniRoute'un kendi kaydettiği trafik: maliyet, başarı oranı, gecikme, yedek geçişler, model ve hesap dağılımı.</p>
-        </div>
-      </div>
-
-      <div class="shots reveal">
-        <figure><img src="img/panel-limits.webp" alt="AI Usage paneli: Claude ve Codex limitleri" width="440" height="660" loading="lazy"><figcaption>Panel: limitler</figcaption></figure>
-        <figure class="shot-wide"><img src="img/window-tokens.webp" alt="AI Usage penceresi: son 30 günün token kullanımı" width="980" height="780" loading="lazy"><figcaption>Pencere: tokenlar</figcaption></figure>
-        <figure><img src="img/panel-omniroute.webp" alt="AI Usage paneli: OmniRoute hesapları" width="440" height="660" loading="lazy"><figcaption>Panel: OmniRoute</figcaption></figure>
-      </div>
-      <p class="shots-note">Görüntüler örnek veriyle (<code>--demo</code>) alındı, gerçek hesap içermez.</p>
-
-      <div class="install reveal" id="ai-usage-kur">
-        <div class="install-copy">
-          <h3>AI Usage'ı kur</h3>
-          <p>KDE Plasma 6'da panelde Plasma bileşeni olarak durur. Diğer masaüstlerinde, macOS'ta ve Windows'ta tepside ikon olur.</p>
-          <p>Python 3.10 ya da yenisi gerekir. Qt sistemde yoksa kurulum betiği bir kez indirir (yaklaşık 100 MB). Kurmadan denemek için proje klasöründe <code>python3 -m ai_usage --demo</code> çalıştır.</p>
-          <p class="small">Linux'ta KDE Plasma 6 Wayland oturumunda denendi. macOS ve Windows kod yolları yazıldı, o sistemlerde henüz denenmedi.</p>
-        </div>
-        <div class="code-tabs" data-tabs>
-          <div class="tab-row" role="tablist">
-            <button role="tab" aria-selected="true" data-tab="unix" type="button">Linux ve macOS</button>
-            <button role="tab" aria-selected="false" data-tab="win" type="button">Windows</button>
-          </div>
-          <div class="code" data-panel="unix">
-            <pre><code>git clone https://github.com/ipeq32/ai-usage
-cd ai-usage
-./install.sh</code></pre>
-            <button class="copy" type="button">Kopyala</button>
-          </div>
-          <div class="code" data-panel="win" hidden>
-            <pre><code>git clone https://github.com/ipeq32/ai-usage
-cd ai-usage
-powershell -ExecutionPolicy Bypass -File install.ps1</code></pre>
-            <button class="copy" type="button">Kopyala</button>
+          <div>
+            <h3>AI Usage ölçer, <em>Pofuduk söyler.</em></h3>
+            <p>İkisi birlikte kuruluysa limit uyarılarını panda verir; bir işin bittiğini söylerken limit dolmak üzereyse onu da ekler. Sohbette “Limitlerim ne durumda?” diye sorabilirsin.</p>
+            <p class="small">AI Usage yoksa Pofuduk yalnızca Codex limitlerini, Codex’in kendi kayıtlarından okur.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- together --------------------------------------------------------------------------- -->
-    <section class="section wrap together reveal">
-      <div class="together-art" aria-hidden="true">
-        <div class="mini-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" class="ring-track"/><circle cx="60" cy="60" r="50" class="ring-fill" style="--v:.2"/></svg><b>%20</b></div>
-        <svg class="arrow" viewBox="0 0 80 24"><path d="M2 12h70m-10-8 10 8-10 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <div class="say say-lg">Claude limitinin %80'i gitti. Bu hızla perşembe dolar.</div>
-      </div>
-      <div>
-        <h2>AI Usage ölçer, Pofuduk söyler.</h2>
-        <p>Pofuduk, AI Usage'ın ölçümlerini okur: Linux'ta oturum veriyolu (D-Bus) servisinden, Windows ve macOS'ta son ölçüm dosyasından. Limit ısındığında uyarıyı panda verir. Bir işin bittiğini haber verirken limit dolmak üzereyse onu da ekler. Sohbette "Limitlerim ne durumda?" diye sorabilirsin.</p>
-        <p class="small">AI Usage kurulu değilse Pofuduk yalnızca Codex limitlerini, Codex'in kendi kayıtlarından okur.</p>
+    <!-- privacy ----------------------------------------------------------------------------- -->
+    <section class="section" id="guvenlik">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <h2>Neye dokunur, <em>neye dokunmaz?</em></h2>
+        </div>
+        <div class="trust reveal">
+          <div class="trust-card" style="--i:0">
+            <h3>Pofuduk</h3>
+            <ul class="checks">
+              <li>Claude Code, Codex ve Gemini CLI’ın giriş dosyalarını okumaz; resmi programları çalıştırır. Claude Code ile Codex’in kendi araçlarını kapatır. Gemini CLI için aynı kısıtlar ayarlı, ama gerçek bir oturumda henüz doğrulanmadı.</li>
+              <li>Kendiliğinden internete çıkmaz: yalnızca seçtiğin modele, ses sunucusuna ve izin verdiğin web isteklerine bağlanır. Kullanım verisi toplamaz.</li>
+              <li>Web aracı varsayılan olarak <code>localhost</code> ya da <code>192.168.x.x</code> gibi iç adreslere gidemez. Komutlar, adında anahtar, şifre ya da token geçen ortam değişkenleri silinmiş olarak çalışır.</li>
+              <li>API anahtarlarını sistemin anahtar zincirinde şifreli saklar.</li>
+            </ul>
+          </div>
+          <div class="trust-card" style="--i:1">
+            <h3>AI Usage</h3>
+            <ul class="checks">
+              <li>Limitleri her sağlayıcının kendi sunucusuna sorar. Bunun için Claude Code, Codex ve açtığın diğer araçların bilgisayarında sakladığı oturumu okur; giriş yapmaz, oturumu yenilemez, o dosyalara yazmaz.</li>
+              <li>Fiyat karşılığı için LiteLLM’in herkese açık fiyat listesini indirir. Başka bir yere veri göndermez, kullanım verisi toplamaz.</li>
+              <li>Token geçmişi bu cihazda, SQLite veritabanında durur.</li>
+            </ul>
+            <p class="note">Sağlayıcıların kullanım servisleri belgelenmiş değil. Bir sağlayıcı değiştirirse o kaynak, güncelleme gelene kadar çalışmayabilir.</p>
+          </div>
+        </div>
+        <p class="trust-foot reveal">İkisinin de kaynak kodu açık: neyi okuduklarını <a href="https://github.com/ipeq32/pofuduk" rel="noopener">Pofuduk</a> ve <a href="https://github.com/ipeq32/ai-usage" rel="noopener">AI Usage</a> depolarında görebilirsin.</p>
       </div>
     </section>
 
-    <!-- security --------------------------------------------------------------------------- -->
-    <section class="section wrap" id="guvenlik">
-      <h2 class="section-title">Neye dokunur, neye dokunmaz?</h2>
-      <div class="trust reveal">
-        <div class="trust-card">
-          <h3>Pofuduk</h3>
-          <ul>
-            <li>Claude Code, Codex ve Gemini CLI'ın giriş dosyalarını okumaz, resmi programları çalıştırır. Claude Code ile Codex'in kendi araçlarını kapatır ve kendi aracını kullanmaya kalkan adımı durdurur. Gemini CLI için aynı kısıtlar ayarlı, ama gerçek bir oturumda henüz doğrulanmadı.</li>
-            <li>Kendiliğinden internete çıkmaz. Yalnızca seçtiğin modele, ayarladığın ses sunucusuna ve izin verdiğin web isteklerine bağlanır. Kullanım verisi toplamaz.</li>
-            <li>Varsayılan olarak web aracı <code>localhost</code> ya da <code>192.168.x.x</code> gibi iç adreslere gidemez. Komutlar, adında anahtar, şifre ya da token geçen ortam değişkenleri silinmiş olarak çalışır.</li>
-            <li>API anahtarlarını sistemin anahtar zincirinde şifreli saklar.</li>
-          </ul>
+    <!-- download ---------------------------------------------------------------------------- -->
+    <section class="section section-band" id="indir">
+      <div class="wrap">
+        <div class="dl-head reveal">
+          <h2>Pofuduk’u <em>indir.</em></h2>
+          <p id="dl-version">Sürüm 0.1.0 · <a href="https://github.com/ipeq32/pofuduk/releases" rel="noopener">bütün sürümler</a></p>
         </div>
-        <div class="trust-card">
-          <h3>AI Usage</h3>
-          <ul>
-            <li>Limitleri her sağlayıcının kendi sunucusuna sorar. Bunun için Claude Code, Codex ve ayarlarda açtığın diğer araçların bilgisayarında sakladığı oturumu okur. Giriş yapmaz, oturumu yenilemez, o dosyalara yazmaz.</li>
-            <li>Fiyat karşılığını hesaplamak için LiteLLM'in herkese açık fiyat listesini indirir. Bunların dışında bir yere veri göndermez, kullanım verisi toplamaz.</li>
-            <li>Token geçmişi bu cihazda, SQLite veritabanında durur.</li>
-          </ul>
-          <p class="note">Sağlayıcıların kullanım servisleri belgelenmiş değil. Bir sağlayıcı değiştirirse o kaynak, güncelleme gelene kadar çalışmayabilir.</p>
+        
+        <div class="dl-grid reveal" id="dl-grid">
+          <div class="dl-card" data-os="windows" style="--i:0">
+            <h3>Windows <small>10 ve 11</small></h3>
+            <div class="dl-buttons">
+              <a class="btn btn-outline" data-asset="win-x64"><svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>x64 (.exe)</a>
+              <a class="btn btn-outline" data-asset="win-arm64"><svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>ARM (.exe)</a>
+            </div>
+            <p>Kurulum yönetici yetkisi istemez, Başlat menüsüne ve masaüstüne kısayol ekler.</p>
+            <p class="small">“Windows bilgisayarınızı korudu” çıkarsa <b>Ek bilgi → Yine de çalıştır</b>.</p>
+            <p class="trial" data-trial>x64 uygulaması derleme makinesinde açılıp denendi, ARM yalnızca derlendi. Kurulum gerçek bir bilgisayarda henüz denenmedi.</p>
+          </div>
+          <div class="dl-card" data-os="mac" style="--i:1">
+            <h3>macOS <small>Apple Silicon ve Intel</small></h3>
+            <div class="dl-buttons">
+              <a class="btn btn-outline" data-asset="mac-arm64"><svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Apple Silicon (.dmg)</a>
+              <a class="btn btn-outline" data-asset="mac-x64"><svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Intel (.dmg)</a>
+            </div>
+            <p>Pofuduk’u Uygulamalar klasörüne sürükle. İlk açılışı macOS engellerse <b>Sistem Ayarları → Gizlilik ve Güvenlik → Yine de Aç</b>.</p>
+            <p class="small">“Hasarlı” derse Terminal’de bir kez: <code>xattr -dr com.apple.quarantine /Applications/Pofuduk.app</code></p>
+            <p class="trial" data-trial>Apple Silicon uygulaması derleme makinesinde açılıp denendi, Intel yalnızca derlendi. Gerçek bir Mac’te henüz denenmedi.</p>
+          </div>
+          <div class="dl-card" data-os="linux" style="--i:2">
+            <h3>Linux <small>x86_64</small></h3>
+            <div class="dl-buttons">
+              <a class="btn btn-outline" data-asset="appimage"><svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>AppImage</a>
+              <a class="btn btn-outline" data-asset="deb"><svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>.deb</a>
+              <a class="btn btn-outline" data-asset="rpm"><svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>.rpm</a>
+            </div>
+            <p>AppImage kurulum istemez: <code>chmod +x</code> verip çalıştır. Ubuntu ve Debian için .deb, Fedora ve openSUSE için .rpm.</p>
+            <p class="small">Ubuntu 24.04 ve sonrasında .deb paketini kullan; AppImage oradaki korumalı alan kısıtı yüzünden açılmayabilir.</p>
+            <p class="trial">AppImage KDE Plasma 6’da kullanılarak denendi; .deb ve .rpm derlendi, kurulup henüz denenmedi.</p>
+          </div>
         </div>
+        <p class="dl-foot reveal">Paketler bir geliştirici sertifikasıyla imzalı değil; bu yüzden sistem ilk açılışta bir kez uyarır. AI Usage’ın kurulumu <a href="#ai-usage-kur">yukarıda</a>.</p>
       </div>
-      <p class="trust-foot reveal">İkisinin de kaynak kodu açık: neyi okuduklarını <a href="https://github.com/ipeq32/pofuduk" rel="noopener">Pofuduk</a> ve <a href="https://github.com/ipeq32/ai-usage" rel="noopener">AI Usage</a> depolarında görebilirsin.</p>
     </section>
 
-    <!-- download --------------------------------------------------------------------------- -->
-    <section class="section wrap" id="indir">
-      <div class="dl-head">
-        <h2>Pofuduk'u indir</h2>
-        <p id="dl-version">Sürüm 0.1.0 · <a href="https://github.com/ipeq32/pofuduk/releases" rel="noopener">bütün sürümler</a></p>
-      </div>
-      <div class="dl-grid" id="dl-grid">
-        <div class="dl-card" data-os="windows">
-          <h3>Windows <small>10 ve 11</small></h3>
-          <div class="dl-buttons">
-            <a class="btn btn-secondary" data-asset="win-x64">x64 (.exe)</a>
-            <a class="btn btn-secondary" data-asset="win-arm64">ARM (.exe)</a>
-          </div>
-          <p>Kurulum sihirbazı yönetici yetkisi istemez, Başlat menüsüne ve masaüstüne kısayol ekler.</p>
-          <p class="small">"Windows bilgisayarınızı korudu" çıkarsa <b>Ek bilgi → Yine de çalıştır</b>.</p>
-          <p class="trial" data-trial>Deneme: x64 uygulaması derleme makinesinde açılıp denendi, ARM sürümü yalnızca derlendi. Kurulum sihirbazı gerçek bir Windows bilgisayarda henüz denenmedi.</p>
+    <!-- support ----------------------------------------------------------------------------- -->
+    <section class="section" id="destek">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <h2>Bir sorun mu var, <em>bir fikrin mi?</em></h2>
+          <p class="lead-sm">Hata bildirimleri ve öneriler GitHub’da toplanıyor. Kısa bir form var; GitHub hesabı gerekir.</p>
         </div>
-        <div class="dl-card" data-os="mac">
-          <h3>macOS <small>Apple Silicon ve Intel</small></h3>
-          <div class="dl-buttons">
-            <a class="btn btn-secondary" data-asset="mac-arm64">Apple Silicon (.dmg)</a>
-            <a class="btn btn-secondary" data-asset="mac-x64">Intel (.dmg)</a>
+        <div class="support-grid reveal">
+          <div class="support-card is-main" style="--i:0">
+            <span class="support-icon"><svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="6" y="6.5" width="8" height="10" rx="4"/><path d="M8 6.5V5.5a2 2 0 0 1 4 0v1M10 9.5v7M6 10.5H3m14 0h-3M6 14H3.5m13 0H14M6.5 7.5 4.5 5.5m9 2 2-2"/></g></svg></span>
+            <h3>Hata bildir</h3>
+            <p>Ne yaptın, ne bekliyordun, ne oldu? Sürümü ve sistemini yazman yeterli.</p>
+            <div class="support-actions">
+              <a class="btn btn-primary btn-sm" href="https://github.com/ipeq32/pofuduk/issues/new?template=hata.yml" rel="noopener">Pofuduk<svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M3 8h9m-3.5-3.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+              <a class="btn btn-outline btn-sm" href="https://github.com/ipeq32/ai-usage/issues/new?template=hata.yml" rel="noopener">AI Usage<svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M3 8h9m-3.5-3.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            </div>
           </div>
-          <p>Pofuduk'u Uygulamalar klasörüne sürükle. İlk açılışta sağ tıklayıp <b>Aç</b> de.</p>
-          <p class="small">"Hasarlı" derse Terminal'de bir kez: <code>xattr -dr com.apple.quarantine /Applications/Pofuduk.app</code></p>
-          <p class="trial" data-trial>Deneme: gerçek bir Mac'te henüz denenmedi.</p>
-        </div>
-        <div class="dl-card" data-os="linux">
-          <h3>Linux <small>x86_64</small></h3>
-          <div class="dl-buttons">
-            <a class="btn btn-secondary" data-asset="appimage">AppImage</a>
-            <a class="btn btn-secondary" data-asset="deb">.deb</a>
-            <a class="btn btn-secondary" data-asset="rpm">.rpm</a>
+          <div class="support-card" style="--i:1">
+            <span class="support-icon"><svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 14.5h5M8.5 17h3M10 3a5 5 0 0 0-3 9c.6.5 1 1.2 1 2h4c0-.8.4-1.5 1-2a5 5 0 0 0-3-9z"/></g></svg></span>
+            <h3>Fikir öner</h3>
+            <p>Pandanın yapmasını istediğin bir şey ya da AI Usage’ta görmek istediğin bir sağlayıcı.</p>
+            <div class="support-actions">
+              <a class="btn btn-outline btn-sm" href="https://github.com/ipeq32/pofuduk/issues/new?template=oneri.yml" rel="noopener">Pofuduk<svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M3 8h9m-3.5-3.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+              <a class="btn btn-outline btn-sm" href="https://github.com/ipeq32/ai-usage/issues/new?template=oneri.yml" rel="noopener">AI Usage<svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M3 8h9m-3.5-3.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            </div>
           </div>
-          <p>AppImage kurulum istemez: <code>chmod +x</code> verip çalıştır. Ubuntu ve Debian için .deb, Fedora ve openSUSE için .rpm.</p>
-          <p class="small">Ubuntu 24.04 ve sonrasında .deb paketini kullan; AppImage oradaki korumalı alan (sandbox) kısıtı yüzünden açılmayabilir.</p>
-          <p class="trial">AppImage KDE Plasma 6'da kullanılarak denendi. .deb ve .rpm paketleri derlendi, kurulup henüz denenmedi.</p>
+          <div class="support-card" style="--i:2">
+            <span class="support-icon"><svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16"><path d="m7 6-4 4 4 4m6-8 4 4-4 4m-2-10-2 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <h3>Kodu incele</h3>
+            <p>İkisinin de kaynak kodu GitHub’da. Bir değişiklik önermek için pull request açabilirsin.</p>
+            <div class="support-actions">
+              <a class="btn btn-outline btn-sm" href="https://github.com/ipeq32/pofuduk" rel="noopener"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Pofuduk</a>
+              <a class="btn btn-outline btn-sm" href="https://github.com/ipeq32/ai-usage" rel="noopener"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>AI Usage</a>
+            </div>
+          </div>
         </div>
       </div>
-      <p class="dl-foot">Paketler bir geliştirici sertifikasıyla imzalı değil, bu yüzden sistem ilk açılışta bir kez uyarır. AI Usage için <a href="#ai-usage-kur">kurulum komutları</a> yukarıda.</p>
     </section>
 
-    <!-- faq -------------------------------------------------------------------------------- -->
-    <section class="section wrap faq" id="sss">
-      <h2 class="section-title">Sık sorulanlar</h2>
-      <div class="faq-list">
-        <details>
-          <summary>Ücretli mi?</summary>
-          <p>Kişisel ve ticari olmayan kullanımda ücretsiz. İkisi de <a href="https://github.com/ipeq32/pofuduk/blob/main/LICENSE.md" rel="noopener">PolyForm Noncommercial</a> lisanslı: kişisel projelerin, hobin ya da öğrenmek için dilediğin gibi kullanabilir, kodu inceleyip değiştirebilirsin. Para kazandığın bir işte kullanmak, satmak ya da ücretli bir ürüne katmak lisansın dışında kalır ve önce izin gerektirir. Pofuduk'un kullandığı modelin maliyeti bağladığın abonelikten ya da API hesabından düşer. Ollama ile bilgisayarında çalışan bir model seçersen ek maliyet yok.</p>
-        </details>
-        <details>
-          <summary>Hangi aboneliklerle çalışır?</summary>
-          <p>Claude Pro ya da Max (Claude Code ile), ChatGPT (Codex ile) ve Google hesabı ya da Google AI Pro (Gemini CLI ile, deneysel). Programın bilgisayarında kurulu ve giriş yapılmış olması yeterli. Pofuduk ilk açılışta bulduğunu seçer; sohbetin altındaki model çipinden değiştirebilirsin.</p>
-        </details>
-        <details>
-          <summary>Bir mesaj aboneliğimden ne kadar harcar?</summary>
-          <p>Pofuduk'un attığı her adım, kurulu programa bir istek demektir. Denemelerimizde Claude Haiku ile bir adım yaklaşık 3 saniye sürdü. Codex her adımda yeniden açıldığı için 7–10 saniye sürüyor ve limitten daha fazla harcıyor.</p>
-        </details>
-        <details>
-          <summary>Neden "bilinmeyen geliştirici" uyarısı çıkıyor?</summary>
-          <p>Paketler bir geliştirici sertifikasıyla imzalı değil. Sistem bu yüzden ilk açılışta bir kez uyarır; nasıl geçileceği indirme kartlarında yazıyor. Kaynak kodu açık, istersen paketi kendin de derleyebilirsin.</p>
-        </details>
-        <details>
-          <summary>Linux'ta hangi masaüstlerinde çalışır?</summary>
-          <p>Pofuduk X11 üzerinden çizilir, Wayland oturumlarında XWayland ile açılır. KDE Plasma 6 Wayland oturumunda geliştirilip denendi. GNOME'da AI Usage'ın tepsi ikonu için AppIndicator eklentisi gerekir.</p>
-        </details>
-        <details>
-          <summary>AI Usage limitleri nereden biliyor?</summary>
-          <p>Claude ve Codex için sağlayıcının kendi kullanım servisine, OmniRoute için OmniRoute'un kendi arayüzüne sorar. Tokenları ajanların bilgisayarındaki kayıt dosyalarından sayar.</p>
-        </details>
-        <details>
-          <summary>Bir hata buldum ya da bir fikrim var.</summary>
-          <p>GitHub'da bir kayıt aç: <a href="https://github.com/ipeq32/pofuduk/issues" rel="noopener">Pofuduk</a> ya da <a href="https://github.com/ipeq32/ai-usage/issues" rel="noopener">AI Usage</a>.</p>
-        </details>
+    <!-- faq --------------------------------------------------------------------------------- -->
+    <section class="section faq" id="sss">
+      <div class="wrap faq-grid">
+        <div class="section-head reveal">
+          <h2>Sık <em>sorulanlar</em></h2>
+          <p class="lead-sm">Cevabını bulamadın mı? <a href="#destek">GitHub’da sor.</a></p>
+        </div>
+        <div class="faq-list reveal">
+          <details>
+            <summary>Ücretli mi?</summary>
+            <p>Hayır, ikisi de ücretsiz. Pofuduk’un kullandığı modelin maliyeti bağladığın abonelikten ya da API hesabından düşer; Ollama ile bilgisayarında çalışan bir model seçersen ek maliyet yok.</p>
+          </details>
+          <details>
+            <summary>İşte kullanabilir miyim?</summary>
+            <p>Evet. İkisi de <a href="https://github.com/ipeq32/pofuduk/blob/main/LICENSE.md" rel="noopener">Commons Clause koşuluyla MIT</a> lisanslı: iş dahil her yerde kullanabilir, kodu değiştirip paylaşabilirsin. Yasak olan tek şey satmak, yani yazılımı ya da değerini büyük ölçüde ondan alan bir ürünü veya hizmeti para karşılığı sunmak.</p>
+          </details>
+          
+          <details>
+            <summary>Hangi aboneliklerle çalışır?</summary>
+            <p>Claude Pro ya da Max (Claude Code ile), ChatGPT (Codex ile) ve Google hesabı ya da Google AI Pro (Gemini CLI ile, deneysel). Programın kurulu ve giriş yapılmış olması yeterli; modeli sohbetin altındaki çipten değiştirebilirsin.</p>
+          </details>
+          <details>
+            <summary>Bir mesaj aboneliğimden ne kadar harcar?</summary>
+            <p>Pofuduk’un attığı her adım, kurulu programa bir istektir. Denemelerimizde Claude Haiku ile bir adım yaklaşık 3 saniye sürdü. Codex her adımda yeniden açıldığı için 7–10 saniye sürüyor ve limitten daha fazla harcıyor.</p>
+          </details>
+          <details>
+            <summary>Neden “bilinmeyen geliştirici” uyarısı çıkıyor?</summary>
+            <p>Paketler bir geliştirici sertifikasıyla imzalı değil. Sistem bu yüzden ilk açılışta bir kez uyarır; nasıl geçileceği indirme kartlarında yazıyor. İstersen paketi kaynak koddan kendin de derleyebilirsin.</p>
+          </details>
+          <details>
+            <summary>Linux’ta hangi masaüstlerinde çalışır?</summary>
+            <p>Pofuduk X11 üzerinden çizilir, Wayland oturumlarında XWayland ile açılır. KDE Plasma 6 Wayland’de geliştirilip denendi. GNOME’da AI Usage’ın tepsi ikonu için AppIndicator eklentisi gerekir.</p>
+          </details>
+          <details>
+            <summary>AI Usage limitleri nereden biliyor?</summary>
+            <p>Claude ve Codex için sağlayıcının kendi kullanım servisine, OmniRoute için OmniRoute’un arayüzüne sorar. Tokenları ajanların bilgisayarındaki kayıt dosyalarından sayar.</p>
+          </details>
+        </div>
       </div>
-      <p class="footnote" id="olcum"><sup>1</sup> Ryzen 9 9950X3D'de ölçüldü: boştayken tek çekirdeğin ~%2,3'ü, bütün işlemcinin ~%0,07'si.</p>
+      <p class="wrap footnote" id="olcum"><sup>1</sup> Ryzen 9 9950X3D’de ölçüldü: boştayken tek çekirdeğin ~%2,3’ü, bütün işlemcinin ~%0,07’si.</p>
     </section>
   </main>
 
   <footer class="footer">
-    <div class="wrap footer-row">
+    <div class="wrap footer-grid">
       <div class="footer-brand">
-        <img src="img/pofuduk-192.png" alt="" width="28" height="28">
-        <span>Pofuduk ve AI Usage'ın kaynak kodu açık; lisans: <a href="https://github.com/ipeq32/pofuduk/blob/main/LICENSE.md" rel="noopener">PolyForm Noncommercial 1.0.0</a>.</span>
+        <a class="brand" href="/"><img src="/img/pofuduk-192.png" alt="" width="28" height="28"><span>Pofuduk</span></a>
+        <p>Masaüstünde yaşayan panda asistan ve yapay zeka limitlerini gösteren halka.</p>
       </div>
-      <nav class="footer-links" aria-label="Bağlantılar">
-        <a href="https://github.com/ipeq32/pofuduk" rel="noopener">Pofuduk GitHub</a>
-        <a href="https://github.com/ipeq32/ai-usage" rel="noopener">AI Usage GitHub</a>
+      <nav aria-label="Pofuduk">
+        <h4>Pofuduk</h4>
         <a href="#indir">İndir</a>
+        <a href="https://github.com/ipeq32/pofuduk/releases" rel="noopener">Sürümler</a>
+        <a href="https://github.com/ipeq32/pofuduk" rel="noopener">GitHub</a>
       </nav>
+      <nav aria-label="AI Usage">
+        <h4>AI Usage</h4>
+        <a href="#ai-usage-kur">Kur</a>
+        <a href="https://github.com/ipeq32/ai-usage" rel="noopener">GitHub</a>
+      </nav>
+      <nav aria-label="Destek">
+        <h4>Destek</h4>
+        <a href="#destek">Hata bildir</a>
+        <a href="#destek">Fikir öner</a>
+        <a href="#sss">SSS</a>
+      </nav>
+    </div>
+    <div class="wrap footer-bottom">
+      <p>Kaynak kodu açık · <a href="https://github.com/ipeq32/pofuduk/blob/main/LICENSE.md" rel="noopener">Commons Clause koşuluyla MIT</a>: kullanmak serbest, satmak yasak.</p>
+      <div class="lang-switch" role="group" aria-label="Dil">
+        <a href="/" lang="tr" hreflang="tr" aria-current="page">Türkçe</a>
+        <a href="/en/" lang="en" hreflang="en">English</a>
+      </div>
     </div>
     <p class="wrap legal">Claude, Claude Code, ChatGPT, Codex, Gemini ve diğer ürün adları sahiplerinin markalarıdır. Bu projeler Anthropic, OpenAI ya da Google ile bağlantılı değildir ve onlar tarafından onaylanmamıştır.</p>
   </footer>
 
-  <script type="module" src="js/site.js"></script>
+  <script type="module" src="/js/site.js"></script>
 </body>
 </html>
