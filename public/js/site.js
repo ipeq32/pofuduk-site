@@ -54,7 +54,6 @@ const ASSETS = {
 };
 const FALLBACK = (v) => ({
   'win-x64': `Pofuduk-${v}-win-x64.exe`, 'win-arm64': `Pofuduk-${v}-win-arm64.exe`,
-  'mac-arm64': `Pofuduk-${v}-mac-arm64.dmg`, 'mac-x64': `Pofuduk-${v}-mac-x64.dmg`,
   appimage: `Pofuduk-${v}-linux-x86_64.AppImage`, deb: `Pofuduk-${v}-linux-amd64.deb`, rpm: `Pofuduk-${v}-linux-x86_64.rpm`,
 });
 const LABEL = {
@@ -87,6 +86,7 @@ function applyDownloads(release, sys) {
   for (const card of $$('.dl-card')) {
     if (!$('[data-asset]', card)) {
       $('.dl-buttons', card).outerHTML = '<p class="small"><b>Bu sistemin paketi hazırlanıyor.</b> Şimdilik kaynak koddan çalıştırabilirsin.</p>';
+      $('[data-trial]', card)?.remove();
     }
     if (card.dataset.os === sys.os) {
       card.classList.add('is-yours');
@@ -179,8 +179,8 @@ for (const btn of $$('[data-act]')) {
 const POKES = ['Hihi, gıdıklanıyorum!', 'Buradayım!', 'Bambu getirdin mi?', 'Pofi hazır!', 'Bir iş mi var?'];
 const IDLE = [
   'Haftalık Claude limitin %80\'de. Bu hızla perşembe dolar.',
-  'Bir saattir ekrandasın. Su içmeye ne dersin? 💧',
-  'Codex hâlâ çalışıyor, bitince haber veririm.',
+  'Su içmeyi unutma. 💧',
+  'Bilgisayar 7 gündür açık. Bir yeniden başlatmaya ne dersin?',
   'İşlemci rahat, bellek rahat. Ben de rahatım.',
 ];
 
