@@ -371,21 +371,7 @@ sup a { text-decoration: none; padding: 0 2px; }
 .js .ring-card:not(.in) .bar i::before { width: 0; }
 .ring-note { margin: 20px 0 0; font-size: 12px; color: var(--term-mute); letter-spacing: .06em; text-transform: uppercase; }
 
-.shots { display: grid; justify-items: center; gap: 22px; }
-.seg { display: inline-flex; gap: 2px; padding: 4px; border-radius: var(--r-md); background: var(--raised); box-shadow: inset 0 0 0 1px var(--hair); }
-.seg button { border: 0; background: none; cursor: pointer; font: 500 14px/1 var(--font); color: var(--ink-muted); padding: 9px 16px; border-radius: var(--r-sm); transition: color .15s, background-color .2s; }
-.seg button[aria-selected="true"] { color: var(--ink-strong); background: var(--card); box-shadow: 0 0 0 1px var(--hair-strong); }
-.seg-sm button { padding: 7px 12px; font-size: 13px; }
-.shot-stage { width: 100%; display: grid; place-items: center; min-height: 420px; padding: 36px; border-radius: var(--r-xl); background: radial-gradient(70% 80% at 50% 0%, var(--glow), transparent 70%), var(--band); box-shadow: inset 0 0 0 1px var(--hair); }
-.shot-stage figure { margin: 0; }
-.shot-stage figure:not([hidden]) { animation: pop .5s var(--ease); }
-.shot-stage img { border-radius: var(--r-lg); box-shadow: 0 0 0 1px rgba(255, 255, 255, .06), 0 30px 70px -30px rgba(0, 0, 0, .6); max-height: 640px; width: auto; }
-.shots-note { margin: 0; font-size: 13px; color: var(--ink-subtle); text-align: center; }
 
-.cols3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin: 72px 0 0; }
-.cols3 > div { padding-top: 22px; border-top: 1px solid var(--hair); }
-.cols3 h4 { margin-bottom: 8px; color: var(--ink-strong); }
-.cols3 p { font-size: 15px; color: var(--ink-muted); margin: 0; }
 
 .install { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: start; margin-top: 72px; padding: 32px; border-radius: var(--r-lg); background: var(--card); box-shadow: inset 0 0 0 1px var(--hair); }
 .install h3 { margin-bottom: 14px; }
@@ -397,6 +383,14 @@ sup a { text-decoration: none; padding: 0 2px; }
 .copy { position: absolute; top: 10px; right: 10px; border: 0; cursor: pointer; font: 500 12px/1 var(--font); color: var(--term-ink); background: #1d211d; box-shadow: inset 0 0 0 1px #323832; padding: 7px 10px; border-radius: var(--r-sm); }
 .copy:hover { background: #262b26; }
 
+/* AI Usage screenshots: one row, columns sized by each picture's shape so all three stand equally tall */
+.gallery { display: grid; grid-template-columns: 440fr 980fr 440fr; gap: 28px; align-items: start; margin-top: 8px; }
+.gallery figure { margin: 0; min-width: 0; }
+.gallery img { display: block; width: 100%; height: auto; aspect-ratio: var(--ar); border-radius: var(--r-lg); background: #111311; box-shadow: 0 0 0 1px var(--hair-strong), 0 28px 60px -34px rgb(0 0 0 / .55); }
+.gallery figcaption { margin-top: 20px; }
+.gallery h4 { margin-bottom: 6px; color: var(--ink-strong); }
+.gallery p { margin: 0; font-size: 15px; color: var(--ink-muted); }
+.gallery-note { margin: 22px 0 0; font-size: 13px; color: var(--ink-subtle); }
 .together { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; margin-top: 72px; padding: 40px; border-radius: var(--r-xl); background: radial-gradient(60% 90% at 0% 50%, color-mix(in oklab, var(--glow) 80%, transparent), transparent 70%), var(--card); box-shadow: inset 0 0 0 1px var(--hair); }
 .together h3 { font-size: clamp(26px, 3vw, 34px); line-height: 1.15; margin-bottom: 14px; }
 .together p:not(.small) { color: var(--ink-muted); }
@@ -423,15 +417,8 @@ sup a { text-decoration: none; padding: 0 2px; }
 .trust-foot { margin-top: 28px; color: var(--ink-muted); font-size: 15px; }
 
 /* download -------------------------------------------------------------------------------------- */
-.dl-intro { max-width: none; margin-bottom: 64px; }
+.dl-intro { max-width: none; margin-bottom: 48px; }
 .dl-intro .lead-sm { max-width: 40em; }
-.dl-jump { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-.dl-jump a { text-decoration: none; display: flex; align-items: center; gap: 14px; padding: 12px 18px 12px 12px; border-radius: var(--r-lg); background: var(--card); box-shadow: inset 0 0 0 1px var(--hair); color: var(--ink-strong); transition: box-shadow .2s, transform .2s var(--ease); }
-.dl-jump a:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px var(--hair-strong), 0 14px 30px -22px rgb(0 0 0 / .5); }
-.dl-jump a > svg:last-child { color: var(--ink-subtle); margin-left: 6px; }
-.dl-jump b { display: block; font: 500 18px/1.2 var(--display); letter-spacing: -.01em; }
-.dl-jump small { display: block; margin-top: 2px; font-size: 13.5px; color: var(--ink-subtle); }
-.dl-jump img, .dl-jump .i-ring { width: 40px; height: 40px; flex: none; }
 .i-ring { color: var(--ink-strong); }
 .i-ring .i-ring-arc { stroke: var(--warn); }
 .dl-app + .dl-app { margin-top: 88px; padding-top: 64px; border-top: 1px solid var(--hair); }
@@ -569,10 +556,14 @@ sup a { text-decoration: none; padding: 0 2px; }
   .steps li { display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: 20px; }
   .steps .step-n { grid-row: span 2; margin: 0; }
   .card-wide { grid-template-columns: minmax(0, 1fr); }
+  .gallery { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 8px -24px 0; padding: 0 24px 12px; scrollbar-width: thin; }
+  .gallery figure { flex: 0 0 auto; width: min(300px, 78vw); scroll-snap-align: start; }
+  .gallery figure:nth-child(2) { width: min(520px, 86vw); }
 }
 @media (max-width: 640px) {
   :root { --section: 72px; --panda-w: 300px; --panda-h: 340px; }
   .wrap { width: min(1200px, 100% - 32px); }
+  .gallery { margin-inline: -16px; padding-inline: 16px; }
   .hero { padding-top: 44px; }
   .nav .brand span { display: none; }
   .nav-tools { gap: 4px; }
@@ -580,8 +571,6 @@ sup a { text-decoration: none; padding: 0 2px; }
   .card-wide { grid-column: auto; }
   .card, .trust-card, .dl-card, .support-card, .install, .together { padding: 22px; }
   .cta-row .btn { flex: 1 1 auto; }
-  .shot-stage { padding: 18px; min-height: 0; }
-  .shot-stage img { max-height: 520px; }
   .together-art { flex-wrap: wrap; }
   .flow { display: none; }
   .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

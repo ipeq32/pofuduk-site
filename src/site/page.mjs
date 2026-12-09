@@ -347,34 +347,21 @@ export function render(lang) {
           </div>
         </div>
 
-        <div class="shots reveal" data-tabs>
-          <div class="seg" role="tablist" aria-label="${x('Ekran görüntüleri', 'Screenshots')}">
-            <button role="tab" aria-selected="true" data-tab="limits" type="button">${x('Limitler', 'Limits')}</button>
-            <button role="tab" aria-selected="false" data-tab="tokens" type="button">${x('Tokenlar', 'Tokens')}</button>
-            <button role="tab" aria-selected="false" data-tab="omni" type="button">OmniRoute</button>
-          </div>
-          <div class="shot-stage">
-            <figure data-panel="limits"><img src="/img/panel-limits.webp" alt="${x('AI Usage paneli: Claude ve Codex limitleri', 'AI Usage panel: Claude and Codex limits')}" width="440" height="660" loading="lazy"></figure>
-            <figure data-panel="tokens" hidden><img src="/img/window-tokens.webp" alt="${x('AI Usage penceresi: son 30 günün token kullanımı', 'AI Usage window: token use over the last 30 days')}" width="980" height="780" loading="lazy"></figure>
-            <figure data-panel="omni" hidden><img src="/img/panel-omniroute.webp" alt="${x('AI Usage paneli: OmniRoute hesapları', 'AI Usage panel: OmniRoute accounts')}" width="440" height="660" loading="lazy"></figure>
-          </div>
-          <p class="shots-note">${x('Görüntüler örnek veriyle (<code>--demo</code>) alındı, gerçek hesap içermez.', 'Screenshots use sample data (<code>--demo</code>) and show the Turkish interface; AI Usage also runs in English.')}</p>
+        <div class="gallery reveal">
+          <figure style="--i:0; --ar:440/660">
+            <img src="/img/panel-limits.webp" alt="${x('AI Usage paneli: Claude ve Codex limitleri', 'AI Usage panel: Claude and Codex limits')}" width="440" height="660" loading="lazy">
+            <figcaption><h4>${x('Limitler', 'Limits')}</h4><p>${x('Claude, Codex ve OmniRoute hesaplarının kotaları. %80’de, %95’te ve bu hızla dolacağı anlaşılınca bildirim gönderir.', 'Quotas for Claude, Codex and OmniRoute accounts, with a notification at 80%, at 95%, and when the current pace will use it up.')}</p></figcaption>
+          </figure>
+          <figure style="--i:1; --ar:980/780">
+            <img src="/img/window-tokens.webp" alt="${x('AI Usage penceresi: son 30 günün token kullanımı', 'AI Usage window: token use over the last 30 days')}" width="980" height="780" loading="lazy">
+            <figcaption><h4>${x('Tokenlar', 'Tokens')}</h4><p>${x('Ajanların yerel kayıtlarından günlük, haftalık ve aylık token sayısı, API fiyatlarıyla karşılığı. Geçmiş bu cihazda saklanır.', 'Daily, weekly and monthly token counts from your agents’ local logs, priced at API rates. History stays on this device.')}</p></figcaption>
+          </figure>
+          <figure style="--i:2; --ar:440/660">
+            <img src="/img/panel-omniroute.webp" alt="${x('AI Usage paneli: OmniRoute hesapları', 'AI Usage panel: OmniRoute accounts')}" width="440" height="660" loading="lazy">
+            <figcaption><h4>OmniRoute</h4><p>${x('Yönlendiricinin kaydettiği trafik: maliyet, başarı oranı, gecikme, yedek geçişler, model ve hesap dağılımı.', 'Traffic recorded by the router: cost, success rate, latency, fallbacks, and the split by model and account.')}</p></figcaption>
+          </figure>
         </div>
-
-        <div class="cols3 reveal">
-          <div style="--i:0">
-            <h4>${x('Limitler', 'Limits')}</h4>
-            <p>${x('Claude, Codex ve OmniRoute hesaplarının kotaları. %80’de, %95’te ve bu hızla dolacağı anlaşılınca bildirim gönderir.', 'Quotas for Claude, Codex and OmniRoute accounts, with a notification at 80%, at 95%, and when the current pace will use it up.')}</p>
-          </div>
-          <div style="--i:1">
-            <h4>${x('Tokenlar', 'Tokens')}</h4>
-            <p>${x('Ajanların yerel kayıtlarından günlük, haftalık ve aylık token sayısı, API fiyatlarıyla karşılığı. Geçmiş bu cihazda saklanır.', 'Daily, weekly and monthly token counts from your agents’ local logs, priced at API rates. History stays on this device.')}</p>
-          </div>
-          <div style="--i:2">
-            <h4>${x('Yönlendiriciler', 'Routers')}</h4>
-            <p>${x('OmniRoute’un kaydettiği trafik: maliyet, başarı oranı, gecikme, yedek geçişler, model ve hesap dağılımı.', 'Traffic recorded by OmniRoute: cost, success rate, latency, fallbacks, and the split by model and account.')}</p>
-          </div>
-        </div>
+        <p class="gallery-note reveal">${x('Görüntüler örnek veriyle (<code>--demo</code>) alındı, gerçek hesap içermez.', 'Screenshots use sample data (<code>--demo</code>) and show the Turkish interface; AI Usage also runs in English.')}</p>
 
         <div class="together reveal">
           <div class="together-art" aria-hidden="true">
@@ -427,10 +414,6 @@ export function render(lang) {
         <div class="section-head dl-intro reveal">
           <h2>${x('İkisini de <em>ücretsiz indir.</em>', 'Download both, <em>free.</em>')}</h2>
           <p class="lead-sm">${x('İkisi ayrı uygulama, istediğini ya da ikisini birden kurabilirsin. Birlikte kurulunca limit uyarılarını panda verir.', 'They’re separate apps: install either one, or both. With both installed, the panda delivers the limit alerts.')}</p>
-          <div class="dl-jump">
-            <a href="#${id.pofDl}"><img src="/img/pofuduk-192.png" alt="" width="40" height="40"><span><b>Pofuduk</b><small>${x('Masaüstünde yaşayan panda asistan', 'A panda assistant on your desktop')}</small></span>${icon.arrow}</a>
-            <a href="#${id.aiuDl}">${icon.ring}<span><b>AI Usage</b><small>${x('Abonelik limitlerin tek halkada', 'Your subscription limits in one ring')}</small></span>${icon.arrow}</a>
-          </div>
         </div>
 
         <div class="dl-app" id="${id.pofDl}">
