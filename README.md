@@ -41,7 +41,7 @@ Her kartın altındaki deneme satırı, o paketin gerçekten nerede denendiğini
 
 ## Yayına alma
 
-Site **https://pofuduk.kshup.com** adresinde yayınlanır. Bu adres `src/site/page.mjs`'in başındaki `SITE` değişkenindedir; `og:image`, `og:url`, `canonical` ve `hreflang` bağlantıları ondan kurulur. İndirme düğmelerinin yedek etiketleri Pofuduk `v0.1.1` ve AI Usage `v1.3.3`'tür.
+Site **https://pofuduk.kshup.com** adresinde yayınlanır. Bu adres `src/site/page.mjs`'in başındaki `SITE` değişkenindedir; `og:image`, `og:url`, `canonical` ve `hreflang` bağlantıları ondan kurulur. İndirme düğmelerinin yedek etiketleri Pofuduk `v0.1.2` ve AI Usage `v1.3.3`'tür.
 
 - **Cloudflare Workers (kullanılan):** `npx wrangler login` ile bir kez giriş yap, sonra `npm run deploy`. Bu komut siteyi derler ve `public` klasörünü `pofuduk-site` adlı Worker'a yükler. `wrangler.jsonc` Worker'ı `pofuduk.kshup.com` özel alan adına bağlar; DNS kaydını ve sertifikayı Cloudflare kendisi kurar. Başlıklar `public/_headers` dosyasından gelir.
 - **Vercel:** Bu depoyu içe aktar. `vercel.json` derlemeyi kapatır, `public` klasörünü yayınlar ve aynı başlıkları ekler.

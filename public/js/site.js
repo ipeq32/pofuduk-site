@@ -131,7 +131,7 @@ for (const btn of $$('.copy')) {
 // tag, named the way its packaging workflow names them.
 const APPS = [
   {
-    repo: 'ipeq32/pofuduk', tag: 'v0.1.1', grid: '#dl-grid', version: '#dl-version', hero: '#hero-download', meta: true,
+    repo: 'ipeq32/pofuduk', tag: 'v0.1.2', grid: '#dl-grid', version: '#dl-version', hero: '#hero-download', meta: true,
     assets: {
       'win-x64': /-win-x64\.exe$/i, 'win-arm64': /-win-arm64\.exe$/i,
       'mac-arm64': /-mac-arm64\.dmg$/i, 'mac-x64': /-mac-x64\.dmg$/i,

@@ -11,7 +11,7 @@ const GH = 'https://github.com/ipeq32';
 const POF = `${GH}/pofuduk`, AIU = `${GH}/ai-usage`;
 const LICENSE = `${POF}/blob/main/LICENSE.md`;
 // shown until GitHub's release list answers; js/site.js (APPS) has the matching fallback tags
-const POF_VERSION = '0.1.1', AIU_VERSION = '1.3.3';
+const POF_VERSION = '0.1.2', AIU_VERSION = '1.3.3';
 const SITE = 'https://pofuduk.kshup.com';   // absolute links for previews and search engines
 const issue = (repo, template) => `${repo}/issues/new?template=${template}.yml`;
 
