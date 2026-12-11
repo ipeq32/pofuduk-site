@@ -529,6 +529,7 @@ sup a { text-decoration: none; padding: 0 2px; }
   .stage { max-width: 620px; }
   .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .card-wide { grid-column: span 2; }
+  .card-fill { grid-column: span 2; }
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .aiu-head { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .ring-card { max-width: 560px; }
@@ -568,7 +569,7 @@ sup a { text-decoration: none; padding: 0 2px; }
   .nav .brand span { display: none; }
   .nav-tools { gap: 4px; }
   .bento, .tiles, .dl-grid, .support-grid, .trust, .cols3 { grid-template-columns: minmax(0, 1fr); }
-  .card-wide { grid-column: auto; }
+  .card-wide, .card-fill { grid-column: auto; }
   .card, .trust-card, .dl-card, .support-card, .install, .together { padding: 22px; }
   .cta-row .btn { flex: 1 1 auto; }
   .together-art { flex-wrap: wrap; }

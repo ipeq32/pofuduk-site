@@ -11,7 +11,7 @@ const GH = 'https://github.com/ipeq32';
 const POF = `${GH}/pofuduk`, AIU = `${GH}/ai-usage`;
 const LICENSE = `${POF}/blob/main/LICENSE.md`;
 // shown until GitHub's release list answers; js/site.js (APPS) has the matching fallback tags
-const POF_VERSION = '0.1.3', AIU_VERSION = '1.4.1';
+const POF_VERSION = '0.1.4', AIU_VERSION = '1.4.2';
 const SITE = 'https://pofuduk.kshup.com';   // absolute links for previews and search engines
 const issue = (repo, template) => `${repo}/issues/new?template=${template}.yml`;
 
@@ -263,7 +263,7 @@ export function render(lang) {
             <div class="card-copy">
               <p class="eyebrow">${x('Ajan takibi', 'Agent watch')}</p>
               <h3>${x('Ajanın bitince tabela kaldırır.', 'Holds up a sign when your agent is done.')}</h3>
-              <p>${x('Claude Code ya da Codex bir işi bitirince tabelada ajanın adını, balonda işin ne kadar sürdüğünü ve son cevabın ilk cümlesini gösterir. Panda gizliyse sistem bildirimi gönderir.', 'When Claude Code or Codex finishes, the sign says which agent it was, and the bubble says how long it took plus the first sentence of its last reply. If the panda is hidden, you get a system notification.')}</p>
+              <p>${x('Claude Code ya da Codex bir işi bitirince tabelada ajanın adını, balonda işin ne kadar sürdüğünü ve son cevabın ilk cümlesini gösterir. Gemini CLI, Cursor, Antigravity, Zed, OpenCode gibi 19 aracın daha kayıtlarını izler. Panda gizliyse sistem bildirimi gönderir.', 'When Claude Code or Codex finishes, the sign says which agent it was, and the bubble says how long it took plus the first sentence of its last reply. It also watches the logs of 19 more tools, such as Gemini CLI, Cursor, Antigravity, Zed and OpenCode. If the panda is hidden, you get a system notification.')}</p>
             </div>
             <div class="demo demo-sign" data-demo aria-label="${x('Örnek: iş bitti tabelası', 'Example: the job-done sign')}">
               <div class="board" data-step="400"><b>Claude bitti!</b><small>giriş sayfası</small></div>
@@ -295,6 +295,32 @@ export function render(lang) {
               <div class="say" data-step="400">${app('Haftalık Codex limitin %80’de. Bu hızla cuma sabahı dolar.', 'Your weekly Codex limit is at 80%. At this pace it runs out Friday morning.')}</div>
               <div class="say" data-step="1200">${app('Tarayıcı 10 dakikadır 4 çekirdeği meşgul ediyor.', 'The browser has kept 4 cores busy for 10 minutes.')}</div>
               <div class="say" data-step="1200">${app('Çekirdek güncellendi, yeniden başlatınca yenisi yüklenecek.', 'The kernel was updated; the new one loads after a restart.')}</div>
+            </div>
+          </article>
+
+          <article class="card card-wide reveal">
+            <div class="card-copy">
+              <p class="eyebrow">${x('Dokun, oyna', 'Poke and play')}</p>
+              <h3>${x('Nereye dokunduğuna göre tepki verir, seninle oyun oynar.', 'Reacts to where you poke it, and plays games with you.')}</h3>
+              <p>${x('Yanağına tıklarsan yanakları ezilir, basılı tutarsan sıkılır. Göbeğine dokununca kıkırdar, ayağına dokununca tekmeler, patisine tıklayınca beşlik çakar. Sağ tık menüsünde üç oyun var: top sektirme, kuş avı ve ce-ee. Oyunlar ayarlardan kapatılır.', 'Click its cheek and the cheeks squish; hold the button and it gets squeezed. Poke the belly and it giggles, poke a foot and it kicks, click a paw for a high five. The right-click menu has three games: keepy-uppy, bird catching and peekaboo. Games can be turned off in the settings.')}</p>
+            </div>
+            <div class="demo demo-alerts" data-demo aria-label="${x('Örnek: Pofuduk’un dokunma ve oyun balonları', 'Example: Pofuduk’s touch and game bubbles')}">
+              <div class="say" data-step="400">${app('Yanaklarım! 😳', 'My cheeks!')}</div>
+              <div class="say" data-step="1200">${app('Gıdıklanıyorum! 🤭', 'That tickles!')}</div>
+              <div class="say" data-step="1200">${app('Top sektirelim! Top kafama düşerken bana tıkla, zıplayıp kafa atayım 🏐', 'Keepy-uppy! Click me as the ball drops on my head and I’ll head it 🏐')}</div>
+            </div>
+          </article>
+
+          <article class="card card-fill reveal">
+            <div class="card-copy">
+              <p class="eyebrow">${x('Kendi hayatı', 'A life of its own')}</p>
+              <h3>${x('Pencerelere tırmanır, kuş kovalar.', 'Climbs windows, chases birds.')}</h3>
+              <p>${x('Yüksek bir pencerenin kenarına tutunup kendini yukarı çeker, arada bir de kayar. Geçen kuşu zıplayıp yakalamaya çalışır; baharda burnuna kelebek konar, kışın kar yağar. Bunları saate ve rastlantıya göre kendisi uydurur, ekranındakileri okumaz.', 'It grabs the edge of a tall window and pulls itself up, and now and then it slips. It jumps for passing birds; in spring a butterfly lands on its nose, and in winter it snows. It makes all this up from the clock and chance, and never reads what’s on your screen.')}</p>
+            </div>
+            <div class="demo demo-alerts" data-demo aria-label="${x('Örnek: tırmanma ve kuş balonları', 'Example: climbing and bird bubbles')}">
+              <div class="say" data-step="400">${app('Hıh! Yakaladım!', 'Gotcha!')}</div>
+              <div class="say" data-step="1200">${app('Hıııınk… hop!', 'Hnnng… up!')}</div>
+              <div class="say" data-step="1200">${app('Merhaba kuşçuk!', 'Hello, birdie!')}</div>
             </div>
           </article>
         </div>
