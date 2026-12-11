@@ -12,9 +12,10 @@ const POF = `${GH}/pofuduk`, AIU = `${GH}/ai-usage`;
 const LICENSE = `${POF}/blob/main/LICENSE.md`;
 // shown until GitHub's release list answers; js/site.js (APPS) has the matching fallback tags
 const POF_VERSION = '0.1.6', AIU_VERSION = '1.4.4';
-// GitHub Pages serves the site under /pofuduk-site/: every link inside the page is relative (R),
-// so the same files work there and at a domain's root
-const SITE = 'https://ipeq32.github.io/pofuduk-site';   // absolute links for previews and search engines
+// The main address (Cloudflare). The same files are also on GitHub Pages at
+// https://ipeq32.github.io/pofuduk-site/, a backup for computers whose DNS can't resolve the main
+// one; every link inside the page is relative (R), so they work at a domain's root and under /pofuduk-site/
+const SITE = 'https://pofuduk.kshup.com';   // absolute links for previews and search engines
 // GitHub Pages can't send headers: the policy public/_headers gives other hosts, as a meta tag
 // (frame-ancestors only works as a header)
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
