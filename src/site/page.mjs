@@ -11,7 +11,7 @@ const GH = 'https://github.com/ipeq32';
 const POF = `${GH}/pofuduk`, AIU = `${GH}/ai-usage`;
 const LICENSE = `${POF}/blob/main/LICENSE.md`;
 // shown until GitHub's release list answers; js/site.js (APPS) has the matching fallback tags
-const POF_VERSION = '0.1.2', AIU_VERSION = '1.3.3';
+const POF_VERSION = '0.1.3', AIU_VERSION = '1.4.1';
 const SITE = 'https://pofuduk.kshup.com';   // absolute links for previews and search engines
 const issue = (repo, template) => `${repo}/issues/new?template=${template}.yml`;
 
@@ -392,7 +392,7 @@ export function render(lang) {
             <h3>Pofuduk</h3>
             <ul class="checks">
               <li>${x('Claude Code, Codex ve Gemini CLI’ın giriş dosyalarını okumaz; resmi programları çalıştırır. Claude Code ile Codex’in kendi araçlarını kapatır. Gemini CLI için aynı kısıtlar ayarlı, ama gerçek bir oturumda henüz doğrulanmadı.', 'It never reads the login files of Claude Code, Codex or Gemini CLI; it runs the official programs. It turns off Claude Code’s and Codex’s own tools. Gemini CLI gets the same restrictions, but they haven’t been verified in a real session yet.')}</li>
-              <li>${x('Kendiliğinden internete çıkmaz: yalnızca seçtiğin modele, ses sunucusuna ve izin verdiğin web isteklerine bağlanır. Kullanım verisi toplamaz.', 'It doesn’t go online on its own: it connects only to the model you chose, your speech server, and web requests you allow. No usage data is collected.')}</li>
+              <li>${x('İnternete yalnızca seçtiğin modele, ses sunucusuna ve izin verdiğin web isteklerine bağlanır. Yeni sürüm denetimi açıksa GitHub’daki son sürümün bilgi dosyasını okur; denetim ayarlardan kapatılır. Kullanım verisi toplamaz.', 'It connects only to the model you chose, your speech server, and web requests you allow. With the update check on, it reads the latest release’s info file on GitHub; you can turn the check off in the settings. No usage data is collected.')}</li>
               <li>${x('Web aracı varsayılan olarak <code>localhost</code> ya da <code>192.168.x.x</code> gibi iç adreslere gidemez. Komutlar, adında anahtar, şifre ya da token geçen ortam değişkenleri silinmiş olarak çalışır.', 'By default the web tool can’t reach internal addresses such as <code>localhost</code> or <code>192.168.x.x</code>. Commands run without environment variables whose names mention a key, password or token.')}</li>
               <li>${x('API anahtarlarını sistemin anahtar zincirinde şifreli saklar.', 'API keys are stored encrypted in your system keychain.')}</li>
             </ul>
@@ -401,7 +401,7 @@ export function render(lang) {
             <h3>AI Usage</h3>
             <ul class="checks">
               <li>${x('Limitleri her sağlayıcının kendi sunucusuna sorar. Bunun için Claude Code, Codex ve açtığın diğer araçların bilgisayarında sakladığı oturumu okur; giriş yapmaz, oturumu yenilemez, o dosyalara yazmaz.', 'It asks each provider’s own server for your limits, using the session that Claude Code, Codex and the other tools you enable keep on your computer. It never signs in, refreshes the session or writes to those files.')}</li>
-              <li>${x('Fiyat karşılığı için LiteLLM’in herkese açık fiyat listesini indirir. Başka bir yere veri göndermez, kullanım verisi toplamaz.', 'It downloads LiteLLM’s public price list to work out costs. Nothing else leaves your computer, and no usage data is collected.')}</li>
+              <li>${x('Fiyat karşılığı için LiteLLM’in herkese açık fiyat listesini indirir. Yeni sürüm denetimi açıksa GitHub’daki son sürümün bilgi dosyasını okur; denetim ayarlardan kapatılır. Başka bir yere veri göndermez, kullanım verisi toplamaz.', 'It downloads LiteLLM’s public price list to work out costs. With the update check on, it reads the latest release’s info file on GitHub; you can turn the check off in the settings. Nothing else leaves your computer, and no usage data is collected.')}</li>
               <li>${x('Token geçmişi bu cihazda, SQLite veritabanında durur.', 'Token history stays on this device, in a SQLite database.')}</li>
             </ul>
             <p class="note">${x('Sağlayıcıların kullanım servisleri belgelenmiş değil. Bir sağlayıcı değiştirirse o kaynak, güncelleme gelene kadar çalışmayabilir.', 'Providers’ usage endpoints aren’t documented. If a provider changes one, that source may stop working until an update ships.')}</p>
