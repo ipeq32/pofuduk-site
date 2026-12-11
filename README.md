@@ -41,11 +41,13 @@ Her kartın altındaki deneme satırı, o paketin gerçekten nerede denendiğini
 
 ## Yayına alma
 
-Site **https://pofuduk.kshup.com** adresinde yayınlanır. Bu adres `src/site/page.mjs`'in başındaki `SITE` değişkenindedir; `og:image`, `og:url`, `canonical` ve `hreflang` bağlantıları ondan kurulur. İndirme düğmelerinin yedek etiketleri Pofuduk `v0.1.2` ve AI Usage `v1.3.3`'tür.
+Site **https://ipeq32.github.io/pofuduk-site/** adresinde, GitHub Pages'ta yayınlanır. `main` dalına her gönderimde `.github/workflows/pages.yml` `public/` klasörünü olduğu gibi yayınlar; ayrıca bir şey çalıştırmak gerekmez. Bu adres `src/site/page.mjs`'in başındaki `SITE` değişkenindedir; `og:image`, `og:url`, `canonical` ve `hreflang` bağlantıları ondan kurulur. Sayfanın içindeki bütün bağlantılar görelidir, bu yüzden aynı dosyalar hem `/pofuduk-site/` altında hem bir alan adının kökünde çalışır. İndirme düğmelerinin yedek etiketleri Pofuduk `v0.1.6` ve AI Usage `v1.4.4`'tür.
 
-- **Cloudflare Workers (kullanılan):** `npx wrangler login` ile bir kez giriş yap, sonra `npm run deploy`. Bu komut siteyi derler ve `public` klasörünü `pofuduk-site` adlı Worker'a yükler. `wrangler.jsonc` Worker'ı `pofuduk.kshup.com` özel alan adına bağlar; DNS kaydını ve sertifikayı Cloudflare kendisi kurar. Başlıklar `public/_headers` dosyasından gelir.
+Neden GitHub Pages: site önce Cloudflare Workers'ta `pofuduk.kshup.com` adresindeydi; bazı bilgisayarlar o adı çözemedi (DNS hatası). `github.io` adları her yerde çözülür.
+
+- **Cloudflare Workers (eski adres, isteğe bağlı):** `npx wrangler login` ile bir kez giriş yap, sonra `npm run deploy`. Bu komut siteyi derler ve `public` klasörünü `pofuduk-site` adlı Worker'a yükler; `wrangler.jsonc` Worker'ı `pofuduk.kshup.com` alan adına bağlar. Başlıklar `public/_headers` dosyasından gelir.
 - **Vercel:** Bu depoyu içe aktar. `vercel.json` derlemeyi kapatır, `public` klasörünü yayınlar ve aynı başlıkları ekler.
 
-Güvenlik başlıkları (CSP) sayfanın yalnızca kendi dosyalarını ve GitHub'ın sürüm sorgusunu (`api.github.com`) yüklemesine izin verir. Dışarıdan font, analitik ya da betik yoktur.
+Güvenlik kuralları (CSP) sayfanın yalnızca kendi dosyalarını ve GitHub'ın sürüm sorgusunu (`api.github.com`) yüklemesine izin verir. Dışarıdan font, analitik ya da betik yoktur. GitHub Pages başlık gönderemediği için aynı kural sayfanın içinde `<meta http-equiv="Content-Security-Policy">` olarak da durur (yalnızca `frame-ancestors` başlık olarak çalışır).
 
 "Hata bildir" ve "Fikir öner" düğmeleri iki uygulamanın depolarındaki GitHub formlarına açılır (`.github/ISSUE_TEMPLATE/hata.yml`, `oneri.yml`).

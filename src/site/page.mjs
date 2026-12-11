@@ -11,8 +11,14 @@ const GH = 'https://github.com/ipeq32';
 const POF = `${GH}/pofuduk`, AIU = `${GH}/ai-usage`;
 const LICENSE = `${POF}/blob/main/LICENSE.md`;
 // shown until GitHub's release list answers; js/site.js (APPS) has the matching fallback tags
-const POF_VERSION = '0.1.4', AIU_VERSION = '1.4.2';
-const SITE = 'https://pofuduk.kshup.com';   // absolute links for previews and search engines
+const POF_VERSION = '0.1.6', AIU_VERSION = '1.4.4';
+// GitHub Pages serves the site under /pofuduk-site/: every link inside the page is relative (R),
+// so the same files work there and at a domain's root
+const SITE = 'https://ipeq32.github.io/pofuduk-site';   // absolute links for previews and search engines
+// GitHub Pages can't send headers: the policy public/_headers gives other hosts, as a meta tag
+// (frame-ancestors only works as a header)
+const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
+  + "font-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'none'";
 const issue = (repo, template) => `${repo}/issues/new?template=${template}.yml`;
 
 const icon = {
@@ -33,7 +39,8 @@ export function render(lang) {
   const x = (tr, english) => (en ? english : tr);
   // a line the app itself shows (always Turkish), with a translation under it on the English page
   const app = (tr, english) => (en ? `${tr}<small class="gloss">${english}</small>` : tr);
-  const home = x('/', '/en/');
+  const R = x('', '../');                      // from this page to the site's root folder
+  const trHome = x('./', '../'), enHome = x('en/', './'), home = './';
   const id = {
     how: x('nasil-calisir', 'how-it-works'), features: x('ozellikler', 'features'), aiu: 'ai-usage',
     pofDl: x('pofuduk-indir', 'download-pofuduk'), aiuDl: x('ai-usage-indir', 'download-ai-usage'), privacy: x('guvenlik', 'privacy'),
@@ -74,8 +81,8 @@ export function render(lang) {
       ['İşlemci rahat, bellek rahat. Ben de rahatım.', 'CPU’s relaxed, memory’s relaxed. So am I.'],
     ].map(([t, g]) => [t, en ? g : null]),
     hint: en
-      ? { text: 'Bu sayfanın Türkçesi de var.', link: 'Türkçe oku', href: '/', match: 'tr' }
-      : { text: 'This page is also in English.', link: 'Read in English', href: '/en/', match: 'en' },
+      ? { text: 'Bu sayfanın Türkçesi de var.', link: 'Türkçe oku', href: trHome, match: 'tr' }
+      : { text: 'This page is also in English.', link: 'Read in English', href: enHome, match: 'en' },
     hintClose: x('Kapat', 'Close'),
   };
   const json = JSON.stringify(runtime).replace(/</g, '\\u003c');
@@ -101,14 +108,16 @@ export function render(lang) {
   <link rel="alternate" hreflang="tr" href="${SITE}/">
   <link rel="alternate" hreflang="en" href="${SITE}/en/">
   <link rel="alternate" hreflang="x-default" href="${SITE}/">
-  <link rel="icon" href="/favicon.png" type="image/png">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <script src="/js/theme.js"></script>
-  <link rel="preload" href="/fonts/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="modulepreload" href="/js/panda.js">
-  <link rel="stylesheet" href="/css/fonts.css">
-  <link rel="stylesheet" href="/css/site.css">
+  <meta http-equiv="Content-Security-Policy" content="${CSP}">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="icon" href="${R}favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="${R}apple-touch-icon.png">
+  <script src="${R}js/theme.js"></script>
+  <link rel="preload" href="${R}fonts/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="${R}fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="modulepreload" href="${R}js/panda.js">
+  <link rel="stylesheet" href="${R}css/fonts.css">
+  <link rel="stylesheet" href="${R}css/site.css">
   <script type="application/json" id="i18n">${json}</script>
 </head>
 <body>
@@ -125,7 +134,7 @@ export function render(lang) {
   <header class="nav" id="nav">
     <div class="wrap nav-row">
       <a class="brand" href="${home}">
-        <img src="/img/pofuduk-192.png" alt="" width="28" height="28">
+        <img src="${R}img/pofuduk-192.png" alt="" width="28" height="28">
         <span>Pofuduk</span>
       </a>
       <nav class="nav-links" id="nav-links" aria-label="${x('Sayfa bölümleri', 'Page sections')}">
@@ -138,8 +147,8 @@ export function render(lang) {
       <div class="nav-tools">
         <a class="btn btn-ghost btn-sm nav-report" href="#${id.support}">${icon.bug}<span>${x('Hata bildir', 'Report a bug')}</span></a>
         <div class="lang-switch" role="group" aria-label="${x('Dil', 'Language')}">
-          <a href="/" lang="tr" hreflang="tr"${en ? '' : ' aria-current="page"'}>TR</a>
-          <a href="/en/" lang="en" hreflang="en"${en ? ' aria-current="page"' : ''}>EN</a>
+          <a href="${trHome}" lang="tr" hreflang="tr"${en ? '' : ' aria-current="page"'}>TR</a>
+          <a href="${enHome}" lang="en" hreflang="en"${en ? ' aria-current="page"' : ''}>EN</a>
         </div>
         <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="${x('Temayı değiştir', 'Change theme')}">${icon.sun}${icon.moon}</button>
         <a class="icon-btn nav-gh" href="${POF}" rel="noopener" aria-label="GitHub">${icon.github}</a>
@@ -170,7 +179,7 @@ export function render(lang) {
           <div class="stage-glow" aria-hidden="true"></div>
           <div class="panda-wrap" id="panda-wrap">
             <canvas id="panda" role="img" aria-label="${x('Terminal penceresinin üst kenarında oturan, bacaklarını sallayan panda', 'A panda sitting on the top edge of a terminal window, swinging its legs')}"></canvas>
-            <img class="panda-fallback" id="panda-fallback" src="/img/pofuduk-192.png" alt="Pofuduk" width="150" height="150" hidden>
+            <img class="panda-fallback" id="panda-fallback" src="${R}img/pofuduk-192.png" alt="Pofuduk" width="150" height="150" hidden>
           </div>
           <div class="bubble" id="bubble" role="status" aria-live="polite"></div>
           <div class="term" aria-label="${x('Örnek: terminalde çalışan bir kodlama ajanı', 'Example: a coding agent working in a terminal')}">
@@ -378,15 +387,15 @@ export function render(lang) {
 
         <div class="gallery reveal">
           <figure style="--i:0; --ar:440/660">
-            <img src="/img/panel-limits.webp" alt="${x('AI Usage paneli: Claude ve Codex limitleri', 'AI Usage panel: Claude and Codex limits')}" width="440" height="660" loading="lazy">
+            <img src="${R}img/panel-limits.webp" alt="${x('AI Usage paneli: Claude ve Codex limitleri', 'AI Usage panel: Claude and Codex limits')}" width="440" height="660" loading="lazy">
             <figcaption><h4>${x('Limitler', 'Limits')}</h4><p>${x('Claude, Codex ve OmniRoute hesaplarının kotaları. %80’de, %95’te ve bu hızla dolacağı anlaşılınca bildirim gönderir.', 'Quotas for Claude, Codex and OmniRoute accounts, with a notification at 80%, at 95%, and when the current pace will use it up.')}</p></figcaption>
           </figure>
           <figure style="--i:1; --ar:980/780">
-            <img src="/img/window-tokens.webp" alt="${x('AI Usage penceresi: son 30 günün token kullanımı', 'AI Usage window: token use over the last 30 days')}" width="980" height="780" loading="lazy">
+            <img src="${R}img/window-tokens.webp" alt="${x('AI Usage penceresi: son 30 günün token kullanımı', 'AI Usage window: token use over the last 30 days')}" width="980" height="780" loading="lazy">
             <figcaption><h4>${x('Tokenlar', 'Tokens')}</h4><p>${x('Ajanların yerel kayıtlarından günlük, haftalık ve aylık token sayısı, API fiyatlarıyla karşılığı. Geçmiş bu cihazda saklanır.', 'Daily, weekly and monthly token counts from your agents’ local logs, priced at API rates. History stays on this device.')}</p></figcaption>
           </figure>
           <figure style="--i:2; --ar:440/660">
-            <img src="/img/panel-omniroute.webp" alt="${x('AI Usage paneli: OmniRoute hesapları', 'AI Usage panel: OmniRoute accounts')}" width="440" height="660" loading="lazy">
+            <img src="${R}img/panel-omniroute.webp" alt="${x('AI Usage paneli: OmniRoute hesapları', 'AI Usage panel: OmniRoute accounts')}" width="440" height="660" loading="lazy">
             <figcaption><h4>OmniRoute</h4><p>${x('Yönlendiricinin kaydettiği trafik: maliyet, başarı oranı, gecikme, yedek geçişler, model ve hesap dağılımı.', 'Traffic recorded by the router: cost, success rate, latency, fallbacks, and the split by model and account.')}</p></figcaption>
           </figure>
         </div>
@@ -447,7 +456,7 @@ export function render(lang) {
 
         <div class="dl-app" id="${id.pofDl}">
           <div class="dl-head reveal">
-            <div class="dl-title"><img src="/img/pofuduk-192.png" alt="" width="48" height="48"><div><h3>Pofuduk</h3><p>${x('Masaüstünde yaşayan panda asistan', 'A panda assistant that lives on your desktop')}</p></div></div>
+            <div class="dl-title"><img src="${R}img/pofuduk-192.png" alt="" width="48" height="48"><div><h3>Pofuduk</h3><p>${x('Masaüstünde yaşayan panda asistan', 'A panda assistant that lives on your desktop')}</p></div></div>
             <p id="dl-version">${runtime.version.replace('{v}', POF_VERSION)} · <a href="${POF}/releases" rel="noopener">${runtime.allReleases}</a></p>
           </div>
           ${en ? '<p class="dl-lang reveal"><b>Language:</b> Pofuduk’s menus, signs and alerts are in Turkish for now. Set chat replies to English under <b>Ayarlar → Genel → Dil</b> (Settings → General → Language).</p>' : ''}
@@ -620,7 +629,7 @@ export function render(lang) {
   <footer class="footer">
     <div class="wrap footer-grid">
       <div class="footer-brand">
-        <a class="brand" href="${home}"><img src="/img/pofuduk-192.png" alt="" width="28" height="28"><span>Pofuduk</span></a>
+        <a class="brand" href="${home}"><img src="${R}img/pofuduk-192.png" alt="" width="28" height="28"><span>Pofuduk</span></a>
         <p>${x('Masaüstünde yaşayan panda asistan ve yapay zeka limitlerini gösteren halka.', 'A desktop panda assistant, and a ring that shows your AI limits.')}</p>
       </div>
       <nav aria-label="Pofuduk">
@@ -644,14 +653,14 @@ export function render(lang) {
     <div class="wrap footer-bottom">
       <p>${x(`Kaynak kodu açık · <a href="${LICENSE}" rel="noopener">Commons Clause koşuluyla MIT</a>: kullanmak serbest, satmak yasak.`, `Source-available · <a href="${LICENSE}" rel="noopener">MIT with the Commons Clause</a>: free to use, not for sale.`)}</p>
       <div class="lang-switch" role="group" aria-label="${x('Dil', 'Language')}">
-        <a href="/" lang="tr" hreflang="tr"${en ? '' : ' aria-current="page"'}>Türkçe</a>
-        <a href="/en/" lang="en" hreflang="en"${en ? ' aria-current="page"' : ''}>English</a>
+        <a href="${trHome}" lang="tr" hreflang="tr"${en ? '' : ' aria-current="page"'}>Türkçe</a>
+        <a href="${enHome}" lang="en" hreflang="en"${en ? ' aria-current="page"' : ''}>English</a>
       </div>
     </div>
     <p class="wrap legal">${x('Claude, Claude Code, ChatGPT, Codex, Gemini ve diğer ürün adları sahiplerinin markalarıdır. Bu projeler Anthropic, OpenAI ya da Google ile bağlantılı değildir ve onlar tarafından onaylanmamıştır.', 'Claude, Claude Code, ChatGPT, Codex, Gemini and other product names are trademarks of their owners. These projects aren’t affiliated with or endorsed by Anthropic, OpenAI or Google.')}</p>
   </footer>
 
-  <script type="module" src="/js/site.js"></script>
+  <script type="module" src="${R}js/site.js"></script>
 </body>
 </html>
 `;
