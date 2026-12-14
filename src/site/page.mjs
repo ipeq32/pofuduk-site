@@ -11,7 +11,7 @@ const GH = 'https://github.com/ipeq32';
 const POF = `${GH}/pofuduk`, AIU = `${GH}/ai-usage`;
 const LICENSE = `${POF}/blob/main/LICENSE.md`;
 // shown until GitHub's release list answers; js/site.js (APPS) has the matching fallback tags
-const POF_VERSION = '0.1.8', AIU_VERSION = '1.4.4';
+const POF_VERSION = '0.1.8', AIU_VERSION = '1.4.7';
 // The main address (Cloudflare). The same files are also on GitHub Pages at
 // https://ipeq32.github.io/pofuduk-site/, a backup for computers whose DNS can't resolve the main
 // one; every link inside the page is relative (R), so they work at a domain's root and under /pofuduk-site/
@@ -469,8 +469,10 @@ export function render(lang) {
                 <a class="btn btn-outline" data-asset="win-arm64">${icon.download}ARM (.exe)</a>
               </div>
               <p>${x('Kurulum yönetici yetkisi istemez, Başlat menüsüne ve masaüstüne kısayol ekler.', 'The installer doesn’t need admin rights and adds Start menu and desktop shortcuts.')}</p>
-              <p class="small">${x('“Windows bilgisayarınızı korudu” çıkarsa <b>Ek bilgi → Yine de çalıştır</b>.', 'If you see “Windows protected your PC”, choose <b>More info → Run anyway</b>.')}</p>
-              <p class="trial" data-trial>${x('x64 uygulaması derleme makinesinde açılıp denendi, ARM yalnızca derlendi. Kurulum gerçek bir bilgisayarda henüz denenmedi.', 'The x64 app was started and checked on the build machine; ARM was only built. The installer hasn’t been tried on a real PC yet.')}</p>
+              <p class="small">${x('Ya da PowerShell’e yapıştır: bilgisayarına uyan son sürümü indirir, denetler, sihirbazsız kurar ve açar.', 'Or paste this into PowerShell: it downloads the latest version for your PC, checks it, installs it without the wizard and starts it.')}</p>
+              <div class="code code-sm"><pre><code>irm https://raw.githubusercontent.com/ipeq32/pofuduk/main/kur.ps1 | iex</code></pre><button class="copy" type="button">${runtime.copy}</button></div>
+              <p class="small">${x('Tarayıcıyla indirilen dosyada “Windows bilgisayarınızı korudu” çıkarsa <b>Ek bilgi → Yine de çalıştır</b>. PowerShell komutunda bu uyarının çıkmaması beklenir.', 'If a file downloaded in the browser shows “Windows protected your PC”, choose <b>More info → Run anyway</b>. The PowerShell command shouldn’t get that prompt.')}</p>
+              <p class="trial" data-trial>${x('PowerShell komutu GitHub’ın Windows Server 2025 makinesinde x64 uygulamasını, Windows 11 ARM makinesinde ARM uygulamasını kurup açtı; kaldırma da denendi. Gerçek bir bilgisayarda henüz denenmedi.', 'On GitHub’s machines the PowerShell command installed and started the x64 app on Windows Server 2025 and the ARM app on Windows 11 ARM; uninstalling was checked too. Not yet tried on a real PC.')}</p>
             </div>
             <div class="dl-card" data-os="mac" style="--i:1">
               <h4>macOS <small>${x('Apple Silicon ve Intel', 'Apple Silicon and Intel')}</small></h4>
@@ -478,9 +480,9 @@ export function render(lang) {
                 <a class="btn btn-outline" data-asset="mac-arm64">${icon.download}Apple Silicon (.dmg)</a>
                 <a class="btn btn-outline" data-asset="mac-x64">${icon.download}Intel (.dmg)</a>
               </div>
-              <p>${x('Pofuduk’u Uygulamalar klasörüne sürükle. İlk açılışı macOS engellerse <b>Sistem Ayarları → Gizlilik ve Güvenlik → Yine de Aç</b>.', 'Drag Pofuduk to Applications. If macOS blocks the first launch, go to <b>System Settings → Privacy &amp; Security → Open Anyway</b>.')}</p>
-              <p class="small">${x('“Hasarlı” derse Terminal’de bir kez:', 'If it says the app is “damaged”, run this once in Terminal:')} <code>xattr -dr com.apple.quarantine /Applications/Pofuduk.app</code></p>
-              <p class="trial" data-trial>${x('Apple Silicon uygulaması derleme makinesinde açılıp denendi, Intel yalnızca derlendi. Gerçek bir Mac’te henüz denenmedi.', 'The Apple Silicon app was started and checked on the build machine; Intel was only built. Not yet tried on a real Mac.')}</p>
+              <p>${x('Pofuduk’u Uygulamalar klasörüne sürükle. Uygulama Apple’ın Developer ID sertifikasıyla imzalı ve Apple onaylı (notarized); macOS yalnızca internetten indirilen her uygulamada sorduğu gibi açmak isteyip istemediğini sorar.', 'Drag Pofuduk to Applications. The app is signed with an Apple Developer ID and notarized by Apple; macOS only asks whether to open it, as it does for any app downloaded from the internet.')}</p>
+              <p class="small">${x('Daha önce imzasız bir sürümde anahtar kaydettiysen ilk açılışta bir kez Anahtar Zinciri izni sorulabilir: <b>Her Zaman İzin Ver</b>.', 'If you saved keys in an older, unsigned version, macOS may ask once for Keychain access on first launch: choose <b>Always Allow</b>.')}</p>
+              <p class="trial" data-trial>${x('Apple Silicon ve Intel uygulaması derleme makinelerinde imzalandı ve Apple onayından geçti, Gatekeeper ikisini de kabul etti; Apple Silicon uygulaması açılıp denendi. Gerçek bir Mac’te henüz denenmedi.', 'The Apple Silicon and Intel apps were signed and notarized on the build machines, and Gatekeeper accepted both; the Apple Silicon app was started and checked. Not yet tried on a real Mac.')}</p>
             </div>
             <div class="dl-card" data-os="linux" style="--i:2">
               <h4>Linux <small>x86_64</small></h4>
@@ -494,7 +496,7 @@ export function render(lang) {
               <p class="trial">${x('AppImage derleme makinesinde ve bir Linux bilgisayarında sanal ekranda açılıp denendi; .deb ve .rpm derlendi, kurulup henüz denenmedi.', 'The AppImage was opened and checked on the build machine and on a Linux PC, on a virtual screen; .deb and .rpm were built but not yet installed and tried.')}</p>
             </div>
           </div>
-          <p class="dl-foot reveal">${x('Paketler bir geliştirici sertifikasıyla imzalı değil; bu yüzden sistem ilk açılışta bir kez uyarır.', 'The packages aren’t signed with a developer certificate, so your system warns once on first launch.')}</p>
+          <p class="dl-foot reveal">${x('macOS paketleri 0.1.7’den beri imzalı ve Apple onaylı. Windows ve Linux paketleri bir geliştirici sertifikasıyla imzalı değil; Windows tarayıcıyla indirilen kurulum dosyasında bu yüzden bir kez uyarabilir.', 'The macOS packages are signed and notarized since 0.1.7. The Windows and Linux packages aren’t signed with a developer certificate, so Windows may warn once about an installer downloaded in the browser.')}</p>
         </div>
 
         <div class="dl-app" id="${id.aiuDl}">
@@ -509,8 +511,10 @@ export function render(lang) {
                 <a class="btn btn-outline" data-asset="win-x64">${icon.download}x64 (.exe)</a>
               </div>
               <p>${x('Kurulum yönetici yetkisi istemez. Başlat menüsüne eklenir, istersen oturum açılışında tepside başlar.', 'The installer doesn’t need admin rights. It adds a Start menu entry and, if you like, starts in the tray when you sign in.')}</p>
-              <p class="small">${x('“Windows bilgisayarınızı korudu” çıkarsa <b>Ek bilgi → Yine de çalıştır</b>.', 'If you see “Windows protected your PC”, choose <b>More info → Run anyway</b>.')}</p>
-              <p class="trial" data-trial>${x('Kurulum programı derleme makinesinde (Windows Server) sessizce kuruldu, uygulama açılıp denendi; Başlat menüsü ve oturum açılışı girişleri denetlendi, kaldırma hepsini sildi. Gerçek bir Windows bilgisayarda henüz denenmedi.', 'The installer ran silently on the build machine (Windows Server) and the app was started and checked; the Start menu entry and the sign-in item were checked, and uninstalling removed them all. Not yet tried on a real PC.')}</p>
+              <p class="small">${x('Ya da PowerShell’e yapıştır: son sürümü indirir, denetler, sihirbazsız kurar ve tepside açar.', 'Or paste this into PowerShell: it downloads the latest version, checks it, installs it without the wizard and starts it in the tray.')}</p>
+              <div class="code code-sm"><pre><code>irm https://raw.githubusercontent.com/ipeq32/ai-usage/main/kur.ps1 | iex</code></pre><button class="copy" type="button">${runtime.copy}</button></div>
+              <p class="small">${x('Tarayıcıyla indirilen dosyada “Windows bilgisayarınızı korudu” çıkarsa <b>Ek bilgi → Yine de çalıştır</b>. PowerShell komutunda bu uyarının çıkmaması beklenir.', 'If a file downloaded in the browser shows “Windows protected your PC”, choose <b>More info → Run anyway</b>. The PowerShell command shouldn’t get that prompt.')}</p>
+              <p class="trial" data-trial>${x('Kurulum programı derleme makinesinde (Windows Server) sessizce kuruldu, uygulama açılıp denendi; Başlat menüsü ve oturum açılışı girişleri denetlendi, kaldırma hepsini sildi. PowerShell komutu da GitHub’ın Windows Server 2025 makinesinde kurup açtı. Gerçek bir Windows bilgisayarda henüz denenmedi.', 'The installer ran silently on the build machine (Windows Server) and the app was started and checked; the Start menu entry and the sign-in item were checked, and uninstalling removed them all. The PowerShell command also installed and started it on GitHub’s Windows Server 2025 machine. Not yet tried on a real PC.')}</p>
             </div>
             <div class="dl-card" data-os="mac" style="--i:1">
               <h4>macOS <small>${x('14 ve sonrası', '14 and later')}</small></h4>
@@ -518,8 +522,8 @@ export function render(lang) {
                 <a class="btn btn-outline" data-asset="mac-arm64">${icon.download}Apple Silicon (.dmg)</a>
                 <a class="btn btn-outline" data-asset="mac-x64">${icon.download}Intel (.dmg)</a>
               </div>
-              <p>${x('AI Usage’ı Uygulamalar klasörüne sürükle; menü çubuğunda çalışır. İlk açılışı macOS engellerse <b>Sistem Ayarları → Gizlilik ve Güvenlik → Yine de Aç</b>.', 'Drag AI Usage to Applications; it lives in the menu bar. If macOS blocks the first launch, go to <b>System Settings → Privacy &amp; Security → Open Anyway</b>.')}</p>
-              <p class="trial" data-trial>${x('İki paket de derleme makinesinde (Apple Silicon ve Intel) Uygulamalar klasörüne kurulup açıldı ve denendi. Gerçek bir Mac’te henüz denenmedi.', 'Both packages were installed to Applications, started and checked on the build machines (Apple Silicon and Intel). Not yet tried on a real Mac.')}</p>
+              <p>${x('AI Usage’ı Uygulamalar klasörüne sürükle; menü çubuğunda çalışır. Paket Apple’ın Developer ID sertifikasıyla imzalı ve Apple onaylı (notarized); macOS yalnızca açmak isteyip istemediğini sorar.', 'Drag AI Usage to Applications; it lives in the menu bar. The package is signed with an Apple Developer ID and notarized by Apple; macOS only asks whether to open it.')}</p>
+              <p class="trial" data-trial>${x('İki paket de derleme makinesinde (Apple Silicon ve Intel) imzalandı ve Apple onayından geçti, Gatekeeper kabul etti; Uygulamalar klasörüne kurulup açıldı ve denendi. Gerçek bir Mac’te henüz denenmedi.', 'Both packages were signed and notarized on the build machines (Apple Silicon and Intel) and Gatekeeper accepted them; they were installed to Applications, started and checked. Not yet tried on a real Mac.')}</p>
             </div>
             <div class="dl-card" data-os="linux" style="--i:2">
               <h4>Linux <small>x86_64</small></h4>
@@ -533,7 +537,7 @@ export function render(lang) {
               <p class="trial" data-trial>${x('.deb temiz Ubuntu 22.04, 24.04 ve Debian 12’ye, .rpm Fedora 41’e kurulup açıldı; AppImage derleme makinesinde açıldı. Hepsi sanal ekranda denendi, gerçek bir masaüstünde henüz değil.', 'The .deb was installed and started on clean Ubuntu 22.04, 24.04 and Debian 12, the .rpm on Fedora 41; the AppImage was started on the build machine. All on a virtual screen, not yet on a real desktop.')}</p>
             </div>
           </div>
-          <p class="dl-foot reveal">${x('Paketler bir geliştirici sertifikasıyla imzalı değil; bu yüzden sistem ilk açılışta bir kez uyarır. Kaynak koddan kurmak için (Python 3.10+, KDE Plasma bileşeni dahil): <code>git clone https://github.com/ipeq32/ai-usage</code>, sonra klasörde <code>./install.sh</code>.', 'The packages aren’t signed with a developer certificate, so your system warns once on first launch. To install from source (Python 3.10+, includes the KDE Plasma widget): <code>git clone https://github.com/ipeq32/ai-usage</code>, then <code>./install.sh</code> in the folder.')}</p>
+          <p class="dl-foot reveal">${x('macOS paketleri 1.4.7’den beri imzalı ve Apple onaylı. Windows ve Linux paketleri bir geliştirici sertifikasıyla imzalı değil; Windows tarayıcıyla indirilen kurulum dosyasında bu yüzden bir kez uyarabilir. Kaynak koddan kurmak için (Python 3.10+, KDE Plasma bileşeni dahil): <code>git clone https://github.com/ipeq32/ai-usage</code>, sonra klasörde <code>./install.sh</code>.', 'The macOS packages are signed and notarized since 1.4.7. The Windows and Linux packages aren’t signed with a developer certificate, so Windows may warn once about an installer downloaded in the browser. To install from source (Python 3.10+, includes the KDE Plasma widget): <code>git clone https://github.com/ipeq32/ai-usage</code>, then <code>./install.sh</code> in the folder.')}</p>
         </div>
       </div>
     </section>
@@ -610,8 +614,8 @@ export function render(lang) {
             <p>${x('Pofuduk’un attığı her adım, kurulu programa bir istektir. Denemelerimizde Claude Haiku ile bir adım yaklaşık 3 saniye sürdü. Codex her adımda yeniden açıldığı için 7–10 saniye sürüyor ve limitten daha fazla harcıyor.', 'Every step Pofuduk takes is one request to the installed tool. In our tests a step with Claude Haiku took about 3 seconds. Codex restarts for every step, so it takes 7–10 seconds and uses more of your limit.')}</p>
           </details>
           <details>
-            <summary>${x('Neden “bilinmeyen geliştirici” uyarısı çıkıyor?', 'Why do I get an “unknown developer” warning?')}</summary>
-            <p>${x('Paketler bir geliştirici sertifikasıyla imzalı değil. Sistem bu yüzden ilk açılışta bir kez uyarır; nasıl geçileceği indirme kartlarında yazıyor. İstersen paketi kaynak koddan kendin de derleyebilirsin.', 'The packages aren’t signed with a developer certificate, so your system warns once on first launch; the download cards say how to get past it. You can also build the package from source yourself.')}</p>
+            <summary>${x('Neden “Windows bilgisayarınızı korudu” uyarısı çıkıyor?', 'Why do I get a “Windows protected your PC” warning?')}</summary>
+            <p>${x('Windows paketleri bir geliştirici sertifikasıyla imzalı değil; Windows tarayıcıyla indirilen imzasız kurulum dosyalarında bu uyarıyı bir kez gösterir. Geçmek için <b>Ek bilgi → Yine de çalıştır</b>. İndirme kartlarındaki PowerShell komutuyla kurulumda bu uyarının çıkmaması beklenir; bu yol gerçek bir bilgisayarda henüz denenmedi. macOS paketleri Pofuduk 0.1.7 ve AI Usage 1.4.7’den beri Apple’ın Developer ID sertifikasıyla imzalı ve Apple onaylı. İstersen paketi kaynak koddan kendin de derleyebilirsin.', 'The Windows packages aren’t signed with a developer certificate, and Windows shows this warning once for unsigned installers downloaded in the browser. To continue, choose <b>More info → Run anyway</b>. Installing with the PowerShell command on the download cards shouldn’t get the warning; that route hasn’t been tried on a real PC yet. The macOS packages are signed with an Apple Developer ID and notarized since Pofuduk 0.1.7 and AI Usage 1.4.7. You can also build the package from source yourself.')}</p>
           </details>
           <details>
             <summary>${x('Linux’ta hangi masaüstlerinde çalışır?', 'Which Linux desktops does it run on?')}</summary>
