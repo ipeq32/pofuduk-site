@@ -48,7 +48,7 @@ Site iki adreste, aynı dosyalarla yayınlanır:
 
 Yedek adres, DNS'i `pofuduk.kshup.com` adını çözemeyen bilgisayarlar içindir; `github.io` adları her yerde çözülür. Pages'e özel alan adı tanımlanmaz: tanımlanırsa GitHub `github.io` adresini o alan adına yönlendirir ve yedek kalmaz. `main`'e gönderip Cloudflare'e yüklemeyi unutursan iki adres farklı sürüm gösterir.
 
-Asıl adres `src/site/page.mjs`'in başındaki `SITE` değişkenindedir; `og:image`, `og:url`, `canonical` ve `hreflang` bağlantıları ondan kurulur. Sayfanın içindeki bütün bağlantılar görelidir, bu yüzden aynı dosyalar hem `/pofuduk-site/` altında hem bir alan adının kökünde çalışır. İndirme düğmelerinin yedek etiketleri Pofuduk `v0.1.8` ve AI Usage `v1.4.7`'dir.
+Asıl adres `src/site/page.mjs`'in başındaki `SITE` değişkenindedir; `og:image`, `og:url`, `canonical` ve `hreflang` bağlantıları ondan kurulur. Sayfanın içindeki bütün bağlantılar görelidir, bu yüzden aynı dosyalar hem `/pofuduk-site/` altında hem bir alan adının kökünde çalışır. İndirme düğmelerinin yedek etiketleri Pofuduk `v0.1.8` ve AI Usage `v1.4.8`'dir.
 
 - **Cloudflare Workers (asıl adres):** `npx wrangler login` ile bir kez giriş yap, sonra `npm run deploy`. Bu komut siteyi derler ve `public` klasörünü `pofuduk-site` adlı Worker'a yükler; `wrangler.jsonc` Worker'ı `pofuduk.kshup.com` alan adına bağlar. Başlıklar `public/_headers` dosyasından gelir.
 - **Vercel:** Bu depoyu içe aktar. `vercel.json` derlemeyi kapatır, `public` klasörünü yayınlar ve aynı başlıkları ekler.
