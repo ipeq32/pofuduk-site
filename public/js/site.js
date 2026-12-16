@@ -131,7 +131,7 @@ for (const btn of $$('.copy')) {
 // tag, named the way its packaging workflow names them.
 const APPS = [
   {
-    repo: 'ipeq32/pofuduk', tag: 'v0.1.10', grid: '#dl-grid', version: '#dl-version', hero: '#hero-download', meta: true,
+    name: 'Pofuduk', repo: 'ipeq32/pofuduk', tag: 'v0.1.10', grid: '#dl-grid', version: '#dl-version', hero: '#hero-download', meta: true,
     assets: {
       'win-x64': /-win-x64\.exe$/i, 'win-arm64': /-win-arm64\.exe$/i,
       'mac-arm64': /-mac-arm64\.dmg$/i, 'mac-x64': /-mac-x64\.dmg$/i,
@@ -144,7 +144,7 @@ const APPS = [
     }),
   },
   {
-    repo: 'ipeq32/ai-usage', tag: 'v1.4.10', grid: '#aiu-grid', version: '#aiu-version', hero: '#hero-aiu', meta: false,
+    name: 'AI Usage', repo: 'ipeq32/ai-usage', tag: 'v1.4.10', grid: '#aiu-grid', version: '#aiu-version', hero: '#hero-aiu', meta: false,
     assets: {
       'win-x64': /-win-x64\.exe$/i, 'mac-arm64': /-mac-arm64\.dmg$/i, 'mac-x64': /-mac-x64\.dmg$/i,
       appimage: /-linux-x86_64\.AppImage$/i, deb: /-linux-amd64\.deb$/i, rpm: /-linux-x86_64\.rpm$/i,
@@ -279,6 +279,61 @@ const actions = {
 };
 for (const btn of $$('[data-act]')) btn.addEventListener('click', () => actions[btn.dataset.act]());
 
+// ---- stars ------------------------------------------------------------------------------------
+// [data-star] links open a repository on GitHub in a new tab, where the visitor stars it with their
+// account. Pofi asks once a visit (after the sign) and a download asks once in a small card; after a
+// star link is clicked neither asks again in this browser, and "Not now" quiets the card for two weeks.
+const STARRED = 'pofuduk-star', LATER = 'pofuduk-star-later', QUIET = 14 * 864e5;
+const starToast = $('#star-toast');
+let toastShown = false;
+const quiet = () => store.get(STARRED) || Date.now() - Number(store.get(LATER) || 0) < QUIET;
+
+function askStar() {
+  if (quiet()) return;
+  panda?.sign(T.starSign, 7000);
+  say(T.starAsk, 6500);
+  stage.classList.add('is-asking');   // the star chip under the panda lights up while it asks
+  setTimeout(() => stage.classList.remove('is-asking'), 7000);
+}
+function showToast(app) {
+  if (toastShown || quiet()) return;
+  toastShown = true;
+  $('[data-app]', starToast).textContent = app.name;
+  $('#star-toast-go').href = `https://github.com/${app.repo}`;
+  starToast.hidden = false;
+  void starToast.offsetWidth;   // lay it out hidden first, so it fades in
+  starToast.classList.add('is-on');
+}
+function hideToast() {
+  if (starToast.hidden) return;
+  starToast.classList.remove('is-on');
+  setTimeout(() => { starToast.hidden = true; }, calm ? 0 : 300);
+}
+const notNow = () => { store.set(LATER, String(Date.now())); hideToast(); };
+$('#star-toast-later').addEventListener('click', notNow);
+$('#star-toast-x').addEventListener('click', notNow);
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !starToast.hidden) notNow(); });
+
+// delegated: the download grids are rebuilt when the release list answers
+document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-star]')) {
+    store.set(STARRED, '1');
+    stage.classList.remove('is-asking');
+    hideToast();
+    // GitHub opens in a new tab: thank them when they come back, or at once if the tab stayed
+    const thank = () => { if (!heroVisible) return; if (!calm) panda?.act('dance', 3000); say(T.starThanks, 2600); };
+    setTimeout(() => {
+      if (!document.hidden) thank();
+      else document.addEventListener('visibilitychange', () => setTimeout(thank, 400), { once: true });
+    }, 300);
+    return;
+  }
+  // only real files carry [download] (see applyDownloads); links to a section don't count
+  const dl = e.target.closest('a[download]');
+  const app = dl && APPS.find(a => dl.closest(a.grid) || dl.matches(a.hero));
+  if (app) setTimeout(() => showToast(app), 1500);
+});
+
 async function playTerminal() {
   const lines = $$('span', term).filter(s => !s.classList.contains('t-dim'));
   if (calm) return;
@@ -297,6 +352,9 @@ async function heroScript() {
   actions.wave();
   await playTerminal();
   actions.sign();
+  await sleep(9000);
+  while (!heroVisible || document.hidden) await sleep(1000);
+  askStar();
   let i = 0;
   for (;;) {
     await sleep(14000);

@@ -33,7 +33,14 @@ const icon = {
   moon: '<svg class="i-moon" aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M16.5 12.3A7 7 0 0 1 7.7 3.5a7 7 0 1 0 8.8 8.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
   ring: '<svg class="i-ring" aria-hidden="true" viewBox="0 0 40 40" width="40" height="40"><circle cx="20" cy="20" r="14" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="5"/><path d="M20 6a14 14 0 0 1 13.3 18.3" fill="none" class="i-ring-arc" stroke-width="5" stroke-linecap="round"/></svg>',
   check: '<svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  // GitHub's star-fill octicon (MIT)
+  star: '<svg class="i-star" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg>',
 };
+// a link that asks for a GitHub star: opens the repository in a new tab, where the visitor stars it
+// with their GitHub account; js/site.js notices [data-star] clicks, thanks them and stops asking
+const starLink = (href) => `href="${href}" target="_blank" rel="noopener" data-star`;
+// three small sparkles that twinkle around the loudest star buttons (css: .sparks)
+const sparks = '<span class="sparks" aria-hidden="true"><i></i><i></i><i></i></span>';
 
 export function render(lang) {
   const en = lang === 'en';
@@ -85,6 +92,10 @@ export function render(lang) {
       ? { text: 'Bu sayfanın Türkçesi de var.', link: 'Türkçe oku', href: trHome, match: 'tr' }
       : { text: 'This page is also in English.', link: 'Read in English', href: enHome, match: 'en' },
     hintClose: x('Kapat', 'Close'),
+    // Pofi asks for a star once, after the sign; the site's own voice, so no gloss
+    starAsk: [x('Beni beğendiysen GitHub’da bir yıldız verir misin? ⭐', 'If you like me, would you give me a star on GitHub? ⭐'), null],
+    starSign: { text: 'Bir yıldız?', sub: 'GitHub’da' },   // the sign is the app's, Turkish on both pages
+    starThanks: [x('Teşekkür ederim! 💛', 'Thank you! 💛'), null],
   };
   const json = JSON.stringify(runtime).replace(/</g, '\\u003c');
 
@@ -143,6 +154,7 @@ export function render(lang) {
         <a href="#${id.aiu}">AI Usage</a>
         <a href="#${id.download}">${x('İndir', 'Download')}</a>
         <a href="#${id.faq}">${x('SSS', 'FAQ')}</a>
+        <a class="nav-links-star" ${starLink(POF)}>${icon.star}${x('GitHub’da yıldız ver', 'Star on GitHub')}</a>
         <a class="nav-links-report" href="#${id.support}">${icon.bug}${x('Hata bildir', 'Report a bug')}</a>
       </nav>
       <div class="nav-tools">
@@ -152,7 +164,7 @@ export function render(lang) {
           <a href="${enHome}" lang="en" hreflang="en"${en ? ' aria-current="page"' : ''}>EN</a>
         </div>
         <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="${x('Temayı değiştir', 'Change theme')}">${icon.sun}${icon.moon}</button>
-        <a class="icon-btn nav-gh" href="${POF}" rel="noopener" aria-label="GitHub">${icon.github}</a>
+        <a class="btn btn-sm btn-star nav-star" ${starLink(POF)} aria-label="${x('Pofuduk’a GitHub’da yıldız ver', 'Star Pofuduk on GitHub')}">${icon.star}<span class="nav-star-label">${x('Yıldız ver', 'Star')}</span>${sparks}</a>
         <a class="btn btn-primary btn-sm nav-dl" href="#${id.download}">${x('İndir', 'Download')}</a>
         <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="${runtime.menuOpen}"><span></span><span></span></button>
       </div>
@@ -196,6 +208,7 @@ export function render(lang) {
             <button class="chip" data-act="wave" type="button">👋 ${x('El salla', 'Wave')}</button>
             <button class="chip" data-act="dance" type="button">💃 ${x('Dans et', 'Dance')}</button>
             <button class="chip" data-act="sign" type="button">🪧 ${x('Tabela kaldır', 'Hold up the sign')}</button>
+            <a class="chip chip-star btn-star" ${starLink(POF)}>${icon.star}${x('Yıldız ver', 'Star on GitHub')}${sparks}</a>
             <span class="stage-hint">${x("Pofi'ye tıklayabilirsin.", 'You can poke Pofi, too.')}</span>
           </div>
         </div>
@@ -539,6 +552,18 @@ export function render(lang) {
           </div>
           <p class="dl-foot reveal">${x('macOS paketleri 1.4.7’den beri imzalı ve Apple onaylı. Windows ve Linux paketleri bir geliştirici sertifikasıyla imzalı değil; Windows tarayıcıyla indirilen kurulum dosyasında bu yüzden bir kez uyarabilir. Kaynak koddan kurmak için (Python 3.10+, KDE Plasma bileşeni dahil): <code>git clone https://github.com/ipeq32/ai-usage</code>, sonra klasörde <code>./install.sh</code>.', 'The macOS packages are signed and notarized since 1.4.7. The Windows and Linux packages aren’t signed with a developer certificate, so Windows may warn once about an installer downloaded in the browser. To install from source (Python 3.10+, includes the KDE Plasma widget): <code>git clone https://github.com/ipeq32/ai-usage</code>, then <code>./install.sh</code> in the folder.')}</p>
         </div>
+
+        <div class="star-band reveal">
+          <img src="${R}img/pofuduk-192.png" alt="" width="72" height="72">
+          <div class="star-copy">
+            <h3>${x('Beğendiysen <em>bir yıldız bırak.</em>', 'Like them? <em>Leave a star.</em>')}</h3>
+            <p>${x('İkisi de ücretsiz ve ikisini de tek bir geliştirici yazıyor. GitHub’daki yıldızlar, projeyi başkalarının da bulmasına yardım ediyor. GitHub hesabınla depo sayfasındaki Star düğmesine basman yeterli; yıldızı istediğin zaman geri alabilirsin.', 'Both are free, and both are written by one developer. Stars on GitHub help other people find a project. Press Star on the repository page with your GitHub account; you can take the star back any time.')}</p>
+          </div>
+          <div class="star-actions">
+            <a class="btn btn-star" ${starLink(POF)}>${icon.star}${x('Pofuduk’a yıldız ver', 'Star Pofuduk')}</a>
+            <a class="btn btn-outline" ${starLink(AIU)}>${icon.star}${x('AI Usage’a yıldız ver', 'Star AI Usage')}</a>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -570,8 +595,8 @@ export function render(lang) {
           </div>
           <div class="support-card" style="--i:2">
             <span class="support-icon">${icon.code}</span>
-            <h3>${x('Kodu incele', 'Read the code')}</h3>
-            <p>${x('İkisinin de kaynak kodu GitHub’da. Bir değişiklik önermek için pull request açabilirsin.', 'Both live on GitHub. Open a pull request to propose a change.')}</p>
+            <h3>${x('Kodu incele, yıldız ver', 'Read the code, leave a star')}</h3>
+            <p>${x('İkisinin de kaynak kodu GitHub’da. Beğendiysen depo sayfasında yıldız verebilir, bir değişiklik önermek için pull request açabilirsin.', 'Both live on GitHub. If you like them, star them on the repository page, or open a pull request to propose a change.')}</p>
             <div class="support-actions">
               <a class="btn btn-outline btn-sm" href="${POF}" rel="noopener">${icon.github}Pofuduk</a>
               <a class="btn btn-outline btn-sm" href="${AIU}" rel="noopener">${icon.github}AI Usage</a>
@@ -642,11 +667,13 @@ export function render(lang) {
         <a href="#${id.pofDl}">${x('İndir', 'Download')}</a>
         <a href="${POF}/releases" rel="noopener">${x('Sürümler', 'Releases')}</a>
         <a href="${POF}" rel="noopener">GitHub</a>
+        <a class="footer-star" ${starLink(POF)}>${icon.star}${x('Yıldız ver', 'Star on GitHub')}</a>
       </nav>
       <nav aria-label="AI Usage">
         <h4>AI Usage</h4>
         <a href="#${id.aiuDl}">${x('İndir', 'Download')}</a>
         <a href="${AIU}" rel="noopener">GitHub</a>
+        <a class="footer-star" ${starLink(AIU)}>${icon.star}${x('Yıldız ver', 'Star on GitHub')}</a>
       </nav>
       <nav aria-label="${x('Destek', 'Support')}">
         <h4>${x('Destek', 'Support')}</h4>
@@ -664,6 +691,20 @@ export function render(lang) {
     </div>
     <p class="wrap legal">${x('Claude, Claude Code, ChatGPT, Codex, Gemini ve diğer ürün adları sahiplerinin markalarıdır. Bu projeler Anthropic, OpenAI ya da Google ile bağlantılı değildir ve onlar tarafından onaylanmamıştır.', 'Claude, Claude Code, ChatGPT, Codex, Gemini and other product names are trademarks of their owners. These projects aren’t affiliated with or endorsed by Anthropic, OpenAI or Google.')}</p>
   </footer>
+
+  <!-- after a download, once: Pofi asks for a star for that app (js/site.js fills the name and link) -->
+  <div class="star-toast" id="star-toast" role="status" hidden>
+    <img src="${R}img/pofuduk-192.png" alt="" width="44" height="44">
+    <div class="star-toast-copy">
+      <b>${x('İndirdiğin için teşekkürler.', 'Thanks for downloading.')}</b>
+      <p>${x('Beğenirsen <span data-app>Pofuduk</span>’a GitHub’da bir yıldız verir misin? Başkalarının da bulmasına yardım ediyor.', 'If you like it, would you star <span data-app>Pofuduk</span> on GitHub? It helps other people find it.')}</p>
+      <div class="star-toast-actions">
+        <a class="btn btn-star btn-sm" id="star-toast-go" ${starLink(POF)}>${icon.star}${x('Yıldız ver', 'Star on GitHub')}</a>
+        <button class="btn btn-ghost btn-sm" id="star-toast-later" type="button">${x('Şimdi değil', 'Not now')}</button>
+      </div>
+    </div>
+    <button class="star-toast-x" id="star-toast-x" type="button" aria-label="${x('Kapat', 'Close')}">×</button>
+  </div>
 
   <script type="module" src="${R}js/site.js"></script>
 </body>

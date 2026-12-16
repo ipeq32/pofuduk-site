@@ -56,3 +56,11 @@ Asıl adres `src/site/page.mjs`'in başındaki `SITE` değişkenindedir; `og:ima
 Güvenlik kuralları (CSP) sayfanın yalnızca kendi dosyalarını ve GitHub'ın sürüm sorgusunu (`api.github.com`) yüklemesine izin verir. Dışarıdan font, analitik ya da betik yoktur. GitHub Pages başlık gönderemediği için aynı kural sayfanın içinde `<meta http-equiv="Content-Security-Policy">` olarak da durur (yalnızca `frame-ancestors` başlık olarak çalışır).
 
 "Hata bildir" ve "Fikir öner" düğmeleri iki uygulamanın depolarındaki GitHub formlarına açılır (`.github/ISSUE_TEMPLATE/hata.yml`, `oneri.yml`).
+
+## Yıldız ricası
+
+Sayfa ziyaretçiden iki depoya GitHub'da yıldız vermesini rica eder. Bağlantılar menüde (telefonda menünün içinde), pandanın altındaki düğmelerde, indirme bölümünün sonundaki kartta, "Kodu incele, yıldız ver" kartında ve alt bilgide durur. Hepsi depoyu yeni sekmede açar; yıldız orada, ziyaretçinin GitHub hesabıyla verilir. Yıldız sayısı gösterilmez ve GitHub'a fazladan istek atılmaz.
+
+- **Pofi kendisi ister:** tabeladan yaklaşık 9 saniye sonra "Bir yıldız?" tabelasını kaldırır (tabela İngilizce sayfada da Türkçe, uygulamanın tabelası gibi), balonda rica eder ve alttaki "Yıldız ver" düğmesi bir süre parlar. Her ziyarette bir kez. Hareket azaltılmışsa ya da `?debug` açıksa gösteri olmadığı için istemez; bağlantılar yine görünür.
+- **İndirmeden sonra:** bir dosya indirilince sağ altta, indirilen uygulamanın adıyla küçük bir kart çıkar. Sayfa başına en fazla bir kez; "Şimdi değil" ya da × bu tarayıcıda iki hafta hem kartı hem Pofi'nin ricasını susturur (`pofuduk-star-later`).
+- Herhangi bir yıldız bağlantısına tıklanınca Pofi teşekkür eder (sekme GitHub'dan geri dönünce) ve ikisi de bu tarayıcıda bir daha istemez (`pofuduk-star`). Tıklamanın yıldız verildiği anlamına gelmediğini unutma; metinler bu yüzden "yıldız verdin" demez.
