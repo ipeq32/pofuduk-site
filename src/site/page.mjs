@@ -38,7 +38,15 @@ const icon = {
 };
 // a link that asks for a GitHub star: opens the repository in a new tab, where the visitor stars it
 // with their GitHub account; js/site.js notices [data-star] clicks, thanks them and stops asking
-const starLink = (href) => `href="${href}" target="_blank" rel="noopener" data-star`;
+const starLink = (href) => `href="${href}" target="_blank" rel="noopener" data-star="${href.replace('https://github.com/', '')}"`;
+// the big gold star over the stars section
+const emblem = '<svg class="star-emblem" aria-hidden="true" viewBox="0 0 100 100" width="104" height="104"><defs><linearGradient id="star-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".5" stop-color="#ffc53d"/><stop offset="1" stop-color="#ee8a00"/></linearGradient></defs><path fill="url(#star-gold)" stroke="#fff6d6" stroke-width="2.5" stroke-linejoin="round" d="M50 4 61.2 34.6 93.8 35.8 68.1 55.9 77 87.2 50 69 23 87.2 31.9 55.9 6.2 35.8 38.8 34.6Z"/></svg>';
+// the twinkling sky behind the stars section: fixed positions, so both pages and every build match
+const sky = (() => {
+  let seed = 11;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  return Array.from({ length: 56 }, () => `<i style="left:${(rnd() * 100).toFixed(1)}%;top:${(rnd() * 100).toFixed(1)}%;--s:${(1 + rnd() * 2.4).toFixed(1)}px;--t:${(2.2 + rnd() * 3).toFixed(1)}s;--o:-${(rnd() * 5).toFixed(1)}s"></i>`).join('');
+})();
 // three small sparkles that twinkle around the loudest star buttons (css: .sparks)
 const sparks = '<span class="sparks" aria-hidden="true"><i></i><i></i><i></i></span>';
 
@@ -52,7 +60,7 @@ export function render(lang) {
   const id = {
     how: x('nasil-calisir', 'how-it-works'), features: x('ozellikler', 'features'), aiu: 'ai-usage',
     pofDl: x('pofuduk-indir', 'download-pofuduk'), aiuDl: x('ai-usage-indir', 'download-ai-usage'), privacy: x('guvenlik', 'privacy'),
-    download: x('indir', 'download'), support: x('destek', 'support'), faq: x('sss', 'faq'),
+    download: x('indir', 'download'), support: x('destek', 'support'), faq: x('sss', 'faq'), stars: x('yildiz', 'star'),
   };
 
   // strings the page script needs at run time
@@ -94,8 +102,19 @@ export function render(lang) {
     hintClose: x('Kapat', 'Close'),
     // Pofi asks for a star once, after the sign; the site's own voice, so no gloss
     starAsk: [x('Beni beğendiysen GitHub’da bir yıldız verir misin? ⭐', 'If you like me, would you give me a star on GitHub? ⭐'), null],
+    starAskAiu: [x('AI Usage’a da bir yıldız verir misin? Limitleri o gösteriyor. ⭐', 'Would you star AI Usage too? It’s the one that shows the limits. ⭐'), null],
     starSign: { text: 'Bir yıldız?', sub: 'GitHub’da' },   // the sign is the app's, Turkish on both pages
+    // after a star link: thanks, and the other project if it's still waiting
     starThanks: [x('Teşekkür ederim! 💛', 'Thank you! 💛'), null],
+    starThanksAiu: [x('Teşekkür ederim! 💛 AI Usage’a da bir yıldız verir misin?', 'Thank you! 💛 Would you star AI Usage too?'), null],
+    starThanksPof: [x('Teşekkürler! 💛 Bana da bir yıldız verir misin?', 'Thanks! 💛 Would you give me one too?'), null],
+    starOneLeft: x('Bir tane kaldı: {app}', 'One to go: {app}'),
+    starAllDone: x('Teşekkürler! İkisi de GitHub’da açıldı. 💛', 'Thank you! Both are open on GitHub. 💛'),
+    toast: {
+      dl: { title: x('İndirdiğin için teşekkürler.', 'Thanks for downloading.'), text: x('Beğenirsen {app}’a GitHub’da bir yıldız verir misin? Başkalarının da bulmasına yardım ediyor.', 'If you like it, would you star {app} on GitHub? It helps other people find it.') },
+      next: { title: x('Teşekkürler! 💛', 'Thank you! 💛'), text: x('Bir de {app}’a yıldız verir misin? İkisi birlikte kurulunca limit uyarılarını Pofi verir.', 'Would you star {app} too? With both installed, Pofi delivers the limit alerts.') },
+      go: x('{app}’a yıldız ver', 'Star {app}'),
+    },
   };
   const json = JSON.stringify(runtime).replace(/</g, '\\u003c');
 
@@ -154,7 +173,7 @@ export function render(lang) {
         <a href="#${id.aiu}">AI Usage</a>
         <a href="#${id.download}">${x('İndir', 'Download')}</a>
         <a href="#${id.faq}">${x('SSS', 'FAQ')}</a>
-        <a class="nav-links-star" ${starLink(POF)}>${icon.star}${x('GitHub’da yıldız ver', 'Star on GitHub')}</a>
+        <a class="nav-links-star" href="#${id.stars}">${icon.star}${x('GitHub’da yıldız ver', 'Star on GitHub')}</a>
         <a class="nav-links-report" href="#${id.support}">${icon.bug}${x('Hata bildir', 'Report a bug')}</a>
       </nav>
       <div class="nav-tools">
@@ -164,7 +183,7 @@ export function render(lang) {
           <a href="${enHome}" lang="en" hreflang="en"${en ? ' aria-current="page"' : ''}>EN</a>
         </div>
         <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="${x('Temayı değiştir', 'Change theme')}">${icon.sun}${icon.moon}</button>
-        <a class="btn btn-sm btn-star nav-star" ${starLink(POF)} aria-label="${x('Pofuduk’a GitHub’da yıldız ver', 'Star Pofuduk on GitHub')}">${icon.star}<span class="nav-star-label">${x('Yıldız ver', 'Star')}</span>${sparks}</a>
+        <a class="btn btn-sm btn-star nav-star" href="#${id.stars}" aria-label="${x('İki projeye de GitHub’da yıldız ver', 'Star both projects on GitHub')}">${icon.star}<span class="nav-star-label">${x('Yıldız ver', 'Star')}</span>${sparks}</a>
         <a class="btn btn-primary btn-sm nav-dl" href="#${id.download}">${x('İndir', 'Download')}</a>
         <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="${runtime.menuOpen}"><span></span><span></span></button>
       </div>
@@ -186,6 +205,11 @@ export function render(lang) {
           </div>
           <p class="hero-meta rise" id="hero-meta" style="--d:4">${runtime.metaAny}</p>
           ${en ? `<p class="hero-note rise" style="--d:4"><b>Heads-up:</b> Pofuduk’s menus, signs and alerts are in Turkish for now; its chat replies can be in English. AI Usage comes in English.</p>` : ''}
+          <div class="hero-stars rise" style="--d:5">
+            <span>${x('Beğendiysen GitHub’da yıldız ver:', 'Like them? Star them on GitHub:')}</span>
+            <a class="btn btn-sm btn-star star-pill" ${starLink(POF)}>${icon.star}Pofuduk</a>
+            <a class="btn btn-sm btn-star star-pill" ${starLink(AIU)}>${icon.star}AI Usage</a>
+          </div>
         </div>
 
         <div class="stage rise" id="stage" style="--d:2">
@@ -552,18 +576,36 @@ export function render(lang) {
           </div>
           <p class="dl-foot reveal">${x('macOS paketleri 1.4.7’den beri imzalı ve Apple onaylı. Windows ve Linux paketleri bir geliştirici sertifikasıyla imzalı değil; Windows tarayıcıyla indirilen kurulum dosyasında bu yüzden bir kez uyarabilir. Kaynak koddan kurmak için (Python 3.10+, KDE Plasma bileşeni dahil): <code>git clone https://github.com/ipeq32/ai-usage</code>, sonra klasörde <code>./install.sh</code>.', 'The macOS packages are signed and notarized since 1.4.7. The Windows and Linux packages aren’t signed with a developer certificate, so Windows may warn once about an installer downloaded in the browser. To install from source (Python 3.10+, includes the KDE Plasma widget): <code>git clone https://github.com/ipeq32/ai-usage</code>, then <code>./install.sh</code> in the folder.')}</p>
         </div>
+      </div>
+    </section>
 
-        <div class="star-band reveal">
-          <img src="${R}img/pofuduk-192.png" alt="" width="72" height="72">
-          <div class="star-copy">
-            <h3>${x('Beğendiysen <em>bir yıldız bırak.</em>', 'Like them? <em>Leave a star.</em>')}</h3>
-            <p>${x('İkisi de ücretsiz ve ikisini de tek bir geliştirici yazıyor. GitHub’daki yıldızlar, projeyi başkalarının da bulmasına yardım ediyor. GitHub hesabınla depo sayfasındaki Star düğmesine basman yeterli; yıldızı istediğin zaman geri alabilirsin.', 'Both are free, and both are written by one developer. Stars on GitHub help other people find a project. Press Star on the repository page with your GitHub account; you can take the star back any time.')}</p>
-          </div>
-          <div class="star-actions">
-            <a class="btn btn-star" ${starLink(POF)}>${icon.star}${x('Pofuduk’a yıldız ver', 'Star Pofuduk')}</a>
-            <a class="btn btn-outline" ${starLink(AIU)}>${icon.star}${x('AI Usage’a yıldız ver', 'Star AI Usage')}</a>
-          </div>
+    <!-- stars: both projects, on a night sky ------------------------------------------------- -->
+    <section class="section stars" id="${id.stars}">
+      <div class="sky" aria-hidden="true">${sky}</div>
+      <div class="wrap">
+        <div class="stars-head reveal">
+          ${emblem}
+          <h2>${x('İkisine de <em>bir yıldız</em> ver.', 'Give them both <em>a star.</em>')}</h2>
+          <p class="lead-sm">${x('İkisi de ücretsiz ve ikisini de tek bir geliştirici yazıyor. GitHub’daki yıldızlar, projeleri başkalarının da bulmasına yardım ediyor.', 'Both are free, and both are written by one developer. Stars on GitHub help other people find them.')}</p>
         </div>
+        <div class="star-cards reveal">
+          <article class="star-card" data-star-card="ipeq32/pofuduk" style="--i:0">
+            <img src="${R}img/pofuduk-192.png" alt="" width="72" height="72">
+            <h3>Pofuduk</h3>
+            <p>${x('Masaüstünde yaşayan panda asistan', 'A panda assistant that lives on your desktop')}</p>
+            <a class="btn btn-lg btn-star" ${starLink(POF)}>${icon.star}<span class="star-cta">${x('Pofuduk’a yıldız ver', 'Star Pofuduk')}</span><span class="star-done">${x('Teşekkürler 💛', 'Thank you 💛')}</span>${sparks}</a>
+            <small>github.com/ipeq32/pofuduk</small>
+          </article>
+          <article class="star-card" data-star-card="ipeq32/ai-usage" style="--i:1">
+            ${icon.ring}
+            <h3>AI Usage</h3>
+            <p>${x('Yapay zeka aboneliklerinin limitleri tek halkada', 'Your AI subscription limits in one ring')}</p>
+            <a class="btn btn-lg btn-star" ${starLink(AIU)}>${icon.star}<span class="star-cta">${x('AI Usage’a yıldız ver', 'Star AI Usage')}</span><span class="star-done">${x('Teşekkürler 💛', 'Thank you 💛')}</span>${sparks}</a>
+            <small>github.com/ipeq32/ai-usage</small>
+          </article>
+        </div>
+        <p class="star-progress" id="star-progress" aria-live="polite"></p>
+        <p class="star-note">${x('GitHub hesabınla depo sayfasındaki Star düğmesine basman yeterli; yıldızı istediğin zaman geri alabilirsin.', 'Press Star on the repository page with your GitHub account; you can take the star back any time.')}</p>
       </div>
     </section>
 
@@ -696,10 +738,10 @@ export function render(lang) {
   <div class="star-toast" id="star-toast" role="status" hidden>
     <img src="${R}img/pofuduk-192.png" alt="" width="44" height="44">
     <div class="star-toast-copy">
-      <b>${x('İndirdiğin için teşekkürler.', 'Thanks for downloading.')}</b>
-      <p>${x('Beğenirsen <span data-app>Pofuduk</span>’a GitHub’da bir yıldız verir misin? Başkalarının da bulmasına yardım ediyor.', 'If you like it, would you star <span data-app>Pofuduk</span> on GitHub? It helps other people find it.')}</p>
+      <b id="star-toast-title"></b>
+      <p id="star-toast-text"></p>
       <div class="star-toast-actions">
-        <a class="btn btn-star btn-sm" id="star-toast-go" ${starLink(POF)}>${icon.star}${x('Yıldız ver', 'Star on GitHub')}</a>
+        <a class="btn btn-star btn-sm" id="star-toast-go" ${starLink(POF)}>${icon.star}<span id="star-toast-label"></span></a>
         <button class="btn btn-ghost btn-sm" id="star-toast-later" type="button">${x('Şimdi değil', 'Not now')}</button>
       </div>
     </div>

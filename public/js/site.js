@@ -280,26 +280,52 @@ const actions = {
 for (const btn of $$('[data-act]')) btn.addEventListener('click', () => actions[btn.dataset.act]());
 
 // ---- stars ------------------------------------------------------------------------------------
-// [data-star] links open a repository on GitHub in a new tab, where the visitor stars it with their
-// account. Pofi asks once a visit (after the sign) and a download asks once in a small card; after a
-// star link is clicked neither asks again in this browser, and "Not now" quiets the card for two weeks.
-const STARRED = 'pofuduk-star', LATER = 'pofuduk-star-later', QUIET = 14 * 864e5;
+// [data-star="owner/repo"] links ask for a GitHub star. A plain click bursts into stars, then opens
+// the repository in a new tab, where the visitor stars it with their account. We only know the link
+// was opened, never that a star was given, so the page says thank you, never "you starred it".
+// Pofi asks once a visit, a download asks once in a small card, and an opened project isn't asked
+// for again in this browser: the other one is, until both are open. "Not now" quiets both for two weeks.
+const LATER = 'pofuduk-star-later', QUIET = 14 * 864e5, OPENED = 'pofuduk-stars';
+const opened = new Set((() => { try { return JSON.parse(store.get(OPENED) || '[]'); } catch { return []; } })());
+if (store.get('pofuduk-star')) opened.add(APPS[0].repo);   // the first version kept a single flag
+const waiting = () => APPS.filter(a => !opened.has(a.repo));
+const quiet = () => !waiting().length || Date.now() - Number(store.get(LATER) || 0) < QUIET;
+const github = (app) => `https://github.com/${app.repo}`;
 const starToast = $('#star-toast');
-let toastShown = false;
-const quiet = () => store.get(STARRED) || Date.now() - Number(store.get(LATER) || 0) < QUIET;
+const shown = new Set();
+let toastTimer = 0;
+
+// buttons that were opened say thank you; the chip under the panda points at the next project
+function paintStars() {
+  const chip = $('.chip-star'), next = waiting()[0];
+  if (chip && next) { chip.href = github(next); chip.dataset.star = next.repo; }
+  for (const a of $$('[data-star]')) a.classList.toggle('is-opened', opened.has(a.dataset.star));
+  for (const card of $$('[data-star-card]')) card.classList.toggle('is-done', opened.has(card.dataset.starCard));
+  const p = $('#star-progress');
+  if (p) p.textContent = !opened.size ? '' : next ? fill(T.starOneLeft, { app: next.name }) : T.starAllDone;
+}
+paintStars();
 
 function askStar() {
   if (quiet()) return;
-  panda?.sign(T.starSign, 7000);
-  say(T.starAsk, 6500);
+  const pof = waiting()[0] === APPS[0];
+  panda?.sign(pof ? T.starSign : { ...T.starSign, sub: 'AI Usage' }, 7000);
+  say(pof ? T.starAsk : T.starAskAiu, 6500);
   stage.classList.add('is-asking');   // the star chip under the panda lights up while it asks
   setTimeout(() => stage.classList.remove('is-asking'), 7000);
 }
-function showToast(app) {
-  if (toastShown || quiet()) return;
-  toastShown = true;
-  $('[data-app]', starToast).textContent = app.name;
-  $('#star-toast-go').href = `https://github.com/${app.repo}`;
+
+// kind: 'dl' after a download (once a page), 'next' after the first project was opened
+function showToast(app, kind) {
+  if (shown.has(kind) || quiet() || opened.has(app.repo)) return;
+  shown.add(kind);
+  const t = T.toast[kind];
+  $('#star-toast-title').textContent = t.title;
+  $('#star-toast-text').textContent = fill(t.text, { app: app.name });
+  $('#star-toast-label').textContent = fill(T.toast.go, { app: app.name });
+  const go = $('#star-toast-go');
+  go.href = github(app); go.dataset.star = app.repo; go.classList.remove('is-opened');
+  clearTimeout(toastTimer);
   starToast.hidden = false;
   void starToast.offsetWidth;   // lay it out hidden first, so it fades in
   starToast.classList.add('is-on');
@@ -307,31 +333,103 @@ function showToast(app) {
 function hideToast() {
   if (starToast.hidden) return;
   starToast.classList.remove('is-on');
-  setTimeout(() => { starToast.hidden = true; }, calm ? 0 : 300);
+  toastTimer = setTimeout(() => { starToast.hidden = true; }, calm ? 0 : 300);
 }
 const notNow = () => { store.set(LATER, String(Date.now())); hideToast(); };
 $('#star-toast-later').addEventListener('click', notNow);
 $('#star-toast-x').addEventListener('click', notNow);
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !starToast.hidden) notNow(); });
 
+// the click's reward: gold stars burst out of the button, a ring spreads, the button pops
+const GOLD = ['#ffd96e', '#f7a928', '#ffe9a3', '#ffb703', '#fff3c4'];
+function starLayer() {
+  const layer = document.createElement('div');
+  layer.className = 'burst'; layer.setAttribute('aria-hidden', 'true');
+  document.body.append(layer);
+  return layer;
+}
+function burst(el) {
+  const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const layer = starLayer();
+  const ring = document.createElement('i');
+  ring.className = 'burst-ring'; ring.style.left = `${cx}px`; ring.style.top = `${cy}px`;
+  layer.append(ring);
+  ring.animate([{ transform: 'translate(-50%, -50%) scale(.3)', opacity: 1 }, { transform: 'translate(-50%, -50%) scale(3)', opacity: 0 }],
+    { duration: 650, easing: 'cubic-bezier(.2, .7, .2, 1)' });
+  for (let i = 0; i < 28; i++) {
+    const s = document.createElement('i'), size = 8 + Math.random() * 16;
+    s.className = 'burst-star';
+    Object.assign(s.style, { left: `${cx}px`, top: `${cy}px`, width: `${size}px`, height: `${size}px`, background: GOLD[i % GOLD.length] });
+    layer.append(s);
+    const a = (i / 28) * Math.PI * 2 + Math.random() * .4, d = 70 + Math.random() * 110;
+    const dx = Math.cos(a) * d, dy = Math.sin(a) * d - 30, spin = (Math.random() - .5) * 540;
+    s.animate([
+      { transform: 'translate(-50%, -50%) scale(.2)', opacity: 1 },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1) rotate(${spin / 2}deg)`, opacity: 1, offset: .55 },
+      { transform: `translate(calc(-50% + ${dx * 1.2}px), calc(-50% + ${dy + 90}px)) scale(.5) rotate(${spin}deg)`, opacity: 0 },
+    ], { duration: 950 + Math.random() * 450, easing: 'cubic-bezier(.15, .75, .3, 1)' });
+  }
+  el.animate([{ transform: 'scale(1)' }, { transform: 'scale(.88)' }, { transform: 'scale(1.1)' }, { transform: 'scale(1)' }], { duration: 480, easing: 'ease-out' });
+  setTimeout(() => layer.remove(), 1600);
+}
+// back from GitHub: stars fall across the whole window
+function shower() {
+  const layer = starLayer();
+  for (let i = 0; i < 46; i++) {
+    const s = document.createElement('i'), size = 10 + Math.random() * 18;
+    s.className = 'burst-star';
+    Object.assign(s.style, { left: `${Math.random() * 100}vw`, top: '-30px', width: `${size}px`, height: `${size}px`, background: GOLD[i % GOLD.length] });
+    layer.append(s);
+    const sway = (Math.random() - .5) * 160;
+    s.animate([
+      { transform: 'translate(0, 0) rotate(0deg)', opacity: 0 },
+      { opacity: 1, offset: .1 },
+      { transform: `translate(${sway}px, ${innerHeight + 60}px) rotate(${(Math.random() - .5) * 720}deg)`, opacity: .9 },
+    ], { duration: 1700 + Math.random() * 1300, delay: Math.random() * 500, easing: 'cubic-bezier(.3, .1, .6, 1)' });
+  }
+  setTimeout(() => layer.remove(), 3500);
+}
+
+function thank(repo) {
+  if (!calm) shower();
+  const next = waiting()[0];
+  if (heroVisible) {
+    if (!calm) panda?.act('dance', 3200);
+    say(!next ? T.starThanks : repo === APPS[0].repo ? T.starThanksAiu : T.starThanksPof, 4600);
+  }
+  // the stars section asks by itself (glowing card, "one to go"): a card on top of it would cover it
+  const sky = $('.stars')?.getBoundingClientRect();
+  const skyInView = sky && sky.top < innerHeight * .6 && sky.bottom > innerHeight * .4;
+  if (next && !skyInView) setTimeout(() => showToast(next, 'next'), 1600);
+}
+
 // delegated: the download grids are rebuilt when the release list answers
 document.addEventListener('click', (e) => {
-  if (e.target.closest('[data-star]')) {
-    store.set(STARRED, '1');
+  const star = e.target.closest('[data-star]');
+  if (star) {
+    const repo = star.dataset.star, plain = e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
+    opened.add(repo); store.set(OPENED, JSON.stringify([...opened]));
     stage.classList.remove('is-asking');
     hideToast();
-    // GitHub opens in a new tab: thank them when they come back, or at once if the tab stayed
-    const thank = () => { if (!heroVisible) return; if (!calm) panda?.act('dance', 3000); say(T.starThanks, 2600); };
+    if (plain && !calm) {
+      // let the burst play, then open GitHub; a blocked window falls back to this tab
+      e.preventDefault();
+      burst(star);
+      const href = star.href;
+      setTimeout(() => { const w = window.open(href, '_blank'); if (w) w.opener = null; else location.assign(href); }, 420);
+    }
+    setTimeout(paintStars, calm ? 0 : 450);
+    // GitHub is in another tab: thank them when they come back, or at once if this tab stayed
     setTimeout(() => {
-      if (!document.hidden) thank();
-      else document.addEventListener('visibilitychange', () => setTimeout(thank, 400), { once: true });
-    }, 300);
+      if (!document.hidden) thank(repo);
+      else document.addEventListener('visibilitychange', () => setTimeout(() => thank(repo), 400), { once: true });
+    }, calm ? 300 : 900);
     return;
   }
   // only real files carry [download] (see applyDownloads); links to a section don't count
   const dl = e.target.closest('a[download]');
   const app = dl && APPS.find(a => dl.closest(a.grid) || dl.matches(a.hero));
-  if (app) setTimeout(() => showToast(app), 1500);
+  if (app) setTimeout(() => showToast(app, 'dl'), 1500);
 });
 
 async function playTerminal() {
