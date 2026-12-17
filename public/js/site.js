@@ -132,6 +132,7 @@ for (const btn of $$('.copy')) {
 const APPS = [
   {
     name: 'Pofuduk', repo: 'ipeq32/pofuduk', tag: 'v0.1.11', grid: '#dl-grid', version: '#dl-version', hero: '#hero-download', meta: true,
+    store: 'https://apps.microsoft.com/detail/9N9LNWN95PN6',
     assets: {
       'win-x64': /-win-x64\.exe$/i, 'win-arm64': /-win-arm64\.exe$/i,
       'mac-arm64': /-mac-arm64\.dmg$/i, 'mac-x64': /-mac-x64\.dmg$/i,
@@ -145,6 +146,7 @@ const APPS = [
   },
   {
     name: 'AI Usage', repo: 'ipeq32/ai-usage', tag: 'v1.4.11', grid: '#aiu-grid', version: '#aiu-version', hero: '#hero-aiu', meta: false,
+    store: 'https://apps.microsoft.com/detail/9NRPZRM9K45J',
     assets: {
       'win-x64': /-win-x64\.exe$/i, 'mac-arm64': /-mac-arm64\.dmg$/i, 'mac-x64': /-mac-x64\.dmg$/i,
       appimage: /-linux-x86_64\.AppImage$/i, deb: /-linux-amd64\.deb$/i, rpm: /-linux-x86_64\.rpm$/i,
@@ -200,14 +202,18 @@ function applyDownloads(app, release, sys) {
   const hero = $(app.hero);
   const pick = sys.picks.find(key => release.files[key]);
   const mine = pick && release.files[pick];
-  if (mine) {
+  // on Windows the hero button opens the Microsoft Store page: Microsoft signs that copy and the Store updates it
+  const store = sys.os === 'windows' && app.store;
+  if (store) {
+    hero.href = store; hero.removeAttribute('download');
+  } else if (mine) {
     hero.href = mine.url; hero.setAttribute('download', '');
   } else {
     hero.href = `#${grid.closest('.dl-app').id}`; hero.removeAttribute('download');
   }
   if (app.meta) {
     const meta = $('#hero-meta');
-    meta.textContent = mine ? fill(T.metaMine, { label: T.labels[pick], v: version, size: mb(mine.size) })
+    meta.textContent = store ? T.metaStore : mine ? fill(T.metaMine, { label: T.labels[pick], v: version, size: mb(mine.size) })
       : sys.os ? T.metaAny : T.metaPhone;
   }
 }

@@ -10,6 +10,8 @@
 const GH = 'https://github.com/ipeq32';
 const POF = `${GH}/pofuduk`, AIU = `${GH}/ai-usage`;
 const LICENSE = `${POF}/blob/main/LICENSE.md`;
+// Microsoft Store pages; js/site.js (APPS) has the same links for the Windows hero button
+const POF_STORE = 'https://apps.microsoft.com/detail/9N9LNWN95PN6', AIU_STORE = 'https://apps.microsoft.com/detail/9NRPZRM9K45J';
 // shown until GitHub's release list answers; js/site.js (APPS) has the matching fallback tags
 const POF_VERSION = '0.1.11', AIU_VERSION = '1.4.11';
 // The main address (Cloudflare). The same files are also on GitHub Pages at
@@ -23,6 +25,7 @@ const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inl
 const issue = (repo, template) => `${repo}/issues/new?template=${template}.yml`;
 
 const icon = {
+  store: '<svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M4 7.5h12l-.9 8.2a1.5 1.5 0 0 1-1.5 1.3H6.4a1.5 1.5 0 0 1-1.5-1.3zM7.5 7.5V6a2.5 2.5 0 0 1 5 0v1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   download: '<svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   arrow: '<svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M3 8h9m-3.5-3.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   github: '<svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>',
@@ -73,6 +76,7 @@ export function render(lang) {
     metaMine: x('Pofuduk {v} · {label}{size} · ikisi de ücretsiz', 'Pofuduk {v} · {label}{size} · both free'),
     metaAny: x('İkisi de ücretsiz · Linux, Windows ve macOS · Kaynak kodu açık', 'Both free · Linux, Windows and macOS · Source on GitHub'),
     metaPhone: x('İkisi de masaüstü uygulaması: Linux, Windows ve macOS.', 'Both are desktop apps for Linux, Windows and macOS.'),
+    metaStore: x('Windows için Microsoft Store’dan · ikisi de ücretsiz', 'From the Microsoft Store on Windows · both free'),
     preparing: x('<b>Bu sistemin paketi hazırlanıyor.</b> Şimdilik kaynak koddan çalıştırabilirsin.', '<b>The package for this system is on its way.</b> For now you can run it from source.'),
     yours: x('Senin sistemin', 'Your system'),
     version: x('Sürüm {v}', 'Version {v}'), allReleases: x('bütün sürümler', 'all releases'),
@@ -502,14 +506,17 @@ export function render(lang) {
             <div class="dl-card" data-os="windows" style="--i:0">
               <h4>Windows <small>${x('10 ve 11', '10 and 11')}</small></h4>
               <div class="dl-buttons">
+                <a class="btn btn-primary" href="${POF_STORE}" rel="noopener">${icon.store}Microsoft Store</a>
                 <a class="btn btn-outline" data-asset="win-x64">${icon.download}x64 (.exe)</a>
                 <a class="btn btn-outline" data-asset="win-arm64">${icon.download}ARM (.exe)</a>
               </div>
-              <p>${x('Kurulum yönetici yetkisi istemez, Başlat menüsüne ve masaüstüne kısayol ekler.', 'The installer doesn’t need admin rights and adds Start menu and desktop shortcuts.')}</p>
+              <p>${x('Microsoft Store’dan kurulan sürümde Windows uyarı vermez, yeni sürümleri Store getirir.', 'Installed from the Microsoft Store, Windows shows no warning and the Store brings new versions.')}</p>
+              <p>${x('.exe kurulumu yönetici yetkisi istemez, Başlat menüsüne ve masaüstüne kısayol ekler.', 'The .exe installer doesn’t need admin rights and adds Start menu and desktop shortcuts.')}</p>
               <p class="small">${x('Ya da PowerShell’e yapıştır: bilgisayarına uyan son sürümü indirir, denetler, sihirbazsız kurar ve açar.', 'Or paste this into PowerShell: it downloads the latest version for your PC, checks it, installs it without the wizard and starts it.')}</p>
               <div class="code code-sm"><pre><code>irm https://raw.githubusercontent.com/ipeq32/pofuduk/main/kur.ps1 | iex</code></pre><button class="copy" type="button">${runtime.copy}</button></div>
               <p class="small">${x('Tarayıcıyla indirilen dosyada “Windows bilgisayarınızı korudu” çıkarsa <b>Ek bilgi → Yine de çalıştır</b>. PowerShell komutunda bu uyarının çıkmaması beklenir.', 'If a file downloaded in the browser shows “Windows protected your PC”, choose <b>More info → Run anyway</b>. The PowerShell command shouldn’t get that prompt.')}</p>
               <p class="trial" data-trial>${x('PowerShell komutu GitHub’ın Windows Server 2025 makinesinde x64 uygulamasını, Windows 11 ARM makinesinde ARM uygulamasını kurup açtı; kaldırma da denendi. Gerçek bir bilgisayarda henüz denenmedi.', 'On GitHub’s machines the PowerShell command installed and started the x64 app on Windows Server 2025 and the ARM app on Windows 11 ARM; uninstalling was checked too. Not yet tried on a real PC.')}</p>
+              <p class="trial">${x('Store’un x64 paketi Microsoft’un sertifikasyonundan geçti ve GitHub’ın Windows Server makinesinde kurulup açıldı; ARM paketi kurulmadı. Store’dan gerçek bir bilgisayara kurulması henüz denenmedi.', 'The Store’s x64 package passed Microsoft’s certification and was installed and started on GitHub’s Windows Server machine; the ARM package wasn’t installed. Installing from the Store on a real PC isn’t tried yet.')}</p>
             </div>
             <div class="dl-card" data-os="mac" style="--i:1">
               <h4>macOS <small>${x('Apple Silicon ve Intel', 'Apple Silicon and Intel')}</small></h4>
@@ -533,7 +540,7 @@ export function render(lang) {
               <p class="trial">${x('AppImage derleme makinesinde ve bir Linux bilgisayarında sanal ekranda açılıp denendi; .deb ve .rpm derlendi, kurulup henüz denenmedi.', 'The AppImage was opened and checked on the build machine and on a Linux PC, on a virtual screen; .deb and .rpm were built but not yet installed and tried.')}</p>
             </div>
           </div>
-          <p class="dl-foot reveal">${x('macOS paketleri 0.1.7’den beri imzalı ve Apple onaylı. Windows ve Linux paketleri bir geliştirici sertifikasıyla imzalı değil; Windows tarayıcıyla indirilen kurulum dosyasında bu yüzden bir kez uyarabilir.', 'The macOS packages are signed and notarized since 0.1.7. The Windows and Linux packages aren’t signed with a developer certificate, so Windows may warn once about an installer downloaded in the browser.')}</p>
+          <p class="dl-foot reveal">${x('macOS paketleri 0.1.7’den beri imzalı ve Apple onaylı. Windows ve Linux paketleri bir geliştirici sertifikasıyla imzalı değil; Windows tarayıcıyla indirilen kurulum dosyasında bu yüzden bir kez uyarabilir. Microsoft Store sürümünü Microsoft imzalar, onda bu uyarı çıkmaz.', 'The macOS packages are signed and notarized since 0.1.7. The Windows and Linux packages aren’t signed with a developer certificate, so Windows may warn once about an installer downloaded in the browser. Microsoft signs the Microsoft Store version, so it gets no such warning.')}</p>
         </div>
 
         <div class="dl-app" id="${id.aiuDl}">
@@ -545,13 +552,16 @@ export function render(lang) {
             <div class="dl-card" data-os="windows" style="--i:0">
               <h4>Windows <small>${x('10 ve 11', '10 and 11')}</small></h4>
               <div class="dl-buttons">
+                <a class="btn btn-primary" href="${AIU_STORE}" rel="noopener">${icon.store}Microsoft Store</a>
                 <a class="btn btn-outline" data-asset="win-x64">${icon.download}x64 (.exe)</a>
               </div>
-              <p>${x('Kurulum yönetici yetkisi istemez. Başlat menüsüne eklenir, istersen oturum açılışında tepside başlar.', 'The installer doesn’t need admin rights. It adds a Start menu entry and, if you like, starts in the tray when you sign in.')}</p>
+              <p>${x('Microsoft Store’dan kurulan sürümde Windows uyarı vermez, yeni sürümleri Store getirir.', 'Installed from the Microsoft Store, Windows shows no warning and the Store brings new versions.')}</p>
+              <p>${x('.exe kurulumu yönetici yetkisi istemez. Başlat menüsüne eklenir, istersen oturum açılışında tepside başlar.', 'The .exe installer doesn’t need admin rights. It adds a Start menu entry and, if you like, starts in the tray when you sign in.')}</p>
               <p class="small">${x('Ya da PowerShell’e yapıştır: son sürümü indirir, denetler, sihirbazsız kurar ve tepside açar.', 'Or paste this into PowerShell: it downloads the latest version, checks it, installs it without the wizard and starts it in the tray.')}</p>
               <div class="code code-sm"><pre><code>irm https://raw.githubusercontent.com/ipeq32/ai-usage/main/kur.ps1 | iex</code></pre><button class="copy" type="button">${runtime.copy}</button></div>
               <p class="small">${x('Tarayıcıyla indirilen dosyada “Windows bilgisayarınızı korudu” çıkarsa <b>Ek bilgi → Yine de çalıştır</b>. PowerShell komutunda bu uyarının çıkmaması beklenir.', 'If a file downloaded in the browser shows “Windows protected your PC”, choose <b>More info → Run anyway</b>. The PowerShell command shouldn’t get that prompt.')}</p>
               <p class="trial" data-trial>${x('Kurulum programı derleme makinesinde (Windows Server) sessizce kuruldu, uygulama açılıp denendi; Başlat menüsü ve oturum açılışı girişleri denetlendi, kaldırma hepsini sildi. PowerShell komutu da GitHub’ın Windows Server 2025 makinesinde kurup açtı. Gerçek bir Windows bilgisayarda henüz denenmedi.', 'The installer ran silently on the build machine (Windows Server) and the app was started and checked; the Start menu entry and the sign-in item were checked, and uninstalling removed them all. The PowerShell command also installed and started it on GitHub’s Windows Server 2025 machine. Not yet tried on a real PC.')}</p>
+              <p class="trial">${x('Store paketi Microsoft’un sertifikasyonundan geçti ve GitHub’ın Windows Server makinesinde kurulup açıldı. Store’dan gerçek bir bilgisayara kurulması henüz denenmedi.', 'The Store package passed Microsoft’s certification and was installed and started on GitHub’s Windows Server machine. Installing from the Store on a real PC isn’t tried yet.')}</p>
             </div>
             <div class="dl-card" data-os="mac" style="--i:1">
               <h4>macOS <small>${x('14 ve sonrası', '14 and later')}</small></h4>
@@ -574,7 +584,7 @@ export function render(lang) {
               <p class="trial" data-trial>${x('.deb temiz Ubuntu 22.04, 24.04 ve Debian 12’ye, .rpm Fedora 41’e kurulup açıldı; AppImage derleme makinesinde açıldı. Hepsi sanal ekranda denendi, gerçek bir masaüstünde henüz değil.', 'The .deb was installed and started on clean Ubuntu 22.04, 24.04 and Debian 12, the .rpm on Fedora 41; the AppImage was started on the build machine. All on a virtual screen, not yet on a real desktop.')}</p>
             </div>
           </div>
-          <p class="dl-foot reveal">${x('macOS paketleri 1.4.7’den beri imzalı ve Apple onaylı. Windows ve Linux paketleri bir geliştirici sertifikasıyla imzalı değil; Windows tarayıcıyla indirilen kurulum dosyasında bu yüzden bir kez uyarabilir. Kaynak koddan kurmak için (Python 3.10+, KDE Plasma bileşeni dahil): <code>git clone https://github.com/ipeq32/ai-usage</code>, sonra klasörde <code>./install.sh</code>.', 'The macOS packages are signed and notarized since 1.4.7. The Windows and Linux packages aren’t signed with a developer certificate, so Windows may warn once about an installer downloaded in the browser. To install from source (Python 3.10+, includes the KDE Plasma widget): <code>git clone https://github.com/ipeq32/ai-usage</code>, then <code>./install.sh</code> in the folder.')}</p>
+          <p class="dl-foot reveal">${x('macOS paketleri 1.4.7’den beri imzalı ve Apple onaylı. Windows ve Linux paketleri bir geliştirici sertifikasıyla imzalı değil; Windows tarayıcıyla indirilen kurulum dosyasında bu yüzden bir kez uyarabilir. Microsoft Store sürümünü Microsoft imzalar, onda bu uyarı çıkmaz. Kaynak koddan kurmak için (Python 3.10+, KDE Plasma bileşeni dahil): <code>git clone https://github.com/ipeq32/ai-usage</code>, sonra klasörde <code>./install.sh</code>.', 'The macOS packages are signed and notarized since 1.4.7. The Windows and Linux packages aren’t signed with a developer certificate, so Windows may warn once about an installer downloaded in the browser. Microsoft signs the Microsoft Store version, so it gets no such warning. To install from source (Python 3.10+, includes the KDE Plasma widget): <code>git clone https://github.com/ipeq32/ai-usage</code>, then <code>./install.sh</code> in the folder.')}</p>
         </div>
       </div>
     </section>
