@@ -6,7 +6,7 @@
 // on: {"app", "id", "v", "os", "arch"}. id is a random UUID the app made for itself; nothing else
 // goes with it. One row per app, install and UTC day (the server's day, not the sender's); a
 // second ping on the same day only updates the version. The IP address, user agent and country
-// are not stored. `npm run sayim` prints the figures.
+// are not written to the database. `npm run sayim` prints the figures.
 //
 // Rows older than a year are deleted once a day (the cron in wrangler.jsonc runs scheduled()).
 // One address may send 20 pings a minute (wrangler.jsonc: ratelimits, PING_LIMIT); that counter
