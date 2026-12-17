@@ -17,6 +17,8 @@ const POF_VERSION = '0.1.11', AIU_VERSION = '1.4.11';
 // Pofuduk version live on the Microsoft Store, and the package version the Store shows for it (0.x.y is
 // packaged as 1.x.y.0). Change both when a Store submission goes live in Partner Center.
 const POF_STORE_VERSION = '0.1.11', POF_STORE_PACKAGE = '1.1.11.0';
+// The same for AI Usage (its versions are packaged as x.y.z.0).
+const AIU_STORE_VERSION = '1.4.10', AIU_STORE_PACKAGE = '1.4.10.0';
 // The main address (Cloudflare). The same files are also on GitHub Pages at
 // https://ipeq32.github.io/pofuduk-site/, a backup for computers whose DNS can't resolve the main
 // one; every link inside the page is relative (R), so they work at a domain's root and under /pofuduk-site/
@@ -558,7 +560,7 @@ export function render(lang) {
                 <a class="btn btn-primary" href="${AIU_STORE}" rel="noopener">${icon.store}Microsoft Store</a>
                 <a class="btn btn-outline" data-asset="win-x64">${icon.download}x64 (.exe)</a>
               </div>
-              <p>${x('Microsoft Store’dan kurulan sürümde Windows uyarı vermez, yeni sürümleri Store getirir.', 'Installed from the Microsoft Store, Windows shows no warning and the Store brings new versions.')}</p>
+              <p>${x(`Microsoft Store’da <b>${AIU_STORE_VERSION}</b> var (Store bunu ${AIU_STORE_PACKAGE} olarak gösterir). Store’dan kurulan sürümde Windows uyarı vermez, yeni sürümleri Store getirir.`, `The Microsoft Store has <b>${AIU_STORE_VERSION}</b> (the Store shows it as ${AIU_STORE_PACKAGE}). Installed from the Store, Windows shows no warning and the Store brings new versions.`)}</p>
               <p>${x('.exe kurulumu yönetici yetkisi istemez. Başlat menüsüne eklenir, istersen oturum açılışında tepside başlar.', 'The .exe installer doesn’t need admin rights. It adds a Start menu entry and, if you like, starts in the tray when you sign in.')}</p>
               <p class="small">${x('Ya da PowerShell’e yapıştır: son sürümü indirir, denetler, sihirbazsız kurar ve tepside açar.', 'Or paste this into PowerShell: it downloads the latest version, checks it, installs it without the wizard and starts it in the tray.')}</p>
               <div class="code code-sm"><pre><code>irm https://raw.githubusercontent.com/ipeq32/ai-usage/main/kur.ps1 | iex</code></pre><button class="copy" type="button">${runtime.copy}</button></div>
