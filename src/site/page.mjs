@@ -11,7 +11,7 @@ const GH = 'https://github.com/ipeq32';
 const POF = `${GH}/pofuduk`, AIU = `${GH}/ai-usage`;
 const LICENSE = `${POF}/blob/main/LICENSE.md`;
 // shown until GitHub's release list answers; js/site.js (APPS) has the matching fallback tags
-const POF_VERSION = '0.1.10', AIU_VERSION = '1.4.10';
+const POF_VERSION = '0.1.11', AIU_VERSION = '1.4.10';
 // The main address (Cloudflare). The same files are also on GitHub Pages at
 // https://ipeq32.github.io/pofuduk-site/, a backup for computers whose DNS can't resolve the main
 // one; every link inside the page is relative (R), so they work at a domain's root and under /pofuduk-site/
