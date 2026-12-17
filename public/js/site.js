@@ -184,7 +184,8 @@ function applyDownloads(app, release, sys) {
     a.title = asset.name + mb(asset.size);
   }
   for (const card of $$('.dl-card', grid)) {
-    if (!$('[data-asset]', card) && $('.dl-buttons', card)) {
+    // a card is still being prepared only when no button is left (the Windows card keeps its Store link)
+    if ($('.dl-buttons', card) && !$('.dl-buttons a', card)) {
       $('.dl-buttons', card).outerHTML = `<p class="small">${T.preparing}</p>`;
       $('[data-trial]', card)?.remove();
     }
