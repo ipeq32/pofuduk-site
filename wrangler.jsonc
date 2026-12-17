@@ -17,7 +17,7 @@
     {
       "binding": "DB",
       "database_name": "pofuduk-sayim",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "9b9a2d4c-879a-4d2e-b8c0-369e28ef5d29",
       "migrations_dir": "migrations"
     }
   ],
