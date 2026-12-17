@@ -14,6 +14,9 @@ const LICENSE = `${POF}/blob/main/LICENSE.md`;
 const POF_STORE = 'https://apps.microsoft.com/detail/9N9LNWN95PN6', AIU_STORE = 'https://apps.microsoft.com/detail/9NRPZRM9K45J';
 // shown until GitHub's release list answers; js/site.js (APPS) has the matching fallback tags
 const POF_VERSION = '0.1.11', AIU_VERSION = '1.4.11';
+// Pofuduk version live on the Microsoft Store, and the package version the Store shows for it (0.x.y is
+// packaged as 1.x.y.0). Change both when a Store submission goes live in Partner Center.
+const POF_STORE_VERSION = '0.1.11', POF_STORE_PACKAGE = '1.1.11.0';
 // The main address (Cloudflare). The same files are also on GitHub Pages at
 // https://ipeq32.github.io/pofuduk-site/, a backup for computers whose DNS can't resolve the main
 // one; every link inside the page is relative (R), so they work at a domain's root and under /pofuduk-site/
@@ -510,7 +513,7 @@ export function render(lang) {
                 <a class="btn btn-outline" data-asset="win-x64">${icon.download}x64 (.exe)</a>
                 <a class="btn btn-outline" data-asset="win-arm64">${icon.download}ARM (.exe)</a>
               </div>
-              <p>${x('Microsoft Store’dan kurulan sürümde Windows uyarı vermez, yeni sürümleri Store getirir.', 'Installed from the Microsoft Store, Windows shows no warning and the Store brings new versions.')}</p>
+              <p>${x(`Microsoft Store’da <b>${POF_STORE_VERSION}</b> var (Store bunu ${POF_STORE_PACKAGE} olarak gösterir). Store’dan kurulan sürümde Windows uyarı vermez, yeni sürümleri Store getirir.`, `The Microsoft Store has <b>${POF_STORE_VERSION}</b> (the Store shows it as ${POF_STORE_PACKAGE}). Installed from the Store, Windows shows no warning and the Store brings new versions.`)}</p>
               <p>${x('.exe kurulumu yönetici yetkisi istemez, Başlat menüsüne ve masaüstüne kısayol ekler.', 'The .exe installer doesn’t need admin rights and adds Start menu and desktop shortcuts.')}</p>
               <p class="small">${x('Ya da PowerShell’e yapıştır: bilgisayarına uyan son sürümü indirir, denetler, sihirbazsız kurar ve açar.', 'Or paste this into PowerShell: it downloads the latest version for your PC, checks it, installs it without the wizard and starts it.')}</p>
               <div class="code code-sm"><pre><code>irm https://raw.githubusercontent.com/ipeq32/pofuduk/main/kur.ps1 | iex</code></pre><button class="copy" type="button">${runtime.copy}</button></div>
