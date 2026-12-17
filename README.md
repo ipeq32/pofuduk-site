@@ -1,6 +1,6 @@
 # Pofuduk ve AI Usage sitesi
 
-Pofuduk ile AI Usage'ın ortak tanıtım ve indirme sayfası. Türkçe (`/`) ve İngilizce (`/en/`), açık ve koyu temalı, statik bir site: yayına alınan klasör `public/`, sunucu tarafı ya da yayın ortamında derleme adımı gerekmez.
+Pofuduk ile AI Usage'ın ortak tanıtım ve indirme sayfası. Türkçe (`/`) ve İngilizce (`/en/`), açık ve koyu temalı, statik bir site: yayına alınan klasör `public/`, yayın ortamında derleme adımı gerekmez. Tek sunucu tarafı parça, iki uygulamanın isimsiz kullanım sayımını alan küçük Worker'dır (aşağıda).
 
 ## Önizleme
 
@@ -54,6 +54,19 @@ Asıl adres `src/site/page.mjs`'in başındaki `SITE` değişkenindedir; `og:ima
 - **Vercel:** Bu depoyu içe aktar. `vercel.json` derlemeyi kapatır, `public` klasörünü yayınlar ve aynı başlıkları ekler.
 
 Güvenlik kuralları (CSP) sayfanın yalnızca kendi dosyalarını ve GitHub'ın sürüm sorgusunu (`api.github.com`) yüklemesine izin verir. Dışarıdan font, analitik ya da betik yoktur. GitHub Pages başlık gönderemediği için aynı kural sayfanın içinde `<meta http-equiv="Content-Security-Policy">` olarak da durur (yalnızca `frame-ancestors` başlık olarak çalışır).
+
+## İsimsiz kullanım sayımı
+
+Pofuduk (0.1.11'den) ve AI Usage (1.4.11'den), ayarlarındaki düğme açıkken günde bir kez `https://pofuduk.kshup.com/api/ping` adresine şu beş alanı gönderir: `app` (`pofuduk` ya da `ai-usage`), `id` (uygulamanın ilk gönderimde oluşturduğu rastgele UUID), `v` (sürüm), `os` (`linux`, `win32`, `darwin`) ve `arch` (`x64`, `arm64`, `ia32`, `arm`, `other`). İlk gönderim açılıştan beş dakika sonra gider. Kaynak kodundan çalıştırılan kopyalar, `--smoke` ve `--demo`, CI ortamı ve Microsoft Store sürümleri göndermez.
+
+`src/worker/index.js` yalnızca bu beş alanı ve izinli değerleri kabul eder. Her uygulama, kurulum ve UTC günü için `pofuduk-sayim` adlı D1 veritabanında tek satır tutar (`migrations/0001_pings.sql`). IP adresi, User-Agent ya da ülke kaydedilmez. Bir yıldan eski satırları her gece 03.17'de (UTC) bir zamanlanmış görev siler (`wrangler.jsonc`: `triggers.crons`). Aynı adresten dakikada en fazla 20 istek kabul edilir, fazlası 429 alır (`ratelimits`); bu sayaç Cloudflare'in belleğinde bir dakika durur, veritabanına yazılmaz. Sitenin dosyaları Worker'dan önce sunulur; Worker'a yalnızca `/api/ping` ile dosyası olmayan adresler ulaşır, bunlar da her zamanki 404'ü alır. Sayım yalnızca asıl adreste çalışır; GitHub Pages ve Vercel yalnızca dosyaları sunar.
+
+```sh
+npm run sayim            # son bir yılda sayılan kurulumlar; bugün, son 7 ve 30 günde kullanan; sürüm ve sistem dağılımı; son 14 gün
+npm run sayim -- --local # `wrangler dev`in bu bilgisayarda tuttuğu kopya
+```
+
+Veritabanı bir kez kurulur: `npx wrangler d1 create pofuduk-sayim`, çıkan `database_id` `wrangler.jsonc`'a yazılır, sonra `npx wrangler d1 migrations apply pofuduk-sayim --remote`. Yerelde denemek için `npx wrangler d1 migrations apply pofuduk-sayim --local` ve `npx wrangler dev --test-scheduled` (silme görevi `/__scheduled` adresiyle çalıştırılır); uygulamalar `POFUDUK_PING_URL` ve `AI_USAGE_PING_URL` ile yerel Worker'a yönlendirilir.
 
 "Hata bildir" ve "Fikir öner" düğmeleri iki uygulamanın depolarındaki GitHub formlarına açılır (`.github/ISSUE_TEMPLATE/hata.yml`, `oneri.yml`).
 

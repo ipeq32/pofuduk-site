@@ -343,7 +343,7 @@
             <h3>Pofuduk</h3>
             <ul class="checks">
               <li>Claude Code, Codex ve Gemini CLI’ın giriş dosyalarını okumaz; resmi programları çalıştırır. Claude Code ile Codex’in kendi araçlarını kapatır. Gemini CLI için aynı kısıtlar ayarlı, ama gerçek bir oturumda henüz doğrulanmadı.</li>
-              <li>İnternete yalnızca seçtiğin modele, ses sunucusuna ve izin verdiğin web isteklerine bağlanır. Yeni sürüm denetimi açıksa GitHub’daki son sürümün bilgi dosyasını okur; denetim ayarlardan kapatılır. Kullanım verisi toplamaz.</li>
+              <li>İnternete yalnızca seçtiğin modele, ses sunucusuna ve izin verdiğin web isteklerine bağlanır. Yeni sürüm denetimi açıksa GitHub’daki son sürümün bilgi dosyasını okur; denetim ayarlardan kapatılır. 0.1.11’den beri günde bir kez isimsiz bir kullanım sayımı gönderir: rastgele bir kurulum numarası, sürüm, işletim sistemi ve işlemci türü. Mesajların, ayarların ve dosyaların gönderilmez, IP adresi kaydedilmez, kayıtlar bir yıl sonra silinir; sayım Ayarlar → Hakkında’dan kapatılır.</li>
               <li>Web aracı varsayılan olarak <code>localhost</code> ya da <code>192.168.x.x</code> gibi iç adreslere gidemez. Komutlar, adında anahtar, şifre ya da token geçen ortam değişkenleri silinmiş olarak çalışır.</li>
               <li>API anahtarlarını sistemin anahtar zincirinde şifreli saklar.</li>
             </ul>
@@ -352,7 +352,7 @@
             <h3>AI Usage</h3>
             <ul class="checks">
               <li>Limitleri her sağlayıcının kendi sunucusuna sorar. Bunun için Claude Code, Codex ve açtığın diğer araçların bilgisayarında sakladığı oturumu okur; giriş yapmaz, oturumu yenilemez, o dosyalara yazmaz.</li>
-              <li>Fiyat karşılığı için LiteLLM’in herkese açık fiyat listesini indirir. Yeni sürüm denetimi açıksa GitHub’daki son sürümün bilgi dosyasını okur; denetim ayarlardan kapatılır. Başka bir yere veri göndermez, kullanım verisi toplamaz.</li>
+              <li>Fiyat karşılığı için LiteLLM’in herkese açık fiyat listesini indirir. Yeni sürüm denetimi açıksa GitHub’daki son sürümün bilgi dosyasını okur; denetim ayarlardan kapatılır. 1.4.11’den beri günde bir kez isimsiz bir kullanım sayımı gönderir: rastgele bir kurulum numarası, sürüm, işletim sistemi ve işlemci türü. Hesapların, kullanım rakamların ve ayarların gönderilmez, IP adresi kaydedilmez, kayıtlar bir yıl sonra silinir; sayım Ayarlar → Sistem’den kapatılır. Bunların dışında bir yere veri göndermez.</li>
               <li>Token geçmişi bu cihazda, SQLite veritabanında durur.</li>
             </ul>
             <p class="note">Sağlayıcıların kullanım servisleri belgelenmiş değil. Bir sağlayıcı değiştirirse o kaynak, güncelleme gelene kadar çalışmayabilir.</p>

@@ -6,7 +6,8 @@
     "build": "esbuild src/panda.js --bundle --format=esm --minify --target=es2020 --outfile=public/js/panda.js && node scripts/assets.mjs && node scripts/pages.mjs",
     "serve": "python3 -m http.server 8642 -d public",
     "pages": "node scripts/pages.mjs",
-    "deploy": "npm run build && wrangler deploy"
+    "deploy": "npm run build && wrangler deploy",
+    "sayim": "node scripts/sayim.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/inter": "^5.3.1",

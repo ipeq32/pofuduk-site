@@ -1,13 +1,36 @@
-// Cloudflare Workers, static files only: `npm run deploy` uploads public/ and serves it at
-// pofuduk.kshup.com (the DNS record and certificate come with the custom domain). Response
-// headers (CSP and caching) come from public/_headers.
+// Cloudflare Workers: `npm run deploy` uploads public/ and serves it at pofuduk.kshup.com (the
+// DNS record and certificate come with the custom domain). Response headers (CSP and caching)
+// come from public/_headers. Files are served before the Worker runs; src/worker/index.js only
+// sees POST /api/ping (the apps' anonymous usage count, kept in the D1 database pofuduk-sayim)
+// and paths with no file. The cron deletes count rows older than a year every night (UTC);
+// ratelimits caps how many pings one address may send a minute.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "pofuduk-site",
+  "main": "src/worker/index.js",
   "compatibility_date": "2026-12-01",
   "assets": {
-    "directory": "./public"
+    "directory": "./public",
+    "binding": "ASSETS"
   },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "pofuduk-sayim",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "triggers": {
+    "crons": ["17 3 * * *"]
+  },
+  "ratelimits": [
+    {
+      "name": "PING_LIMIT",
+      "namespace_id": "1001",
+      "simple": { "limit": 20, "period": 60 }
+    }
+  ],
   "routes": [
     { "pattern": "pofuduk.kshup.com", "custom_domain": true }
   ],
