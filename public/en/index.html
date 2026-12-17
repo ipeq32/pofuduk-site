@@ -343,7 +343,7 @@
             <h3>Pofuduk</h3>
             <ul class="checks">
               <li>It never reads the login files of Claude Code, Codex or Gemini CLI; it runs the official programs. It turns off Claude Code’s and Codex’s own tools. Gemini CLI gets the same restrictions, but they haven’t been verified in a real session yet.</li>
-              <li>It connects only to the model you chose, your speech server, and web requests you allow. With the update check on, it reads the latest release’s info file on GitHub; you can turn the check off in the settings. Since 0.1.11 it sends an anonymous usage count once a day: a random install number, the version, the operating system and the CPU type. Your messages, settings and files are not sent, no IP address is stored, and records are deleted after a year; turn the count off under Ayarlar → Hakkında (Settings → About).</li>
+              <li>It connects only to the model you chose, your speech server, and web requests you allow. With the update check on, it reads the latest release’s info file on GitHub; you can turn the check off in the settings. Since 0.1.11 it sends an anonymous usage count once a day: a random install number, the version, the operating system and the CPU type. Your messages, settings and files are not sent, no IP address is written to the database, and records are deleted after a year; turn the count off under Ayarlar → Hakkında (Settings → About).</li>
               <li>By default the web tool can’t reach internal addresses such as <code>localhost</code> or <code>192.168.x.x</code>. Commands run without environment variables whose names mention a key, password or token.</li>
               <li>API keys are stored encrypted in your system keychain.</li>
             </ul>
@@ -352,7 +352,7 @@
             <h3>AI Usage</h3>
             <ul class="checks">
               <li>It asks each provider’s own server for your limits, using the session that Claude Code, Codex and the other tools you enable keep on your computer. It never signs in, refreshes the session or writes to those files.</li>
-              <li>It downloads LiteLLM’s public price list to work out costs. With the update check on, it reads the latest release’s info file on GitHub; you can turn the check off in the settings. Since 1.4.11 it sends an anonymous usage count once a day: a random install number, the version, the operating system and the CPU type. Your accounts, usage figures and settings are not sent, no IP address is stored, and records are deleted after a year; turn the count off under Settings → System. Nothing else leaves your computer.</li>
+              <li>It downloads LiteLLM’s public price list to work out costs. With the update check on, it reads the latest release’s info file on GitHub; you can turn the check off in the settings. Since 1.4.11 it sends an anonymous usage count once a day: a random install number, the version, the operating system and the CPU type. Your accounts, usage figures and settings are not sent, no IP address is written to the database, and records are deleted after a year; turn the count off under Settings → System. Nothing else leaves your computer.</li>
               <li>Token history stays on this device, in a SQLite database.</li>
             </ul>
             <p class="note">Providers’ usage endpoints aren’t documented. If a provider changes one, that source may stop working until an update ships.</p>
