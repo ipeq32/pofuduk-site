@@ -429,6 +429,7 @@ sup a { text-decoration: none; padding: 0 2px; }
 .gallery h4 { margin-bottom: 6px; color: var(--ink-strong); }
 .gallery p { margin: 0; font-size: 15px; color: var(--ink-muted); }
 .gallery-note { margin: 22px 0 0; font-size: 13px; color: var(--ink-subtle); }
+.gallery-pof { grid-template-columns: 414fr 884fr; margin-top: 56px; }
 .together { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; margin-top: 72px; padding: 40px; border-radius: var(--r-xl); background: radial-gradient(60% 90% at 0% 50%, color-mix(in oklab, var(--glow) 80%, transparent), transparent 70%), var(--card); box-shadow: inset 0 0 0 1px var(--hair); }
 .together h3 { font-size: clamp(26px, 3vw, 34px); line-height: 1.15; margin-bottom: 14px; }
 .together p:not(.small) { color: var(--ink-muted); }
@@ -683,6 +684,7 @@ sup a { text-decoration: none; padding: 0 2px; }
   .gallery { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 8px -24px 0; padding: 0 24px 12px; scrollbar-width: thin; }
   .gallery figure { flex: 0 0 auto; width: min(300px, 78vw); scroll-snap-align: start; }
   .gallery figure:nth-child(2) { width: min(520px, 86vw); }
+  .gallery-pof { margin-top: 40px; }
 }
 @media (max-width: 640px) {
   :root { --section: 72px; --panda-w: 300px; --panda-h: 340px; }

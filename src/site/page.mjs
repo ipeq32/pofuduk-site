@@ -399,6 +399,18 @@ export function render(lang) {
             <p>${x('<code>pofuduk --task "İndirilenler’i düzenle"</code> arka planda görev verir. <code>--chat</code> ve <code>--toggle</code> da var.', '<code>pofuduk --task "Tidy up Downloads"</code> hands it a background task. <code>--chat</code> and <code>--toggle</code> work too.')}</p>
           </div>
         </div>
+
+        <div class="gallery gallery-pof reveal">
+          <figure style="--i:0; --ar:414/624">
+            <img src="${R}img/pofuduk-sohbet.webp" alt="${x('Pofuduk’un sohbet penceresi: karşılama ve örnek görevler', 'Pofuduk’s chat window: a greeting and sample tasks')}" width="828" height="1248" loading="lazy">
+            <figcaption><h4>${x('Sohbet', 'Chat')}</h4><p>${x('Örnek görevlerle açılır. Bir iş verip kendi işine dönebilirsin; bitince tabelayla haber verir.', 'It opens with a few sample tasks. Hand it a job and get back to yours; it holds up a sign when it’s done.')}</p></figcaption>
+          </figure>
+          <figure style="--i:1; --ar:884/644">
+            <img src="${R}img/pofuduk-ayarlar.webp" alt="${x('Pofuduk’un ayarlar penceresi: Genel bölümü', 'Pofuduk’s settings window: the General page')}" width="1768" height="1288" loading="lazy">
+            <figcaption><h4>${x('Ayarlar', 'Settings')}</h4><p>${x('Adı, dili, boyutu ve kısayolu burada; model, izinler, bildirimler, takip ve konuşmanın kendi bölümleri var.', 'Its name, language, size and shortcut live here; model, permissions, notifications, agent watch and voice each have their own page.')}</p></figcaption>
+          </figure>
+        </div>
+        <p class="gallery-note reveal">${x('Görüntüler 0.1.11’den, boş bir profille alındı.', 'Screenshots from 0.1.11 with a fresh profile; they show the Turkish interface.')}</p>
       </div>
     </section>
 
@@ -442,11 +454,11 @@ export function render(lang) {
             <figcaption><h4>${x('Tokenlar', 'Tokens')}</h4><p>${x('Ajanların yerel kayıtlarından günlük, haftalık ve aylık token sayısı, API fiyatlarıyla karşılığı. Geçmiş bu cihazda saklanır.', 'Daily, weekly and monthly token counts from your agents’ local logs, priced at API rates. History stays on this device.')}</p></figcaption>
           </figure>
           <figure style="--i:2; --ar:440/660">
-            <img src="${R}img/panel-omniroute.webp" alt="${x('AI Usage paneli: OmniRoute hesapları', 'AI Usage panel: OmniRoute accounts')}" width="440" height="660" loading="lazy">
+            <img src="${R}img/panel-omniroute.webp" alt="${x('AI Usage paneli: OmniRoute üzerinden geçen trafik', 'AI Usage panel: traffic through OmniRoute')}" width="440" height="660" loading="lazy">
             <figcaption><h4>OmniRoute</h4><p>${x('Yönlendiricinin kaydettiği trafik: maliyet, başarı oranı, gecikme, yedek geçişler, model ve hesap dağılımı.', 'Traffic recorded by the router: cost, success rate, latency, fallbacks, and the split by model and account.')}</p></figcaption>
           </figure>
         </div>
-        <p class="gallery-note reveal">${x('Görüntüler örnek veriyle (<code>--demo</code>) alındı, gerçek hesap içermez.', 'Screenshots use sample data (<code>--demo</code>) and show the Turkish interface; AI Usage also runs in English.')}</p>
+        <p class="gallery-note reveal">${x('Görüntüler 1.4.11’den, örnek veriyle (<code>--demo</code>) alındı, gerçek hesap içermez.', 'Screenshots from 1.4.11 use sample data (<code>--demo</code>) and show the Turkish interface; AI Usage also runs in English.')}</p>
 
         <div class="together reveal">
           <div class="together-art" aria-hidden="true">
