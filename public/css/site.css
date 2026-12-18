@@ -282,9 +282,22 @@ sup a { text-decoration: none; padding: 0 2px; }
 .say::after { left: 18px; }
 
 /* works-with strip */
-.works { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; padding: 28px 0; border-top: 1px solid var(--hair); }
+/* under the hero: which tools each app works with, one row per kind of support */
+.works { display: grid; gap: 14px; padding: 28px 0; border-top: 1px solid var(--hair); }
 .works p { margin: 0; font-size: 14px; color: var(--ink-subtle); }
-.works ul { display: flex; flex-wrap: wrap; gap: 8px 26px; margin: 0; padding: 0; list-style: none; }
+.works .works-title { font-size: 15px; font-weight: 600; color: var(--ink); }
+.works-row { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 6px 24px; align-items: baseline; }
+.works-app { margin-left: 4px; padding: 2px 7px; border-radius: var(--r-full); font-size: 12px; font-weight: 600; color: var(--primary-text); background: var(--primary-tint); }
+.works ul { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 18px; margin: 0; padding: 0; list-style: none; }
+.works-extra { display: none; }
+.works ul.is-open .works-extra { display: block; }
+.works-toggle {
+  font: 600 13px/1 var(--font); color: var(--primary-text); background: var(--primary-tint); border: 0;
+  padding: 6px 11px; border-radius: var(--r-full); cursor: pointer;
+}
+.works-toggle:hover { background: var(--primary-ring); }
+.works .works-note { max-width: 78ch; font-size: 13px; line-height: 1.55; }
+.works-note a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .works li { font: 500 17px/1.2 var(--font-display); color: var(--ink-muted); letter-spacing: -.01em; }
 .works li small { font: 500 11px/1 var(--font); color: var(--soft-ink); background: var(--soft); padding: 3px 6px; border-radius: var(--r-full); margin-left: 4px; vertical-align: 2px; }
 
@@ -687,6 +700,9 @@ sup a { text-decoration: none; padding: 0 2px; }
   .gallery-pof { margin-top: 40px; }
 }
 @media (max-width: 640px) {
+  .works-row { grid-template-columns: minmax(0, 1fr); }
+  .works ul { gap: 6px 16px; }
+  .works li { font-size: 16px; }
   :root { --section: 72px; --panda-w: 300px; --panda-h: 340px; }
   .wrap { width: min(1200px, 100% - 32px); }
   .gallery { margin-inline: -16px; padding-inline: 16px; }

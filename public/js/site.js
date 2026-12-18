@@ -57,6 +57,16 @@ const setMenu = (open) => {
 toggle.addEventListener('click', () => setMenu(!links.classList.contains('is-open')));
 links.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+// the tools strip under the hero: "+12" shows the rest of the list
+for (const b of $$('.works-toggle')) b.addEventListener('click', () => {
+  const ul = b.closest('ul'), first = $('.works-extra', ul);
+  ul.classList.add('is-open');
+  b.closest('li').remove();
+  first.tabIndex = -1; first.focus({ preventScroll: true });
+});
+// a link to a FAQ answer opens it
+const openTarget = () => { const t = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t?.tagName === 'DETAILS') t.open = true; };
+addEventListener('hashchange', openTarget); openTarget();
 const onScroll = () => nav.classList.toggle('is-stuck', scrollY > 8);
 addEventListener('scroll', onScroll, { passive: true }); onScroll();
 

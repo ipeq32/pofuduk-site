@@ -68,7 +68,7 @@ export function render(lang) {
   const id = {
     how: x('nasil-calisir', 'how-it-works'), features: x('ozellikler', 'features'), aiu: 'ai-usage',
     pofDl: x('pofuduk-indir', 'download-pofuduk'), aiuDl: x('ai-usage-indir', 'download-ai-usage'), privacy: x('guvenlik', 'privacy'),
-    download: x('indir', 'download'), support: x('destek', 'support'), faq: x('sss', 'faq'), stars: x('yildiz', 'star'),
+    download: x('indir', 'download'), support: x('destek', 'support'), faq: x('sss', 'faq'), stars: x('yildiz', 'star'), tools: x('araclar', 'tools'),
   };
 
   // strings the page script needs at run time
@@ -135,11 +135,11 @@ export function render(lang) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${x('Pofuduk ve AI Usage: masaüstü panda asistan ve yapay zeka limit halkası', 'Pofuduk and AI Usage: a desktop panda assistant and an AI limits ring')}</title>
-  <meta name="description" content="${x('Pofuduk ekranının kenarında oturan bir panda asistan: bilgisayarındaki Claude Code ya da Codex aboneliğiyle sohbet eder, izin verdiğin işleri yapar. AI Usage aboneliklerinin limitlerini tek halkada gösterir. İkisi de ücretsiz; Linux, Windows ve macOS için indirilebilir.', 'Pofuduk is a panda assistant that sits on the edge of your screen, chatting and working through the Claude Code or Codex subscription on your computer. AI Usage shows your AI subscription limits in one ring. Both are free to download for Linux, Windows and macOS.')}">
+  <meta name="description" content="${x('Pofuduk ekranının kenarında oturan bir panda asistan: Claude Code ya da Codex aboneliğinle sohbet eder; Claude Code, Codex, Cursor ve Antigravity dahil 21 kodlama aracını izler, ajanın işi bitince haber verir. AI Usage yapay zeka limitlerini tek halkada gösterir. İkisi de ücretsiz; Linux, Windows ve macOS için.', 'Pofuduk is a panda assistant on the edge of your screen. It chats through the Claude Code or Codex subscription on your computer and watches 21 coding tools, including Claude Code, Codex, Cursor and Antigravity, so it can tell you when your agent is done. AI Usage shows your AI limits in one ring. Both are free for Linux, Windows and macOS.')}">
   <meta name="theme-color" content="#fafaf7" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0a0b0a" media="(prefers-color-scheme: dark)">
   <meta property="og:title" content="Pofuduk · AI Usage">
-  <meta property="og:description" content="${x('Masaüstünde yaşayan, iş yapan bir panda ve yapay zeka aboneliklerinin limitlerini gösteren bir halka. Ücretsiz.', 'A desktop panda that gets things done, and a ring that shows your AI subscription limits. Free.')}">
+  <meta property="og:description" content="${x('Masaüstünde yaşayan, iş yapan bir panda ve yapay zeka limitlerini gösteren bir halka. Claude Code, Codex, Cursor ve Antigravity’yle çalışır. Ücretsiz.', 'A desktop panda that gets things done, and a ring that shows your AI limits. Works with Claude Code, Codex, Cursor and Antigravity. Free.')}">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="${x('tr_TR', 'en_US')}">
   <meta property="og:image" content="${SITE}/img/pofuduk-192.png">
@@ -207,7 +207,7 @@ export function render(lang) {
         <div class="hero-copy">
           <a class="badge rise" href="#${id.download}" style="--d:0"><span class="badge-dot"></span>${x('İki ücretsiz uygulama: Pofuduk ve AI Usage', 'Two free apps: Pofuduk and AI Usage')}${icon.arrow}</a>
           <h1 class="display rise" style="--d:1">${x('Masaüstünde yaşayan <em>bir panda asistan.</em>', 'A panda assistant <em>that lives on your desktop.</em>')}</h1>
-          <p class="lead rise" style="--d:2">${x('Pofuduk ekranının kenarında oturur. Bilgisayarındaki Claude Code ya da Codex aboneliğiyle sohbet eder, izin verdiğin işleri yapar ve kodlama ajanın işini bitirince haber verir. Yanındaki <a href="#${id.aiu}">AI Usage</a> da yapay zeka aboneliklerinde ne kadar hakkın kaldığını tek halkada gösterir.', 'Pofuduk sits on the edge of your screen. It chats and works through the Claude Code or Codex subscription already on your computer, asks before it writes a file or runs a command, and tells you when your coding agent is done. Its companion, <a href="#${id.aiu}">AI Usage</a>, shows how much of each AI subscription you have left in one ring.')}</p>
+          <p class="lead rise" style="--d:2">${x(`Pofuduk ekranının kenarında oturur. Bilgisayarındaki Claude Code ya da Codex aboneliğiyle sohbet eder ve izin verdiğin işleri yapar. Kodlama ajanın Cursor’da, Antigravity’de ya da terminalde çalışsın, işini bitirince haber verir. Yanındaki <a href="#${id.aiu}">AI Usage</a> da yapay zeka aboneliklerinde ne kadar hakkın kaldığını tek halkada gösterir.`, `Pofuduk sits on the edge of your screen. It chats and works through the Claude Code or Codex subscription already on your computer, and asks before it writes a file or runs a command. Whether your coding agent runs in Cursor, Antigravity or a terminal, it tells you when the agent is done. Its companion, <a href="#${id.aiu}">AI Usage</a>, shows how much of each AI subscription you have left in one ring.`)}</p>
           <div class="cta-row rise" style="--d:3">
             <a class="btn btn-primary btn-lg" id="hero-download" href="#${id.download}">${icon.download}<span id="hero-download-label">${runtime.download}</span></a>
             <a class="btn btn-subtle btn-lg" id="hero-aiu" href="#${id.aiuDl}">${icon.download}${x('AI Usage’ı indir', 'Download AI Usage')}</a>
@@ -248,11 +248,29 @@ export function render(lang) {
       </div>
 
       <div class="wrap works rise" style="--d:5">
-        <p>${x('Bilgisayarında kurulu olanla çalışır', 'Works with what’s already on your computer')}</p>
-        <ul>
-          <li>Claude Code</li><li>Codex</li><li>Gemini CLI <small>${x('deneysel', 'experimental')}</small></li>
-          <li>Ollama</li><li>${x('OpenAI uyumlu servisler', 'OpenAI-compatible servers')}</li><li>Anthropic API</li>
-        </ul>
+        <p class="works-title">${x('Kullandığın araçlarla çalışır', 'Works with the tools you already use')}</p>
+        <div class="works-row">
+          <p>${x('Ajan işi bitirince haber verir', 'Tells you when your agent is done')} <span class="works-app">Pofuduk</span></p>
+          <ul>
+            <li>Claude Code</li><li>Codex</li><li>Cursor</li><li>Antigravity</li><li>Gemini CLI</li><li>Copilot CLI</li><li>OpenCode</li><li>Cline</li><li>Zed</li>
+            ${['Roo Code', 'Qwen Code', 'Kimi', 'Amp', 'Factory Droid', 'Goose', 'Kilo CLI', 'Kilo Code', 'Pi', 'Codebuff', 'Xum (Mux)', 'Kode'].map(t => `<li class="works-extra">${t}</li>`).join('')}
+            <li class="works-more"><button class="works-toggle" type="button" aria-expanded="false">${x('+12 araç', '+12 more')}</button></li>
+          </ul>
+        </div>
+        <div class="works-row">
+          <p>${x('Sohbet eder, iş yapar', 'Chats and works through')} <span class="works-app">Pofuduk</span></p>
+          <ul>
+            <li>Claude Code</li><li>Codex</li><li>Gemini CLI <small>${x('deneysel', 'experimental')}</small></li>
+            <li>Ollama</li><li>${x('OpenAI uyumlu servisler', 'OpenAI-compatible servers')}</li><li>Anthropic API</li>
+          </ul>
+        </div>
+        <div class="works-row">
+          <p>${x('Limitlerini gösterir', 'Shows your limits')} <span class="works-app">AI Usage</span></p>
+          <ul>
+            <li>Claude</li><li>Codex</li><li>Cursor</li><li>Copilot</li><li>Antigravity</li><li>Gemini CLI</li><li>Windsurf</li><li>Kiro</li><li>OmniRoute</li><li>${x('37 API sağlayıcısı', '37 API providers')}</li>
+          </ul>
+        </div>
+        <p class="works-note">${x(`Claude Code ve Codex iki uygulamada da gerçek hesaplarla denendi; Pofuduk’ta Cursor’ın ve Pi’nin kayıtları da. Ötekiler araçların kaynak kodundan yazıldı ve örnek verilerle test edildi. Hangisinin nasıl denendiği <a href="${POF}#takip-ayarlar--takip" rel="noopener">Pofuduk’un</a> ve <a href="${AIU}#desteklenen-kaynaklar" rel="noopener">AI Usage’ın</a> README’lerinde yazıyor.`, `Claude Code and Codex were tried with real accounts in both apps, and so were Cursor’s and Pi’s logs in Pofuduk. The rest were written from each tool’s source code and tested with sample data. The READMEs of <a href="${POF}#takip-ayarlar--takip" rel="noopener">Pofuduk</a> and <a href="${AIU}#desteklenen-kaynaklar" rel="noopener">AI Usage</a> say how each one was tried.`)}</p>
       </div>
     </section>
 
@@ -277,7 +295,7 @@ export function render(lang) {
           <li style="--i:2">
             <span class="step-n">3</span>
             <h3>${x('Konuş, iş ver.', 'Talk, hand out work.')}</h3>
-            <p>${x('Sohbet et, bir iş ver, kodlama ajanını takip etsin. Dosya yazmadan ya da komut çalıştırmadan önce sana sorar.', 'Chat, give it a task, let it watch your coding agent. It asks before it writes a file or runs a command.')}</p>
+            <p>${x('Sohbet et, bir iş ver; Cursor’da, Antigravity’de ya da terminalde çalışan kodlama ajanını takip etsin. Dosya yazmadan ya da komut çalıştırmadan önce sana sorar.', 'Chat, give it a task, and let it watch your coding agent in Cursor, Antigravity or a terminal. It asks before it writes a file or runs a command.')}</p>
           </li>
         </ol>
       </div>
@@ -319,7 +337,7 @@ export function render(lang) {
             <div class="card-copy">
               <p class="eyebrow">${x('Ajan takibi', 'Agent watch')}</p>
               <h3>${x('Ajanın bitince tabela kaldırır.', 'Holds up a sign when your agent is done.')}</h3>
-              <p>${x('Claude Code ya da Codex bir işi bitirince tabelada ajanın adını, balonda işin ne kadar sürdüğünü ve son cevabın ilk cümlesini gösterir. Gemini CLI, Cursor, Antigravity, Zed, OpenCode gibi 19 aracın daha kayıtlarını izler. Panda gizliyse sistem bildirimi gönderir.', 'When Claude Code or Codex finishes, the sign says which agent it was, and the bubble says how long it took plus the first sentence of its last reply. It also watches the logs of 19 more tools, such as Gemini CLI, Cursor, Antigravity, Zed and OpenCode. If the panda is hidden, you get a system notification.')}</p>
+              <p>${x('Ajan bir işi bitirince tabelada adını, balonda işin ne kadar sürdüğünü ve son cevabın ilk cümlesini gösterir. Claude Code ve Codex’in yanında Cursor, Antigravity, Gemini CLI, Copilot CLI, Zed, OpenCode gibi 19 aracın daha kayıtlarını izler. Panda gizliyse sistem bildirimi gönderir.', 'When an agent finishes, the sign says which one it was, and the bubble says how long it took plus the first sentence of its last reply. Besides Claude Code and Codex, it watches the logs of 19 more tools, such as Cursor, Antigravity, Gemini CLI, Copilot CLI, Zed and OpenCode. If the panda is hidden, you get a system notification.')}</p>
             </div>
             <div class="demo demo-sign" data-demo aria-label="${x('Örnek: iş bitti tabelası', 'Example: the job-done sign')}">
               <div class="board" data-step="400"><b>Claude bitti!</b><small>giriş sayfası</small></div>
@@ -421,7 +439,7 @@ export function render(lang) {
           <div class="aiu-copy reveal">
             <p class="eyebrow">${x('AI Usage · ayrı, ücretsiz bir uygulama', 'AI Usage · a separate, free app')}</p>
             <h2>${x('Hangi abonelikte ne kadar hakkın kaldığını <em>tek halkada gör.</em>', 'See what’s left of every AI subscription <em>in one ring.</em>')}</h2>
-            <p class="lead-sm">${x('Panelde ya da tepside duran halka, en kısıtlı pencerede kalan yüzdeyi gösterir. Tıklayınca Claude’un 5 saatlik ve haftalık pencereleri, Codex’in limitleri ve OmniRoute’a bağlı hesaplar açılır.', 'A ring in your panel or tray shows what’s left in your tightest window. Click it for Claude’s 5-hour and weekly windows, Codex limits, and every account behind OmniRoute.')}</p>
+            <p class="lead-sm">${x('Panelde ya da tepside duran halka, en kısıtlı pencerede kalan yüzdeyi gösterir. Tıklayınca Claude’un 5 saatlik ve haftalık pencereleri, Codex’in limitleri ve OmniRoute’a bağlı hesaplar açılır. Ayarlardan Cursor, Copilot, Antigravity, Gemini CLI, Windsurf ve Kiro’yu açabilir, 37 API sağlayıcısının anahtarını ekleyebilirsin.', 'A ring in your panel or tray shows what’s left in your tightest window. Click it for Claude’s 5-hour and weekly windows, Codex limits, and every account behind OmniRoute. In settings you can turn on Cursor, Copilot, Antigravity, Gemini CLI, Windsurf and Kiro, or add keys for 37 API providers.')}</p>
             <div class="cta-row">
               <a class="btn btn-white" href="#${id.aiuDl}">${icon.download}${x('AI Usage’ı indir', 'Download AI Usage')}</a>
               <a class="btn btn-outline" href="${AIU}" rel="noopener">${icon.github}GitHub</a>
@@ -694,6 +712,11 @@ export function render(lang) {
             <summary>${x('Hangi aboneliklerle çalışır?', 'Which subscriptions does it work with?')}</summary>
             <p>${x('Claude Pro ya da Max (Claude Code ile), ChatGPT (Codex ile) ve Google hesabı ya da Google AI Pro (Gemini CLI ile, deneysel). Programın kurulu ve giriş yapılmış olması yeterli; modeli sohbetin altındaki çipten değiştirebilirsin.', 'Claude Pro or Max (through Claude Code), ChatGPT (through Codex), and a Google account or Google AI Pro (through Gemini CLI, experimental). The tool just needs to be installed and signed in; switch models from the chip under the chat.')}</p>
           </details>
+          <details id="${id.tools}">
+            <summary>${x('Cursor ya da Antigravity kullanıyorum. İşime yarar mı?', 'I use Cursor or Antigravity. Is this for me?')}</summary>
+            <p>${x('Evet. Pofuduk, Cursor’ın ve Antigravity’nin ajan kayıtlarını yalnızca okuyarak izler: ajan işini bitirince haber verir, soru sorduğunda ya da planını onaylamanı beklediğinde de söyler. Claude Code, Codex, Gemini CLI, Copilot CLI, OpenCode, Cline, Roo Code, Zed ve 11 aracın daha işinin bitişini aynı yolla izler. AI Usage da Cursor’ın, Copilot’un, Antigravity’nin, Windsurf’ün ve Kiro’nun kullanım limitlerini gösterir; bunlar ayarlardan tek tek açılır.', 'Yes. Pofuduk watches Cursor’s and Antigravity’s agent logs, read-only: it tells you when the agent is done, and also when it asks a question or waits for you to approve its plan. It watches Claude Code, Codex, Gemini CLI, Copilot CLI, OpenCode, Cline, Roo Code, Zed and 11 more tools the same way to see when they finish. AI Usage shows the usage limits of Cursor, Copilot, Antigravity, Windsurf and Kiro; you turn each one on in settings.')}</p>
+            <p>${x('Pofuduk’la sohbet etmek için ise Claude Code, Codex, Gemini CLI, Ollama ya da bir API gerekir; Cursor ve Antigravity aboneliğiyle sohbet etmez. Pofuduk’ta Cursor’ın kuralları gerçek kayıtlarla karşılaştırıldı. Antigravity’ninkiler ve AI Usage’daki bu araçların okuyucuları kaynak koddan yazıldı, gerçek bir hesapla henüz denenmedi.', 'To chat with Pofuduk you need Claude Code, Codex, Gemini CLI, Ollama or an API; it doesn’t chat through a Cursor or Antigravity subscription. In Pofuduk, Cursor’s rules were checked against real logs. Antigravity’s, and AI Usage’s readers for these tools, were written from source code and haven’t been tried with a real account yet.')}</p>
+          </details>
           <details>
             <summary>${x('Terminal kullanmam gerekir mi? Claude’u masaüstü uygulamasından kullanıyorum.', 'Do I need the terminal? I use Claude in the desktop app.')}</summary>
             <p>${x('Hayır, ikisi de normal bir uygulama gibi açılır. Claude aboneliğini kullanmak için ikisi de bilgisayarındaki Claude Code’dan yararlanır: Pofuduk onunla sohbet eder, AI Usage limitini onun girişiyle okur. Claude Code kurulu değilse ya da giriş yapılmamışsa ikisi de bir düğme gösterir. Düğme bir terminal penceresi açar, Claude Code’u Anthropic’in resmi komutuyla kurar ve girişi başlatır; pencerede Claude Code’un birkaç sorusunu yanıtlayıp tarayıcıda Claude hesabınla giriş yaparsın. Claude Code için Claude Pro, Max ya da üstü bir plan gerekir. Limit hesabına bağlı olduğu için masaüstü uygulamasında ve claude.ai’de sohbet ettikçe AI Usage’ın halkası da dolar. Masaüstü uygulamasının Code sekmesindeki işler Claude Code’un kayıtlarına yazılır: Pofuduk bunlar bitince de haber verir, AI Usage tokenlarını sayar. Sıradan sohbetler bu kayıtlara yazılmaz; tokenları sayılmaz ve bittiklerinde haber verilmez.', 'No, both open like any other app. To use your Claude subscription, both rely on Claude Code on your computer: Pofuduk chats through it, and AI Usage reads your limits with its sign-in. If Claude Code isn’t installed or signed in, both show a button. It opens a terminal window, installs Claude Code with Anthropic’s official command and starts the sign-in; you answer a few of Claude Code’s questions there and sign in with your Claude account in the browser. Claude Code needs a Claude Pro, Max or higher plan. Limits belong to your account, so chatting in the desktop app or on claude.ai fills AI Usage’s ring too. Work in the desktop app’s Code tab is written to Claude Code’s logs: Pofuduk tells you when it finishes, and AI Usage counts its tokens. Ordinary chats aren’t written there, so their tokens aren’t counted and you aren’t told when they finish.')}</p>
@@ -712,7 +735,7 @@ export function render(lang) {
           </details>
           <details>
             <summary>${x('AI Usage limitleri nereden biliyor?', 'Where does AI Usage get the limits from?')}</summary>
-            <p>${x('Claude ve Codex için sağlayıcının kendi kullanım servisine, OmniRoute için OmniRoute’un arayüzüne sorar. Tokenları ajanların bilgisayarındaki kayıt dosyalarından sayar.', 'For Claude and Codex it asks the provider’s own usage service; for OmniRoute, OmniRoute’s own API. It counts tokens from your agents’ log files on your computer.')}</p>
+            <p>${x('Claude ve Codex için sağlayıcının kendi kullanım servisine, OmniRoute için OmniRoute’un arayüzüne sorar. Ayarlardan açtığın Cursor, Copilot, Antigravity gibi araçlar için o aracın bu bilgisayardaki oturumunu ya da yerel sunucusunu, API anahtarları için sağlayıcının bakiye adresini kullanır. Tokenları ajanların bilgisayarındaki kayıt dosyalarından sayar.', 'For Claude and Codex it asks the provider’s own usage service; for OmniRoute, OmniRoute’s own API. For tools you turn on in settings, such as Cursor, Copilot or Antigravity, it reads that tool’s session or local server on this computer, and for API keys the provider’s balance endpoint. It counts tokens from your agents’ log files on your computer.')}</p>
           </details>
         </div>
       </div>
@@ -724,25 +747,28 @@ export function render(lang) {
     <div class="wrap footer-grid">
       <div class="footer-brand">
         <a class="brand" href="${home}"><img src="${R}img/pofuduk-192.png" alt="" width="28" height="28"><span>Pofuduk</span></a>
-        <p>${x('Masaüstünde yaşayan panda asistan ve yapay zeka limitlerini gösteren halka.', 'A desktop panda assistant, and a ring that shows your AI limits.')}</p>
+        <p>${x('Masaüstünde yaşayan panda asistan ve yapay zeka limitlerini gösteren halka. Claude Code, Codex, Cursor, Antigravity, Gemini CLI, Copilot ve daha fazlasıyla çalışır.', 'A desktop panda assistant, and a ring that shows your AI limits. Works with Claude Code, Codex, Cursor, Antigravity, Gemini CLI, Copilot and more.')}</p>
       </div>
       <nav aria-label="Pofuduk">
         <h4>Pofuduk</h4>
         <a href="#${id.pofDl}">${x('İndir', 'Download')}</a>
         <a href="${POF}/releases" rel="noopener">${x('Sürümler', 'Releases')}</a>
         <a href="${POF}" rel="noopener">GitHub</a>
+        <a href="${POF}#takip-ayarlar--takip" rel="noopener">${x('İzlediği araçlar', 'Tools it watches')}</a>
         <a class="footer-star" ${starLink(POF)}>${icon.star}${x('Yıldız ver', 'Star on GitHub')}</a>
       </nav>
       <nav aria-label="AI Usage">
         <h4>AI Usage</h4>
         <a href="#${id.aiuDl}">${x('İndir', 'Download')}</a>
         <a href="${AIU}" rel="noopener">GitHub</a>
+        <a href="${AIU}#desteklenen-kaynaklar" rel="noopener">${x('Desteklenen kaynaklar', 'Supported sources')}</a>
         <a class="footer-star" ${starLink(AIU)}>${icon.star}${x('Yıldız ver', 'Star on GitHub')}</a>
       </nav>
       <nav aria-label="${x('Destek', 'Support')}">
         <h4>${x('Destek', 'Support')}</h4>
         <a href="#${id.support}">${x('Hata bildir', 'Report a bug')}</a>
         <a href="#${id.support}">${x('Fikir öner', 'Suggest an idea')}</a>
+        <a href="#${id.tools}">${x('Hangi araçlarla çalışır?', 'Which tools does it work with?')}</a>
         <a href="#${id.faq}">${x('SSS', 'FAQ')}</a>
       </nav>
     </div>
@@ -753,7 +779,7 @@ export function render(lang) {
         <a href="${enHome}" lang="en" hreflang="en"${en ? ' aria-current="page"' : ''}>English</a>
       </div>
     </div>
-    <p class="wrap legal">${x('Claude, Claude Code, ChatGPT, Codex, Gemini ve diğer ürün adları sahiplerinin markalarıdır. Bu projeler Anthropic, OpenAI ya da Google ile bağlantılı değildir ve onlar tarafından onaylanmamıştır.', 'Claude, Claude Code, ChatGPT, Codex, Gemini and other product names are trademarks of their owners. These projects aren’t affiliated with or endorsed by Anthropic, OpenAI or Google.')}</p>
+    <p class="wrap legal">${x('Claude, Claude Code, ChatGPT, Codex, Gemini, Antigravity, Cursor, GitHub Copilot ve sayfada adı geçen diğer ürün adları sahiplerinin markalarıdır. Bu projeler bu şirketlerin hiçbiriyle bağlantılı değildir ve onlar tarafından onaylanmamıştır.', 'Claude, Claude Code, ChatGPT, Codex, Gemini, Antigravity, Cursor, GitHub Copilot and the other product names on this page are trademarks of their owners. These projects aren’t affiliated with or endorsed by any of those companies.')}</p>
   </footer>
 
   <!-- after a download, once: Pofi asks for a star for that app (js/site.js fills the name and link) -->

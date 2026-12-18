@@ -33,6 +33,12 @@ npm run build        # panda, yazı tipleri, görüntüler ve sayfalar
 
 **Metin kuralları.** Pofuduk'un menüleri, tabelası ve uyarıları şimdilik yalnızca Türkçe; yalnızca sohbet ayardaki dili izler. İngilizce sayfada uygulamanın kendi gösterdiği metinler bu yüzden Türkçe kalır ve altında İngilizce çevirisi durur (`app()` ve balonlardaki `gloss`). Lisans gereği "açık kaynak" değil "kaynak kodu açık" denir. Neyin gerçekten denendiği, neyin yalnızca derlendiği ayrı yazılır.
 
+**Araç listeleri.** Hero'nun altındaki "Kullandığın araçlarla çalışır" şeridi, ajan takibi kartı, SSS'deki "Cursor ya da Antigravity kullanıyorum" cevabı ve alt bilgi aynı sayıları kullanır; uygulamalar araç ekledikçe hepsini birlikte güncelle. Sayılar yayımlanmış sürümlerden alındı (Pofuduk 0.1.11, AI Usage 1.4.11):
+
+- **Pofuduk'un izlediği araçlar:** Claude Code ve Codex (`src/main/watch/agents.js`) ile `src/main/watch/others.js`'teki 21 kayıt. Cursor'ın editörü ile komut satırı ajanı, Kimi CLI ile Kimi Code birer ürün sayılır: toplam 21 ürün, Claude Code ve Codex'in yanında 19 araç.
+- **AI Usage:** "37 API sağlayıcısı", AI Usage README'sindeki destek tablosunun API anahtarı satırından sayıldı.
+- Pofuduk Cursor ve Antigravity'yi yalnızca izler; onlarla sohbet etmez. Metinlerde bu iki tür desteği karıştırma. Neyin gerçek bir hesapla denendiği iki uygulamanın README'sinde yazar ve şeridin altındaki not onları özetler.
+
 ## İndirme bağlantıları
 
 `js/site.js` açılışta her iki deponun GitHub'daki son sürümünü (`releases/latest`) sorar ve düğmeleri oradaki dosyalarla doldurur; ziyaretçinin sistemine uyan kart ve hero düğmesi seçilir. Her uygulamanın ayarı `APPS` listesindedir: depo, yedek sürüm etiketi (`tag`), dosya adı kalıpları (`assets`) ve yedek dosya adları (`fallback`). Sorgu cevap vermezse (çevrimdışı, istek sınırı, henüz yayımlanmış sürüm yok) yedek etiketin dosya adlarına bağlanır. Yeni bir sürüm çıkınca bir şey değiştirmek gerekmez; yalnızca dosya adlarının biçimi değişirse `assets` ve `fallback` güncellenir. Sayfada sunucunun yazdığı sürüm numaraları (`src/site/page.mjs`'in başındaki `POF_VERSION` ve `AIU_VERSION`) yalnızca ilk anda görünür.
