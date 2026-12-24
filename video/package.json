@@ -1,0 +1,9 @@
+{
+  "name": "pofuduk-video",
+  "private": true,
+  "type": "module",
+  "description": "Pofuduk ve AI Usage tanıtım filmleri: her kare koddan üretilir",
+  "dependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}

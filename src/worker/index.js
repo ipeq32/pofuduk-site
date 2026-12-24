@@ -1,6 +1,6 @@
 // The Worker in front of the static site. Files under public/ are served before this code runs
 // (wrangler.jsonc: assets); what reaches it is POST /api/ping, the apps' anonymous usage count,
-// and paths with no file, which go back to the assets for their usual 404.
+// paths with no file, which go back to the assets for their usual 404, and /video/ (run_worker_first).
 //
 // Pofuduk and AI Usage send, at most once a day and only while their "Kullanım sayımı" switch is
 // on: {"app", "id", "v", "os", "arch"}. id is a random UUID the app made for itself; nothing else
@@ -58,15 +58,81 @@ export function cutoff(now = new Date()) {
   return new Date(now.getTime() - KEEP_DAYS * 86400_000).toISOString().slice(0, 10);
 }
 
+/** The bytes a Range header asks for: [first, last], null to send the whole file, false for a range outside it. */
+export function parseRange(header, size) {
+  const m = /^bytes=(\d*)-(\d*)$/.exec(header || '');
+  if (!m || (!m[1] && !m[2])) return null;                       // also several ranges at once
+  const first = m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2]));
+  const last = m[1] && m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
+  if (m[1] && m[2] && Number(m[2]) < first) return null;
+  return first < size && last >= first ? [first, last] : false;
+}
+
+/** The part of a stream from byte first to byte last. */
+function part(body, first, last) {
+  const { readable, writable } = new FixedLengthStream(last - first + 1);
+  (async () => {
+    const reader = body.getReader(), writer = writable.getWriter();
+    try {
+      for (let at = 0; at <= last;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const from = Math.max(0, first - at), to = Math.min(value.length, last + 1 - at);
+        if (to > from) await writer.write(value.subarray(from, to));
+        at += value.length;
+      }
+      await writer.close();
+    } catch (e) { await writer.abort(e).catch(() => {}); }        // the visitor closed the page or jumped elsewhere
+    reader.cancel().catch(() => {});
+  })();
+  return readable;
+}
+
+// Static assets answer a Range request with the whole file (200). Safari only plays a video when it
+// gets the part it asked for (206), and no browser can jump inside one without it. Cloudflare's cache
+// cuts parts by itself without using the Worker's CPU time, so a file goes there on its first visit;
+// `part` is for the moment the cache doesn't have it after all.
+async function video(request, env, ctx) {
+  const range = request.headers.get('Range');
+  if (request.method !== 'GET' || !range) {
+    const whole = await env.ASSETS.fetch(request), res = new Response(whole.body, whole);
+    if (whole.ok) res.headers.set('Accept-Ranges', 'bytes'); else res.headers.set('Cache-Control', 'no-store');   // not the year of _headers
+    return res;
+  }
+  const cache = caches.default, key = new Request(request.url);
+  const cached = async () => { const res = await cache.match(new Request(request.url, { headers: { Range: range } })); return res?.status === 206 ? res : null; };
+  const kept = await cached();
+  if (kept) return kept;
+  const whole = await env.ASSETS.fetch(key);
+  if (whole.status !== 200) return video(new Request(request.url), env, ctx);
+  const headers = new Headers(whole.headers); headers.set('Accept-Ranges', 'bytes');
+  let body = whole.body, size = Number(headers.get('Content-Length'));
+  if (!size) { const bytes = await whole.arrayBuffer(); size = bytes.byteLength; body = new Response(bytes).body; }
+  const cut = parseRange(range, size);
+  if (!cut) {
+    await body.cancel();
+    if (cut === null) return video(new Request(request.url), env, ctx);
+    return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}` } });
+  }
+  const keep = env.ASSETS.fetch(key).then((copy) => { const res = new Response(copy.body, copy); res.headers.set('Content-Length', String(size)); return cache.put(key, res); }).catch(() => {});
+  const all = cut[1] - cut[0] + 1 === size;                      // bytes=0-, a browser's usual first request
+  if (all) ctx.waitUntil(keep);
+  else { await keep; const now = await cached(); if (now) { await body.cancel(); return now; } }
+  headers.set('Content-Range', `bytes ${cut[0]}-${cut[1]}/${size}`);
+  headers.set('Content-Length', String(cut[1] - cut[0] + 1));
+  return new Response(all ? body : part(body, ...cut), { status: 206, headers });
+}
+
 export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil(env.DB.prepare('DELETE FROM pings WHERE day < ?1').bind(cutoff(new Date(event.scheduledTime))).run());
   },
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === '/api/ping') {
       try { return await ping(request, env); } catch { return reply(500); }
     }
+    if (url.pathname.startsWith('/video/')) return video(request, env, ctx);
     return env.ASSETS.fetch(request);
   },
 };

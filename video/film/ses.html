@@ -1,0 +1,121 @@
+<!DOCTYPE html><meta charset="utf-8"><title>ses</title>
+<script type="module">
+// Sound of a film, computed offline: a small score, the app's own sounds (src/renderer/shared/sounds.js)
+// at the moments the panda makes them, and a few interface sounds.
+import { Sounds } from '/app/ui/shared/sounds.js';
+const RATE = 48000, hz = (n) => 440 * 2 ** ((n - 69) / 12);
+let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+class Late extends Sounds {          // the app's synth, each sound shifted to its film second
+  constructor(ctx, out, vol) { super(); this.ctx = ctx; this.master = ctx.createGain(); this.master.gain.value = vol; this.master.connect(out); this.base = 0; this.s = { sounds: { enabled: true, babble: true, babblePitch: 1, taskDone: 'tada' } }; }
+  ensure() { return this.ctx; } keepAwake() {}
+  tone(o) { super.tone({ ...o, at: (o.at || 0) + this.base }); }
+  noise(o) { super.noise({ ...o, at: (o.at || 0) + this.base }); }
+}
+
+function room(ctx, sec, tone) {
+  const n = Math.floor(sec * RATE), b = ctx.createBuffer(2, n, RATE);
+  for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let lp = 0; for (let i = 0; i < n; i++) { const k = i / n; lp += ((rnd() * 2 - 1) - lp) * (tone * (1 - k * .7)); d[i] = lp * (1 - k) ** 3; } }
+  const v = ctx.createConvolver(); v.buffer = b; return v;
+}
+
+function band(ctx, out, wet) {
+  const env = (g, t, a, peak, d) => { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.setTargetAtTime(0, t + a, d); };
+  const osc = (type, f, t, stop, to, det = 0) => { const o = ctx.createOscillator(); o.type = type; o.frequency.value = f; o.detune.value = det; o.connect(to); o.start(t); o.stop(stop); return o; };
+  const pan = (p) => { const n = ctx.createStereoPanner(); n.pan.value = p; n.connect(out); const s = ctx.createGain(); s.gain.value = .32; n.connect(s); s.connect(wet); return n; };
+  const lanes = [-.35, -.12, .12, .35].map(pan), mid = pan(0);
+  return {
+    // wooden bar: the note and its fourth partial, which dies at once
+    marimba(n, t, v = 1, lane = 1) { const g = ctx.createGain(), h = ctx.createGain(), f = hz(n); env(g, t, .004, .2 * v, .19); env(h, t, .002, .075 * v, .035); g.connect(lanes[lane % 4]); h.connect(lanes[lane % 4]); osc('sine', f, t, t + 1.6, g); osc('sine', f * 3.98, t, t + .4, h); },
+    // soft electric piano: two-operator FM
+    keys(n, t, len, v = 1, lane = 2) { const g = ctx.createGain(), m = ctx.createGain(), f = hz(n); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.1 * v, t + .008); g.gain.setTargetAtTime(.045 * v, t + .01, .25); g.gain.setTargetAtTime(0, t + len, .22); m.gain.setValueAtTime(f * 1.4 * v, t); m.gain.setTargetAtTime(f * .12, t, .18); g.connect(lanes[lane % 4]); const c = osc('sine', f, t, t + len + 1.5, g); osc('sine', f * 2, t, t + len + 1.5, m); m.connect(c.frequency); },
+    pad(notes, t, len, v = 1) { const lp = ctx.createBiquadFilter(), g = ctx.createGain(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(420, t); lp.frequency.linearRampToValueAtTime(900, t + len * .6); lp.frequency.linearRampToValueAtTime(480, t + len + .8); lp.Q.value = .3; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.021 * v, t + .7); g.gain.setValueAtTime(.021 * v, t + len - .1); g.gain.linearRampToValueAtTime(0, t + len + 1); lp.connect(g); g.connect(mid); for (const n of notes) for (const d of [-7, 6]) osc('sawtooth', hz(n), t, t + len + 1.1, lp, d); },
+    bass(n, t, len, v = 1) { const lp = ctx.createBiquadFilter(), g = ctx.createGain(); lp.type = 'lowpass'; lp.frequency.value = 320; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.26 * v, t + .012); g.gain.setTargetAtTime(.13 * v, t + .02, .15); g.gain.setTargetAtTime(0, t + len, .05); lp.connect(g); g.connect(out); osc('triangle', hz(n), t, t + len + .5, lp); },
+    kick(t, v = 1) { const g = ctx.createGain(), o = ctx.createOscillator(); o.frequency.setValueAtTime(125, t); o.frequency.exponentialRampToValueAtTime(46, t + .11); env(g, t, .003, .34 * v, .075); o.connect(g); g.connect(out); o.start(t); o.stop(t + .6); },
+    tick(t, v = 1, f = 7200, d = .022) { const n = Math.floor(RATE * .14), b = ctx.createBuffer(1, n, RATE), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = rnd() * 2 - 1; const s = ctx.createBufferSource(), hp = ctx.createBiquadFilter(), g = ctx.createGain(); hp.type = 'highpass'; hp.frequency.value = f; s.buffer = b; env(g, t, .002, .05 * v, d); s.connect(hp); hp.connect(g); g.connect(lanes[3]); s.start(t); },
+    snap(t, v = 1) { const n = Math.floor(RATE * .3), b = ctx.createBuffer(1, n, RATE), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = rnd() * 2 - 1; const s = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain(); bp.type = 'bandpass'; bp.frequency.value = 1900; bp.Q.value = .9; s.buffer = b; env(g, t, .002, .11 * v, .045); s.connect(bp); bp.connect(g); g.connect(mid); s.start(t); },
+  };
+}
+
+// 100 beats a minute: a bar is 2.4 s, and the scenes change on (half) bars
+const BEAT = .6, BAR = 2.4;
+// the band, starting dt seconds later
+const later = (b, dt) => Object.fromEntries(Object.entries(b).map(([k, play]) => [k, (...x) => { x[['kick', 'tick', 'snap'].includes(k) ? 0 : 1] += dt; play(...x); }]));
+const SCORES = {
+  // kes: a part of the combined film, without its closing bars
+  pofuduk(b, kes = false) {
+    const C = [[48, [64, 67, 71, 74]], [45, [64, 67, 69, 72]], [41, [60, 64, 65, 69]], [43, [59, 62, 67, 69]]];   // Cmaj9  Am7  Fmaj7  G6
+    const Q = [[45, [60, 64, 67, 69]], [41, [60, 64, 65, 69]], [50, [60, 62, 65, 69]], [43, [59, 62, 65, 67]]];      // Am7 Fmaj7 Dm7 G7
+    const TUNE = [[0, 79, .5], [1, 76, 0], [1.5, 79, 0], [2.5, 81, 0], [3, 79, 0], [4, 76, 0], [5, 74, 0], [5.5, 72, 0], [7, 74, 0], [8, 76, 0], [9, 72, 0], [9.5, 76, 0], [10.5, 79, 0], [11, 76, 0], [12, 74, 0], [13, 71, 0], [13.5, 74, 0], [15, 67, 0]];
+    for (let bar = 0; bar < (kes ? 22 : 24); bar++) {
+      const t = bar * BAR, quiet = bar >= 16 && bar < 19, last = bar >= 22, full = (bar >= 3 && bar < 16) || (bar >= 19 && bar < 22), [root, ch] = (quiet ? Q[bar - 16] : last ? [C[2], C[0]][bar - 22] : C[bar % 4]);
+      b.pad(ch.map((n) => n - 12), t, BAR, quiet ? 1.25 : 1);
+      if (bar === 23) { [60, 64, 67, 71, 74, 79, 84].forEach((n, i) => b.marimba(n, t + i * .1, .9 - i * .06, i)); b.bass(36, t, 2.6, .9); continue; }
+      const pat = [0, 2, 1, 3, 2, 1, 3, 2];
+      for (let i = 0; i < 8; i++) { if (quiet && i % 2) continue; b.marimba(ch[pat[i]] + (i === 3 && bar % 2 ? 12 : 0), t + i * BEAT / 2 + (i % 2 ? .02 : 0), (i % 2 ? .5 : .72) * (bar < 1 ? .7 : 1), i); }
+      if (bar >= 1) { b.bass(root, t, BEAT * 1.3, .9); if (!quiet) { b.bass(root, t + BEAT * 1.5, BEAT * .4, .6); b.bass(root + (bar % 2 ? 7 : 12), t + BEAT * 2.5, BEAT * .9, .7); } }
+      if (full) { b.kick(t, .9); b.kick(t + BEAT * 2, .8); if (bar % 4 === 3) b.kick(t + BEAT * 3.5, .5); for (const k of [1, 3]) b.snap(t + BEAT * k, .8); for (let i = 0; i < 8; i++) b.tick(t + i * BEAT / 2 + (i % 2 ? .02 : 0), i % 2 ? .9 : .5); }
+      else if (last) for (let i = 0; i < 8; i++) b.tick(t + i * BEAT / 2, .4);
+    }
+    for (const s of [4 * BAR, 11 * BAR, 19 * BAR]) for (const [at, n] of TUNE) { if (s === 19 * BAR && at >= 12) continue; b.keys(n, s + at * BEAT, BEAT * .8, .62, 2); }
+    if (!kes) [84, 88, 91, 96].forEach((n, i) => b.marimba(n, 58 + i * .12, .34, i));
+  },
+  birlikte(b) {
+    SCORES.pofuduk(b, true);
+    // two bars over the look at the ring: F, then A7, which leads into AI Usage's D minor
+    const c = later(b, 22 * BAR);
+    [[41, [65, 69, 72, 76]], [45, [64, 67, 69, 73]]].forEach(([root, ch], bar) => { const t = bar * BAR; c.pad(ch.map((n) => n - 12), t, BAR, 1.25); c.bass(root, t, BEAT * 2.4, .9); for (let i = 0; i < 8; i++) if (bar || i % 2 === 0) c.marimba(ch[i % 4] + (i > 3 ? 12 : 0), t + i * BEAT / 2, .34 + bar * i * .03, i); });
+    SCORES.aiusage(later(b, 24 * BAR), true);
+    const e = later(b, 44 * BAR);
+    [[46, [62, 65, 69, 74]], [48, [64, 67, 72, 76]]].forEach(([root, ch], bar) => { const t = bar * BAR; e.pad(ch.map((n) => n - 12), t, BAR, 1.3); e.bass(root, t, BEAT * 1.6, .95); e.bass(root, t + BEAT * 2.5, BEAT * .9, .6); ch.forEach((n, i) => e.keys(n, t + i * .012, BEAT * 1.6, .6, i)); for (let i = 0; i < 8; i++) { e.marimba(ch[[0, 2, 1, 3, 2, 1, 3, 2][i]] + 12, t + i * BEAT / 2, i % 2 ? .3 : .42, i); e.tick(t + i * BEAT / 2, .4); } });
+    [53, 60, 65, 69, 72, 77, 81, 84].forEach((n, i) => { e.keys(n, 2 * BAR + i * .09, 1.5, .9 - i * .06, i); e.marimba(n + 12, 2 * BAR + i * .09, .4 - i * .03, i); }); e.pad([53, 57, 60, 65], 2 * BAR, 1.2, 1.2); e.bass(29, 2 * BAR, 2, .9);
+  },
+  aiusage(b, kes = false) {
+    const C = [[38, [65, 69, 72, 76]], [46, [62, 65, 69, 74]], [41, [60, 64, 69, 72]], [36, [62, 64, 67, 72]]];       // Dm9  Bbmaj7  Fmaj7  C
+    const TUNE = [[0, 81, 1.6], [2, 79, .8], [3, 76, .8], [4, 77, 1.6], [6, 74, 1], [8, 76, 1.6], [10, 72, .8], [11, 74, .8], [12, 76, 2.4]];
+    for (let bar = 0; bar < (kes ? 20 : 22); bar++) {
+      const t = bar * BAR, calm = bar < 2 || bar === 13, last = bar >= 20, [root, ch] = last ? [C[1], C[2]][bar - 20] : C[bar % 4];
+      b.pad(ch.map((n) => n - 12), t, BAR, 1.3);
+      if (bar === 21) { [53, 60, 64, 69, 72, 76, 81].forEach((n, i) => b.keys(n, t + i * .09, 1.6, .9 - i * .06, i)); b.bass(29, t, 2.8, .9); continue; }
+      ch.forEach((n, i) => b.keys(n, t + i * .012, BEAT * 1.1, .62, i)); if (!calm) ch.forEach((n, i) => b.keys(n, t + BEAT * 2.5 + i * .01, BEAT * .5, .42, i));
+      for (let i = 0; i < 8; i++) if (!calm || i % 2 === 0) b.marimba(ch[[0, 3, 1, 2, 3, 1, 2, 0][i]] + 12, t + i * BEAT / 2, i % 2 ? .2 : .3, i);
+      if (bar >= 1) { b.bass(root, t, BEAT * 1.4, 1); if (!calm) { b.bass(root, t + BEAT * 2.5, BEAT * .4, .7); b.bass(root + 12, t + BEAT * 3, BEAT * .6, .55); } }
+      if (!calm && !last) { for (const k of [0, 1, 2, 3]) b.kick(t + BEAT * k, .72); for (const k of [1, 3]) b.snap(t + BEAT * k, .55); for (let i = 0; i < 4; i++) b.tick(t + BEAT * (i + .5), .85, 8200, .03); }
+    }
+    for (const s of [4 * BAR, 9 * BAR, 16 * BAR]) for (const [at, n, len] of TUNE) b.keys(n, s + at * BEAT, BEAT * len, .6, 1);
+  },
+};
+const UI = {
+  tik: (s) => { s.tone({ f: 1500, to: 900, dur: .03, vol: .22, type: 'triangle', attack: .002 }); s.tone({ f: 900, to: 600, dur: .03, vol: .12, at: .07, type: 'triangle', attack: .002 }); },
+  tus: (s) => s.noise({ dur: .03, vol: .1, from: 2600 + rnd() * 900, to: 1500, q: 1.4 }),
+  gecis: (s) => s.noise({ dur: .7, vol: .1, from: 260, to: 1700, q: .7 }),
+  satir: (s) => s.tone({ f: 620, to: 740, dur: .06, vol: .1, type: 'triangle', attack: .004 }),
+  dolum: (s) => s.tone({ f: 240, to: 560, dur: .9, vol: .07, type: 'triangle', attack: .1 }),
+  bildirim: (s) => { s.bell(hz(81), 0, .16, .9); s.bell(hz(86), .12, .14, 1.1); },
+};
+// events: [[second, name, text], ...] → interleaved 16-bit stereo, in pieces
+window.mix = async (name, dur, events) => {
+  const ctx = new OfflineAudioContext(2, Math.ceil(dur * RATE), RATE);
+  const master = ctx.createDynamicsCompressor(); master.threshold.value = -14; master.ratio.value = 2.5; master.attack.value = .01; master.release.value = .2;
+  const fade = ctx.createGain(); fade.gain.setValueAtTime(1, dur - 1.4); fade.gain.linearRampToValueAtTime(0, dur - .02); master.connect(fade); fade.connect(ctx.destination);
+  const music = ctx.createGain(); music.connect(master);
+  const verb = room(ctx, 2.2, .35), wet = ctx.createGain(); wet.gain.value = .9; wet.connect(verb); const back = ctx.createGain(); back.gain.value = .5; verb.connect(back); back.connect(music);
+  music.gain.setValueAtTime(.8, 0);
+  // the music steps back a little when something speaks
+  const loud = new Set(['taskDone', 'babble', 'reminder', 'approval', 'bildirim', 'land']);
+  let free = 0; for (const [t, n, text] of events) if (loud.has(n) && t > free) { const len = n === 'babble' ? Math.min(2.6, text.length * .04) : .9; music.gain.setTargetAtTime(.5, Math.max(0, t - .06), .05); music.gain.setTargetAtTime(.8, t + len, .3); free = t + len + .4; }
+  SCORES[name](band(ctx, music, wet));
+  const app = new Late(ctx, master, .62), talk = new Late(ctx, master, .3), ui = new Late(ctx, master, .55);
+  for (const [t, n, text] of events) {
+    if (n === 'babble') { talk.base = t; talk.babble(text.slice(0, 54), { force: true }); }
+    else if (UI[n]) { ui.base = t; UI[n](ui); }
+    else { app.base = t; app.play(n, { force: true }); }
+  }
+  const buf = await ctx.startRendering(), l = buf.getChannelData(0), r = buf.getChannelData(1), out = new Int16Array(l.length * 2);
+  let peak = 0; for (let i = 0; i < l.length; i++) peak = Math.max(peak, Math.abs(l[i]), Math.abs(r[i]));
+  const k = peak > .98 ? .98 / peak : 1; for (let i = 0; i < l.length; i++) { out[2 * i] = l[i] * k * 32767; out[2 * i + 1] = r[i] * k * 32767; }
+  const bytes = new Uint8Array(out.buffer); let s = ''; for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode(...bytes.subarray(i, i + 32768));
+  return { peak, data: btoa(s) };
+};
+document.title = 'hazir';
+</script>

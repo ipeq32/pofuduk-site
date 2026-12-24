@@ -259,7 +259,7 @@ async function latestRelease(app) {
 })();
 
 // ---- hero: the panda --------------------------------------------------------------------------
-const stage = $('#stage'), wrap = $('#panda-wrap'), canvas = $('#panda'), bubble = $('#bubble'), term = $('#term');
+const stage = $('#stage'), wrap = $('#panda-wrap'), canvas = $('#panda'), bubble = $('#bubble');
 let panda = null, bubbleTimer = 0, bubbleRaf = 0, heroVisible = true;
 new IntersectionObserver(([e]) => { heroVisible = e.isIntersecting; }).observe(stage);
 
@@ -288,6 +288,53 @@ function say([text, gloss], ms = 3200) {
   if (!calm) follow();
   bubbleTimer = setTimeout(() => { bubble.classList.remove('is-on'); cancelAnimationFrame(bubbleRaf); }, ms);
 }
+
+const hush = () => { clearTimeout(bubbleTimer); bubble.classList.remove('is-on'); cancelAnimationFrame(bubbleRaf); };
+
+// ---- hero: the film ---------------------------------------------------------------------------
+// Nothing of it loads before a click. The two buttons over the picture play its two parts; "4K" is
+// there only where the browser says it can play that file smoothly.
+const film = $('#film'), video = $('#film-video'), parts = $$('.film-parts button', film), uhd = $('#film-uhd');
+const filming = () => !video.paused && !video.ended;
+let jump = null;   // the second to go to once the file is open
+function watch(from) {
+  film.classList.add('is-open'); stage.classList.add('is-watching');
+  video.controls = true;
+  hush();
+  if (from != null) { if (video.readyState) video.currentTime = from; else jump = from; }
+  video.play().catch(() => { /* the player's own button is there */ });
+}
+function mark() {
+  if (jump != null) return;
+  const t = video.currentTime, from = parts.map(b => +b.dataset.from), end = video.duration || Infinity;
+  parts.forEach((b, i) => {
+    const to = from[i + 1] ?? end;
+    b.style.setProperty('--p', Math.min(1, Math.max(0, (t - from[i]) / (to - from[i]))).toFixed(4));
+    b.toggleAttribute('aria-current', film.classList.contains('is-open') && t >= from[i] && t < to);
+  });
+  film.classList.toggle('is-end', t >= +video.dataset.end);
+}
+video.controls = false;
+video.addEventListener('loadedmetadata', () => { if (jump != null) { video.currentTime = jump; jump = null; } });
+$('#film-play').addEventListener('click', () => { watch(); video.focus({ preventScroll: true }); });
+for (const b of parts) b.addEventListener('click', () => watch(+b.dataset.from));
+for (const e of ['timeupdate', 'seeking', 'play']) video.addEventListener(e, mark);
+video.addEventListener('ended', () => { if (heroVisible) say(T.filmEnd, 5200); });
+
+navigator.mediaCapabilities?.decodingInfo({ type: 'file', video: { contentType: video.dataset.uhdType, width: 3840, height: 2160, bitrate: 2e6, framerate: 60 } })
+  .then((can) => { uhd.hidden = !(can.supported && can.smooth); }).catch(() => { /* stays hidden */ });
+function setUhd(on) {
+  const t = video.currentTime;
+  uhd.setAttribute('aria-pressed', String(on));
+  // the last picture stays up while the other file opens
+  const still = document.createElement('canvas');
+  if (video.readyState > 1) { still.width = video.videoWidth; still.height = video.videoHeight; still.getContext('2d').drawImage(video, 0, 0); video.after(still); }
+  for (const e of ['seeked', 'playing', 'error']) video.addEventListener(e, () => still.remove(), { once: true });
+  video.src = on ? video.dataset.uhd : $('source', video).src;
+  watch(t);
+}
+uhd.addEventListener('click', () => setUhd(uhd.getAttribute('aria-pressed') !== 'true'));
+video.addEventListener('error', () => { if (uhd.getAttribute('aria-pressed') === 'true') { uhd.hidden = true; setUhd(false); } });
 
 const actions = {
   wave() { panda?.act('wave', 2200); say(T.hello, 2400); },
@@ -449,31 +496,20 @@ document.addEventListener('click', (e) => {
   if (app) setTimeout(() => showToast(app, 'dl'), 1500);
 });
 
-async function playTerminal() {
-  const lines = $$('span', term).filter(s => !s.classList.contains('t-dim'));
-  if (calm) return;
-  term.classList.add('is-typing');
-  lines.forEach(l => l.classList.remove('on'));
-  for (const l of lines) {
-    while (!heroVisible) await sleep(400);
-    await sleep(l.classList.contains('t-done') ? 1100 : 750);
-    l.classList.add('on');
-  }
-}
-
 async function heroScript() {
   if (calm || DEBUG) return;
+  const free = async () => { while (!heroVisible || document.hidden || filming()) await sleep(1000); };
   await sleep(900);
-  actions.wave();
-  await playTerminal();
-  actions.sign();
-  await sleep(9000);
-  while (!heroVisible || document.hidden) await sleep(1000);
+  if (!filming()) actions.wave();
+  await sleep(3600);
+  if (!film.classList.contains('is-open')) say(T.filmAsk, 5200);
+  await sleep(14000);
+  await free();
   askStar();
   let i = 0;
   for (;;) {
     await sleep(14000);
-    while (!heroVisible || document.hidden) await sleep(1000);
+    await free();
     if (bubble.classList.contains('is-on')) continue;
     const line = T.idle[i++ % T.idle.length];
     if (/limit/i.test(line[0])) panda?.act('think', 2600);

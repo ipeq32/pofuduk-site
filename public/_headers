@@ -12,3 +12,6 @@
   Cache-Control: public, max-age=86400
 /img/*
   Cache-Control: public, max-age=86400
+# the page asks for videos with their version in the address (scripts/pages.mjs)
+/video/*
+  Cache-Control: public, max-age=31536000, immutable

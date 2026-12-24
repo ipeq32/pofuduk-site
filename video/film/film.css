@@ -1,0 +1,56 @@
+/* Both films. Type and colours are the site's (public/css/site.css); the app pages keep their own. */
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #fff; color-scheme: light; }
+#film { position: relative; width: 1920px; height: 1080px; overflow: hidden; font: 400 28px/1.5 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+#film, .acik {
+  --ink: #0c0d0b; --mut: #4c5249; --accent: #167a3c; --panel: rgba(255, 255, 255, .78); --hair: rgba(20, 40, 25, .12); color: var(--ink); }
+#film.koyu, .koyu { --ink: #f4f6f3; --mut: #a3a8a2; --accent: #ffc533; --panel: rgba(24, 26, 27, .86); --hair: rgba(255, 255, 255, .1); color: var(--ink); }
+#film.koyu, .katman.koyu { background: #07080a; }
+/* one film inside another: a light or dark layer of the combined film */
+.katman { inset: 0; width: 1920px; height: 1080px; overflow: hidden; transform-origin: 0 0; }
+#film .katman.bos { background: none; }
+.katman > *, #film > *, .stage, .stage > * { position: absolute; }
+.stage { inset: 0; transform-origin: 0 0; }
+.actor { border: 0; left: 0; top: 0; background: transparent; transform-origin: 0 0; pointer-events: none; }
+.take { left: 0; top: 0; transform-origin: 0 0; }
+
+/* captions */
+.cap h2 { margin: 0; font: 500 var(--size)/1.08 'Outfit', sans-serif; letter-spacing: -.025em; text-wrap: balance; }
+.cap .line { display: block; }
+.cap .w { display: inline-block; overflow: hidden; vertical-align: top; padding: .06em .04em .16em; margin: -.06em -.04em -.16em; }
+.cap .w > i { display: inline-block; font-style: normal; will-change: transform; }
+.cap em { font-style: normal; color: var(--accent); }
+.cap .sub { margin: 26px 0 0; font-size: 33px; line-height: 1.45; color: var(--mut); text-wrap: pretty; }
+.cap .eyebrow { margin: 0 0 20px; font-weight: 600; font-size: 28px; color: var(--accent); }
+
+/* the desktop's panel */
+.panel { left: 24px; right: 24px; bottom: 16px; height: 64px; border-radius: 20px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--hair), 0 10px 30px rgba(20, 50, 30, .10); display: flex; align-items: center; gap: 14px; padding: 0 22px 0 14px; }
+.panel .app { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; color: var(--ink); background: rgba(20, 50, 30, .07); }
+.koyu .panel .app { background: rgba(255, 255, 255, .07); color: #cdcdcd; }
+.panel .app img { width: 42px; height: 42px; }
+.panel .grow { flex: 1; }
+.panel .tray { display: flex; align-items: center; gap: 18px; color: var(--ink); }
+.panel .clock { font: 600 24px 'Inter'; font-variant-numeric: tabular-nums; min-width: 78px; text-align: right; }
+.pointer { left: 0; top: 0; width: 0; height: 0; z-index: 50; }
+.pointer svg { position: absolute; left: -6px; top: -5px; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .28)); transform-origin: 6px 5px; }
+.pointer b { position: absolute; left: -40px; top: -40px; width: 80px; height: 80px; border-radius: 50%; border: 5px solid var(--accent); }
+
+/* a terminal, as on the site */
+.term { width: 860px; border-radius: 18px; background: #0c0e0c; box-shadow: 0 0 0 1px #232723, 0 30px 70px rgba(12, 40, 22, .28); overflow: hidden; }
+.term .bar { height: 50px; background: #151815; display: flex; align-items: center; gap: 10px; padding: 0 20px; font: 500 20px 'Plex Mono', monospace; color: #8b918a; }
+.term .bar i { width: 14px; height: 14px; border-radius: 50%; background: #343a34; }
+.term .bar span { margin-left: 12px; } .term .bar u { margin-left: auto; text-decoration: none; color: #e1e5e0; font-variant-numeric: tabular-nums; }
+.term pre { margin: 0; padding: 24px 28px; height: 316px; font: 400 25px/1.72 'Plex Mono', monospace; color: #e1e5e0; }
+.term .dim { color: #8b918a; } .term .you { color: #f2b544; } .term .ok { color: #5fd68a; }
+
+/* chips */
+.chips { display: flex; flex-wrap: wrap; gap: 14px; }
+.chips span { font: 500 27px/1 'Inter'; padding: 15px 22px; border-radius: 999px; background: rgba(255, 255, 255, .85); box-shadow: inset 0 0 0 1.5px var(--hair); color: var(--ink); }
+.koyu .chips span { background: #121314; }
+.chips span.more { background: var(--ink); color: #fff; } .koyu .chips span.more { background: #f4f4f6; color: #07080a; }
+
+/* end card */
+.son { inset: 0; text-align: center; }
+.son .ad { font: 600 190px/1 'Outfit'; letter-spacing: -.045em; }
+.son .soz { font: 400 44px/1.4 'Inter'; color: var(--mut); }
+.son .url { display: inline-block; font: 600 42px/1 'Inter'; color: var(--ink); }

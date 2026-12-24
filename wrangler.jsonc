@@ -1,8 +1,8 @@
 // Cloudflare Workers: `npm run deploy` uploads public/ and serves it at pofuduk.kshup.com (the
 // DNS record and certificate come with the custom domain). Response headers (CSP and caching)
 // come from public/_headers. Files are served before the Worker runs; src/worker/index.js only
-// sees POST /api/ping (the apps' anonymous usage count, kept in the D1 database pofuduk-sayim)
-// and paths with no file. The cron deletes count rows older than a year every night (UTC);
+// sees POST /api/ping (the apps' anonymous usage count, kept in the D1 database pofuduk-sayim),
+// /video/* and paths with no file. The cron deletes count rows older than a year every night (UTC);
 // ratelimits caps how many pings one address may send a minute.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
@@ -11,7 +11,9 @@
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./public",
-    "binding": "ASSETS"
+    "binding": "ASSETS",
+    // the film: the Worker answers the part of the file a player asks for
+    "run_worker_first": ["/video/*"]
   },
   "d1_databases": [
     {

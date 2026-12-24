@@ -19,6 +19,7 @@ Adrese `?debug` eklenirse hero'daki otomatik gösteri durur ve panda `window.pof
 | `public/js/panda.js` | `src/panda.js`, three.js ile birlikte esbuild'le paketlenir. Model yükleme ve kol/tabela kodu Pofuduk'un `src/renderer/pet/` dosyalarından alındı. |
 | `public/models/panda.glb` | Pofuduk deposundaki `assets/model/panda.glb` |
 | `public/img/*.webp` | AI Usage deposundaki `docs/*.png` (örnek veriyle, `--demo`) |
+| `public/video/*` | Tanıtım filmi, `video/` klasöründe koddan üretilir (`video/README.md`): her dil için 1080p (H.264) ve 4K (AV1), bir de ortak kapak |
 | `public/fonts/`, `public/css/fonts.css` | Fontsource (SIL OFL): başlıklarda Outfit, metinde Inter, kodda IBM Plex Mono, pandanın tabelasında Nunito; yalnızca latin ve latin-ext |
 | `public/index.html`, `public/en/index.html` | `src/site/page.mjs` şablonundan `scripts/pages.mjs` üretir. İki dil yan yana yazılır: `x('Türkçe', 'English')`. |
 | `css/site.css`, `js/site.js`, `js/theme.js` | Elle yazıldı. Sayfanın çalışırken kullandığı metinler (indirme bilgisi, balonlar) şablondaki `#i18n` bloğundan gelir. |
@@ -38,6 +39,16 @@ npm run build        # panda, yazı tipleri, görüntüler ve sayfalar
 - **Pofuduk'un izlediği araçlar:** Claude Code ve Codex (`src/main/watch/agents.js`) ile `src/main/watch/others.js`'teki 21 kayıt. Cursor'ın editörü ile komut satırı ajanı, Kimi CLI ile Kimi Code birer ürün sayılır: toplam 21 ürün, Claude Code ve Codex'in yanında 19 araç.
 - **AI Usage:** "37 API sağlayıcısı", AI Usage README'sindeki destek tablosunun API anahtarı satırından sayıldı.
 - Pofuduk Cursor ve Antigravity'yi yalnızca izler; onlarla sohbet etmez. Metinlerde bu iki tür desteği karıştırma. Neyin gerçek bir hesapla denendiği iki uygulamanın README'sinde yazar ve şeridin altındaki not onları özetler.
+
+## Tanıtım filmi
+
+Hero'daki pencere iki uygulamayı tek filmde anlatır (1:52, Türkçe ve İngilizce) ve Pofi pencerenin üst kenarında oturur. Üstteki "Pofuduk" ve "AI Usage" düğmeleri filmin iki bölümünü oynatır, altlarındaki çizgi nerede olunduğunu gösterir. Film oynarken Pofi pencerenin arkasına atlayıp oradan izler ve konuşmaz. Son karedeki iki kart iki indirme bölümüne götürür: uygulamalar ayrı ayrı indirilir ve bunu düğmelerin üstündeki satır, filmin geçişi ve filmin sonu söyler.
+
+- Tıklanana kadar yalnızca kapak yüklenir (yaklaşık 20 KB); film kendiliğinden başlamaz.
+- "4K" düğmesi yalnızca tarayıcı o dosyayı akıcı oynatabileceğini söylerse çıkar (`mediaCapabilities`), telefonda görünmez. 4K dosya açılamazsa film 1080p ile kaldığı yerden sürer.
+- Bölümün başladığı saniye, son kartların göründüğü saniye ve süre `src/site/page.mjs`'in başındaki `FILM`'dedir; filmin kurgusu değişirse onları da değiştir.
+- Filmler bir yıl önbellekte kalır. Adresin sonundaki sürüm (`?v=…`) dosyanın içeriğinden gelir, bu yüzden film değişince `npm run pages` çalıştır.
+- Cloudflare en fazla 25 MiB'lık dosya kabul eder ve dosya parçalarını (Range, 206) kendisi göndermez; Safari onsuz video oynatmaz, öteki tarayıcılar da filmde ileri geri gidemez. Bu yüzden `/video/*` istekleri önce Worker'a gider (`run_worker_first`), parçayı o gönderir. `npm run serve` parça göndermez; filmi `npx wrangler dev` ile dene.
 
 ## İndirme bağlantıları
 
@@ -65,7 +76,7 @@ Güvenlik kuralları (CSP) sayfanın yalnızca kendi dosyalarını ve GitHub'ın
 
 Pofuduk (0.1.11'den) ve AI Usage (1.4.11'den), ayarlarındaki düğme açıkken günde bir kez `https://pofuduk.kshup.com/api/ping` adresine şu beş alanı gönderir: `app` (`pofuduk` ya da `ai-usage`), `id` (uygulamanın ilk gönderimde oluşturduğu rastgele UUID), `v` (sürüm), `os` (`linux`, `win32`, `darwin`) ve `arch` (`x64`, `arm64`, `ia32`, `arm`, `other`). İlk gönderim açılıştan beş dakika sonra gider. Kaynak kodundan çalıştırılan kopyalar, `--smoke` ve `--demo`, CI ortamı ve Microsoft Store sürümleri göndermez.
 
-`src/worker/index.js` yalnızca bu beş alanı ve izinli değerleri kabul eder. Her uygulama, kurulum ve UTC günü için `pofuduk-sayim` adlı D1 veritabanında tek satır tutar (`migrations/0001_pings.sql`). IP adresi, User-Agent ya da ülke veritabanına yazılmaz. Bir yıldan eski satırları her gece 03.17'de (UTC) bir zamanlanmış görev siler (`wrangler.jsonc`: `triggers.crons`). Aynı adresten dakikada en fazla 20 istek kabul edilir, fazlası 429 alır (`ratelimits`); bu sayaç Cloudflare'in belleğinde bir dakika durur, veritabanına yazılmaz. Sitenin dosyaları Worker'dan önce sunulur; Worker'a yalnızca `/api/ping` ile dosyası olmayan adresler ulaşır, bunlar da her zamanki 404'ü alır. Sayım yalnızca asıl adreste çalışır; GitHub Pages ve Vercel yalnızca dosyaları sunar.
+`src/worker/index.js` yalnızca bu beş alanı ve izinli değerleri kabul eder. Her uygulama, kurulum ve UTC günü için `pofuduk-sayim` adlı D1 veritabanında tek satır tutar (`migrations/0001_pings.sql`). IP adresi, User-Agent ya da ülke veritabanına yazılmaz. Bir yıldan eski satırları her gece 03.17'de (UTC) bir zamanlanmış görev siler (`wrangler.jsonc`: `triggers.crons`). Aynı adresten dakikada en fazla 20 istek kabul edilir, fazlası 429 alır (`ratelimits`); bu sayaç Cloudflare'in belleğinde bir dakika durur, veritabanına yazılmaz. Sitenin dosyaları Worker'dan önce sunulur; Worker'a yalnızca `/api/ping`, film (`/video/*`) ve dosyası olmayan adresler ulaşır, sonuncular her zamanki 404'ü alır. Sayım yalnızca asıl adreste çalışır; GitHub Pages ve Vercel yalnızca dosyaları sunar.
 
 ```sh
 npm run sayim            # son bir yılda sayılan kurulumlar; bugün, son 7 ve 30 günde kullanan; sürüm ve sistem dağılımı; son 14 gün
@@ -80,10 +91,10 @@ Veritabanı bir kez kurulur: `npx wrangler d1 create pofuduk-sayim`, çıkan `da
 
 Sayfa ziyaretçiden iki depoya da (Pofuduk ve AI Usage) GitHub'da yıldız vermesini rica eder. Asıl yeri indirme bölümünden sonraki gece gökyüzü bölümüdür (`#yildiz`, İngilizcede `#star`): iki proje için iki kart ve büyük altın düğmeler. Menüdeki altın "Yıldız ver" düğmesi oraya götürür. Ayrıca hero'daki indirme düğmelerinin altında iki proje için iki altın düğme, pandanın altında bir düğme, "Kodu incele, yıldız ver" kartı ve alt bilgide bağlantılar var. Her bağlantı `data-star="sahip/depo"` taşır ve depoyu yeni sekmede açar; yıldız orada, ziyaretçinin GitHub hesabıyla verilir. Yıldız sayısı gösterilmez ve GitHub'a fazladan istek atılmaz.
 
-- **Görünüm:** yıldız düğmeleri sayfada altın rengini kullanan tek şeydir. Üzerlerinden bir parıltı geçer, yıldız simgesi döner; menüdeki ve pandanın altındaki düğmenin çevresinden altın bir halka yayılır, köşelerde kıvılcımlar çakar. Gece bölümündeki düğmeler halka yerine ışıltıyla nefes alır.
+- **Görünüm:** altın rengi düğmelerden yalnızca yıldız düğmelerindedir (AI Usage'ın halkası ve filmdeki bölüm çizgisi de sarıdır). Üzerlerinden bir parıltı geçer, yıldız simgesi döner; menüdeki ve pandanın altındaki düğmenin çevresinden altın bir halka yayılır, köşelerde kıvılcımlar çakar. Gece bölümündeki düğmeler halka yerine ışıltıyla nefes alır.
 - **Tıklama:** düz bir tıklamada düğmeden altın yıldızlar patlar, düğme sıçrar ve GitHub yaklaşık 0,4 saniye sonra yeni sekmede açılır (pencere engellenirse aynı sekmede). Ziyaretçi sayfaya dönünce ekrandan yıldız yağar, Pofi dans edip teşekkür eder ve diğer proje hâlâ bekliyorsa onu ister; ziyaretçi yıldız bölümünde değilse sağ altta da onun için küçük bir kart çıkar (bölümde kartlar zaten bunu söylüyor). Ctrl ya da orta tıkla açılan bağlantıya karışılmaz.
 - **Durum:** açılan projeler bu tarayıcıda `pofuduk-stars` anahtarında tutulur (ilk sürümün `pofuduk-star` bayrağı Pofuduk sayılır). Açılan projenin kartı ve düğmesi "Teşekkürler 💛" der ve dinlenir; bölümün altında "Bir tane kaldı: …" yazar. Pandanın altındaki düğme hep bekleyen projeyi gösterir. İkisi de açılınca kimse bir daha istemez.
-- **Pofi kendisi ister:** tabeladan yaklaşık 9 saniye sonra "Bir yıldız?" tabelasını kaldırır (tabela İngilizce sayfada da Türkçe, uygulamanın tabelası gibi), balonda bekleyen projeyi ister ve alttaki düğme zıplar. Her ziyarette bir kez. Hareket azaltılmışsa ya da `?debug` açıksa gösteri olmadığı için istemez; bağlantılar yine görünür.
+- **Pofi kendisi ister:** sayfa açıldıktan yaklaşık 18 saniye sonra (film oynuyorsa bitince ya da durunca) "Bir yıldız?" tabelasını kaldırır (tabela İngilizce sayfada da Türkçe, uygulamanın tabelası gibi), balonda bekleyen projeyi ister ve alttaki düğme zıplar. Her ziyarette bir kez. Hareket azaltılmışsa ya da `?debug` açıksa gösteri olmadığı için istemez; bağlantılar yine görünür.
 - **İndirmeden sonra:** bir dosya indirilince sağ altta, indirilen uygulamanın adıyla küçük bir kart çıkar (o proje zaten açıldıysa çıkmaz). "Şimdi değil" ya da × bu tarayıcıda iki hafta hem kartları hem Pofi'nin ricasını susturur (`pofuduk-star-later`).
 - **Hareket azaltılmışsa** düğmeler altın ama durağandır; patlama ve yağmur olmaz, bağlantı doğrudan açılır.
 

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Film</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="film.css">
+</head>
+<body>
+<div id="film"></div>
+<script type="module">
+import { open } from './motor.js';
+const q = new URLSearchParams(location.search);
+const film = (await import(`./${q.get('film') || 'pofuduk'}.js`)).default;
+window.film = open(film, document.getElementById('film'), q.get('dil') || 'tr');
+await window.film.ready; document.title = 'hazir';
+// in a browser: ?t=12 shows that second, ?oynat plays from there
+if (q.has('t') || q.has('oynat')) {
+  let f = Math.round((+q.get('t') || 0) * 60); await window.film.seek(f);
+  if (q.has('oynat')) { const t0 = performance.now(), f0 = f; const go = async () => { f = f0 + Math.round((performance.now() - t0) * .06); if (f < window.film.frames) { await window.film.seek(f); requestAnimationFrame(go); } }; go(); }
+}
+</script>
+</body>
+</html>

@@ -165,7 +165,7 @@ sup a { text-decoration: none; padding: 0 2px; }
 .nav-toggle[aria-expanded="true"] span:last-child { top: 19.5px; transform: rotate(-45deg); }
 
 /* hero ------------------------------------------------------------------------------------------ */
-.hero { position: relative; padding: 72px 0 0; isolation: isolate; }
+.hero { position: relative; padding: 48px 0 0; isolation: isolate; }
 .hero-glow {
   position: absolute; inset: -64px 0 auto; height: 640px; z-index: -1; pointer-events: none; overflow: hidden;
   background:
@@ -183,17 +183,19 @@ sup a { text-decoration: none; padding: 0 2px; }
   background-size: 56px 56px; opacity: .5;
   mask-image: radial-gradient(70% 60% at 60% 20%, #000, transparent 75%); -webkit-mask-image: radial-gradient(70% 60% at 60% 20%, #000, transparent 75%);
 }
-.hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 56px; align-items: end; }
-.hero-copy { padding-bottom: 72px; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); gap: 48px; align-items: center; }
+.hero-copy { padding-bottom: 56px; }
 .hero-copy .badge { margin-bottom: 28px; }
-.hero-copy h1 { margin-bottom: 24px; }
+.hero-copy h1 { margin-bottom: 24px; font-size: clamp(40px, 4.2vw, 54px); line-height: 1.04; }
+.hero-two { margin: 28px 0 0; font-weight: 600; color: var(--ink-strong); }
 .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.hero-two + .cta-row { margin-top: 12px; }
 .hero-meta { margin: 18px 0 0; font-size: 14px; color: var(--ink-subtle); }
 .hero-note { margin-top: 14px; font-size: 14px; color: var(--ink-muted); padding: 10px 14px; border-radius: var(--r-md); background: var(--raised); box-shadow: inset 0 0 0 1px var(--hair); max-width: 34em; }
 .hero-note b { color: var(--ink-strong); font-weight: 600; }
 
-/* the stage: a terminal window whose top edge is the panda's ledge */
-.stage { position: relative; padding-top: calc(var(--panda-h) * var(--ground) - 8px); padding-bottom: 72px; }
+/* the stage: the film's window, whose top edge is the panda's ledge */
+.stage { position: relative; padding-top: calc(var(--panda-h) * var(--ground) - 8px); padding-bottom: 56px; margin-right: calc(-1 * clamp(0px, 50vw - 624px, 72px)); }
 .stage-glow {
   position: absolute; left: -6%; top: 2%; width: calc(var(--panda-w) * 1.1); height: calc(var(--panda-h) * .9); z-index: 0; pointer-events: none;
   background: radial-gradient(closest-side, color-mix(in oklab, var(--primary) 26%, transparent), transparent); opacity: 0; transition: opacity 1s;
@@ -208,20 +210,58 @@ sup a { text-decoration: none; padding: 0 2px; }
 }
 .panda-wrap.is-ready::before, .panda-wrap.is-fallback::before { opacity: 0; animation: none; }
 .panda-fallback { position: absolute; left: 50%; top: calc(var(--panda-h) * var(--ground) - 150px); translate: -50% 0; border-radius: 50%; }
-.term { position: relative; z-index: 1; background: var(--term); color: var(--term-ink); border-radius: var(--r-xl); overflow: hidden; box-shadow: 0 0 0 1px var(--term-line), 0 30px 60px -30px rgba(0, 0, 0, .45); }
-.term-bar { display: flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px; background: var(--term-bar); border-bottom: 1px solid var(--term-line); }
-.term-bar i { width: 11px; height: 11px; border-radius: 50%; background: #3b403b; }
-.term-bar i:nth-child(1) { background: #ff5f57; }
-.term-bar i:nth-child(2) { background: #febc2e; }
-.term-bar i:nth-child(3) { background: #28c840; }
-.term-bar span { margin-left: 10px; font: 400 12px/1 var(--font-mono); color: var(--term-mute); }
-.term-body { padding: 18px 22px 22px; white-space: pre-wrap; font-size: 14px; color: var(--term-ink); }
-.t-dim { color: var(--term-mute); }
-.t-you { color: #fff; }
-.t-step { color: #c9cec8; }
-.t-done { color: #6fe09a; }
-.term-body.is-typing > span:not(.t-dim) { opacity: 0; }
-.term-body.is-typing > span.on { opacity: 1; transition: opacity .25s; }
+.film { position: relative; overflow: hidden; border-radius: var(--r-xl); background: var(--term); box-shadow: 0 0 0 1px var(--term-line), 0 40px 80px -36px rgba(0, 0, 0, .55); }
+.film-bar { display: flex; align-items: center; gap: 7px; height: 44px; padding: 0 8px 0 14px; background: var(--term-bar); }
+.film-bar i { flex: none; width: 11px; height: 11px; border-radius: 50%; }
+.film-bar i:nth-child(1) { background: #ff5f57; }
+.film-bar i:nth-child(2) { background: #febc2e; }
+.film-bar i:nth-child(3) { background: #28c840; }
+/* above the panda (2), whose picture is larger than the panda */
+.film-parts, .film-uhd { position: relative; z-index: 3; }
+.film-parts { display: flex; gap: 4px; margin-left: auto; align-self: stretch; }
+.film-parts button {
+  --p: 0; position: relative; min-width: 104px; padding: 0 14px; border: 0; background: none; cursor: pointer;
+  font: 500 14px/1 var(--font); color: var(--term-mute); transition: color .15s;
+}
+.film-parts button:hover, .film-parts button[aria-current] { color: #fff; }
+.film-parts button::before, .film-parts button::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: rgba(255, 255, 255, .12); }
+.film-parts button::after { background: var(--part); transform: scaleX(var(--p)); transform-origin: 0 50%; }
+.film-parts button:first-child { --part: #5fd68a; }
+.film-parts button:last-child { --part: #ffc533; }
+.film-uhd { height: 26px; margin-left: 6px; padding: 0 9px; border: 0; border-radius: var(--r-sm); cursor: pointer; font: 600 12px/1 var(--font); color: var(--term-mute); background: rgba(255, 255, 255, .07); transition: color .15s, background-color .15s; }
+.film-uhd:hover { color: #fff; }
+.film-uhd[aria-pressed="true"] { color: #08120c; background: #5fd68a; }
+.film-bar :focus-visible, .film-box :focus-visible { outline: 2px solid #6fe09a; outline-offset: -3px; }
+.film-box { position: relative; aspect-ratio: 16 / 9; }
+.film-box video, .film-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.film-box video { background: #07080a; }
+.film-box canvas { pointer-events: none; }
+.film-play { display: none; position: absolute; inset: 0; z-index: 3; padding: 0; border: 0; background: none; cursor: pointer; place-content: center; justify-items: center; gap: 14px; }
+.js .film:not(.is-open) .film-play { display: grid; }
+.film-disc {
+  display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: var(--primary); color: var(--on-primary);
+  box-shadow: 0 0 0 8px rgba(255, 255, 255, .28), 0 18px 40px -10px rgba(0, 0, 0, .6); transition: transform .25s var(--spring), background-color .15s;
+}
+.film-disc svg { width: 40px; height: 40px; }
+.film-play:hover .film-disc { transform: scale(1.08); }
+.film-play:active .film-disc { transform: scale(.97); }
+.film-label { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: var(--r-full); font: 600 15px/1 var(--font); color: #fff; background: rgba(8, 10, 9, .82); }
+.film-label small { font: 500 14px/1 var(--font); color: #a9b0a8; font-variant-numeric: tabular-nums; }
+/* the two cards of the film's last picture lead to the two downloads */
+.film-card { display: none; position: absolute; top: 43.9%; width: 32.8%; height: 27%; border-radius: 6.4% / 13.7%; }
+.film-card.is-pof { left: 15.6%; }
+.film-card.is-aiu { left: 51.6%; }
+.film.is-end .film-card { display: block; }
+.film-card:hover { box-shadow: 0 0 0 3px #6fe09a; }
+.film-card.is-aiu:hover { box-shadow: 0 0 0 3px #ffc533; }
+/* once the film plays the panda hops behind the window: its legs would hang over the picture */
+.stage.is-watching .panda-wrap { z-index: 0; animation: hop-behind .7s var(--ease); }
+@keyframes hop-behind {
+  0% { z-index: 2; translate: 0 0; }
+  50% { z-index: 2; translate: 0 calc(var(--panda-h) * -.26); }
+  51% { z-index: 0; }
+  100% { z-index: 0; translate: 0 0; }
+}
 .stage-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 20px; }
 .stage-hint { font-size: 14px; color: var(--ink-subtle); margin-left: 4px; }
 /* star buttons: gold, a colour nothing else on the page uses. A light sweeps across them and the star
@@ -654,6 +694,15 @@ sup a { text-decoration: none; padding: 0 2px; }
 }
 
 /* responsive ------------------------------------------------------------------------------------ */
+/* a low window: a smaller panda, so the film is on the first screen */
+@media (min-width: 1025px) and (max-height: 860px) {
+  :root { --panda-w: 247px; --panda-h: 280px; }
+  .hero { padding-top: 24px; }
+}
+@media (min-width: 1025px) and (max-height: 720px) {
+  :root { --panda-w: 194px; --panda-h: 220px; }
+  .hero { padding-top: 12px; }
+}
 @media (max-width: 1100px) {
   .nav-report span { display: none; }
   .nav-report { width: 34px; padding: 0; }
@@ -661,8 +710,12 @@ sup a { text-decoration: none; padding: 0 2px; }
 @media (max-width: 1024px) {
   :root { --section: 88px; }
   .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .hero-copy { padding-bottom: 24px; }
-  .stage { max-width: 620px; }
+  /* one column: the film comes right after the headline */
+  .hero-copy { display: contents; }
+  .hero-copy > * { order: 3; }
+  .hero-copy > .badge, .hero-copy > h1 { order: 1; justify-self: start; }
+  .stage { order: 2; width: 100%; max-width: 760px; margin: -36px 0 0; padding-bottom: 24px; }
+  .hero-stars { padding-bottom: 48px; }
   .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .card-wide { grid-column: span 2; }
   .card-fill { grid-column: span 2; }
@@ -703,10 +756,21 @@ sup a { text-decoration: none; padding: 0 2px; }
   .works-row { grid-template-columns: minmax(0, 1fr); }
   .works ul { gap: 6px 16px; }
   .works li { font-size: 16px; }
-  :root { --section: 72px; --panda-w: 300px; --panda-h: 340px; }
+  :root { --section: 72px; --panda-w: 212px; --panda-h: 240px; }
   .wrap { width: min(1200px, 100% - 32px); }
   .gallery { margin-inline: -16px; padding-inline: 16px; }
-  .hero { padding-top: 44px; }
+  .hero { padding-top: 24px; }
+  .hero-copy .badge { margin-bottom: 14px; }
+  .hero-copy h1 { margin-bottom: 8px; }
+  .film-parts button { min-width: 0; padding: 0 12px; }
+  .film-uhd { display: none; }
+  .stage { margin-top: -20px; }
+  /* clear of the two names at the bottom of the cover */
+  .film-play { gap: 14px; padding-bottom: 44px; }
+  .film-disc { width: 56px; height: 56px; box-shadow: 0 0 0 6px rgba(255, 255, 255, .28), 0 14px 30px -10px rgba(0, 0, 0, .6); }
+  .film-disc svg { width: 27px; height: 27px; }
+  .film-label { padding: 7px 12px; font-size: 13px; }
+  .film-label small { font-size: 12.5px; }
   .nav .brand span { display: none; }
   .nav-tools { gap: 4px; }
   .bento, .tiles, .dl-grid, .support-grid, .trust, .cols3 { grid-template-columns: minmax(0, 1fr); }

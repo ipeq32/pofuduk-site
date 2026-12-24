@@ -25,7 +25,7 @@
       ]
     },
     {
-      "source": "/fonts/(.*)",
+      "source": "/(fonts|video)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

@@ -27,11 +27,15 @@ const SITE = 'https://pofuduk.kshup.com';   // absolute links for previews and s
 // (frame-ancestors only works as a header)
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
   + "font-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'none'";
+// The film in the hero (made in video/, see its README): both apps in one, but the page says they
+// are two downloads. second: where the AI Usage part starts; end: when the two cards are on screen.
+const FILM = { second: 53.4, end: 106.8, length: '1:52', uhdType: 'video/mp4; codecs="av01.0.13M.10"' };
 const issue = (repo, template) => `${repo}/issues/new?template=${template}.yml`;
 
 const icon = {
   store: '<svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M4 7.5h12l-.9 8.2a1.5 1.5 0 0 1-1.5 1.3H6.4a1.5 1.5 0 0 1-1.5-1.3zM7.5 7.5V6a2.5 2.5 0 0 1 5 0v1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   download: '<svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  play: '<svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26"><path d="M8.2 5.3v13.4a.9.9 0 0 0 1.4.75l10-6.7a.9.9 0 0 0 0-1.5l-10-6.7a.9.9 0 0 0-1.4.75z" fill="currentColor"/></svg>',
   arrow: '<svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M3 8h9m-3.5-3.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   github: '<svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>',
   bug: '<svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="6" y="6.5" width="8" height="10" rx="4"/><path d="M8 6.5V5.5a2 2 0 0 1 4 0v1M10 9.5v7M6 10.5H3m14 0h-3M6 14H3.5m13 0H14M6.5 7.5 4.5 5.5m9 2 2-2"/></g></svg>',
@@ -58,13 +62,15 @@ const sky = (() => {
 // three small sparkles that twinkle around the loudest star buttons (css: .sparks)
 const sparks = '<span class="sparks" aria-hidden="true"><i></i><i></i><i></i></span>';
 
-export function render(lang) {
+/** version(file): the address of a file in public/video with its content's version in it */
+export function render(lang, version) {
   const en = lang === 'en';
   const x = (tr, english) => (en ? english : tr);
   // a line the app itself shows (always Turkish), with a translation under it on the English page
   const app = (tr, english) => (en ? `${tr}<small class="gloss">${english}</small>` : tr);
   const R = x('', '../');                      // from this page to the site's root folder
   const trHome = x('./', '../'), enHome = x('en/', './'), home = './';
+  const film = { hd: `${R}${version(`tanitim-${lang}.mp4`)}`, uhd: `${R}${version(`tanitim-${lang}-4k.mp4`)}`, cover: `${R}${version('kapak.webp')}` };
   const id = {
     how: x('nasil-calisir', 'how-it-works'), features: x('ozellikler', 'features'), aiu: 'ai-usage',
     pofDl: x('pofuduk-indir', 'download-pofuduk'), aiuDl: x('ai-usage-indir', 'download-ai-usage'), privacy: x('guvenlik', 'privacy'),
@@ -109,6 +115,9 @@ export function render(lang) {
       ? { text: 'Bu sayfanın Türkçesi de var.', link: 'Türkçe oku', href: trHome, match: 'tr' }
       : { text: 'This page is also in English.', link: 'Read in English', href: enHome, match: 'en' },
     hintClose: x('Kapat', 'Close'),
+    // the film: Pofi points at it, and says what the last picture shows when it ends
+    filmAsk: [x('Ne yaptığımı filmde anlattım. İzlesene! 🎬', 'I show what I do in the film. Take a look! 🎬'), null],
+    filmEnd: [x('Ben ayrı indiriliyorum, AI Usage ayrı. İkisi de ücretsiz!', 'I’m one download, AI Usage is another. Both are free!'), null],
     // Pofi asks for a star once, after the sign; the site's own voice, so no gloss
     starAsk: [x('Beni beğendiysen GitHub’da bir yıldız verir misin? ⭐', 'If you like me, would you give me a star on GitHub? ⭐'), null],
     starAskAiu: [x('AI Usage’a da bir yıldız verir misin? Limitleri o gösteriyor. ⭐', 'Would you star AI Usage too? It’s the one that shows the limits. ⭐'), null],
@@ -208,6 +217,7 @@ export function render(lang) {
           <a class="badge rise" href="#${id.download}" style="--d:0"><span class="badge-dot"></span>${x('İki ücretsiz uygulama: Pofuduk ve AI Usage', 'Two free apps: Pofuduk and AI Usage')}${icon.arrow}</a>
           <h1 class="display rise" style="--d:1">${x('Masaüstünde yaşayan <em>bir panda asistan.</em>', 'A panda assistant <em>that lives on your desktop.</em>')}</h1>
           <p class="lead rise" style="--d:2">${x(`Pofuduk ekranının kenarında oturur. Bilgisayarındaki Claude Code ya da Codex aboneliğiyle sohbet eder ve izin verdiğin işleri yapar. Kodlama ajanın Cursor’da, Antigravity’de ya da terminalde çalışsın, işini bitirince haber verir. Yanındaki <a href="#${id.aiu}">AI Usage</a> da yapay zeka aboneliklerinde ne kadar hakkın kaldığını tek halkada gösterir.`, `Pofuduk sits on the edge of your screen. It chats and works through the Claude Code or Codex subscription already on your computer, and asks before it writes a file or runs a command. Whether your coding agent runs in Cursor, Antigravity or a terminal, it tells you when the agent is done. Its companion, <a href="#${id.aiu}">AI Usage</a>, shows how much of each AI subscription you have left in one ring.`)}</p>
+          <p class="hero-two rise" style="--d:3">${x('İki ayrı uygulama, ayrı ayrı indirilir:', 'Two separate apps, two separate downloads:')}</p>
           <div class="cta-row rise" style="--d:3">
             <a class="btn btn-primary btn-lg" id="hero-download" href="#${id.download}">${icon.download}<span id="hero-download-label">${runtime.download}</span></a>
             <a class="btn btn-subtle btn-lg" id="hero-aiu" href="#${id.aiuDl}">${icon.download}${x('AI Usage’ı indir', 'Download AI Usage')}</a>
@@ -224,18 +234,30 @@ export function render(lang) {
         <div class="stage rise" id="stage" style="--d:2">
           <div class="stage-glow" aria-hidden="true"></div>
           <div class="panda-wrap" id="panda-wrap">
-            <canvas id="panda" role="img" aria-label="${x('Terminal penceresinin üst kenarında oturan, bacaklarını sallayan panda', 'A panda sitting on the top edge of a terminal window, swinging its legs')}"></canvas>
+            <canvas id="panda" role="img" aria-label="${x('Tanıtım filminin üst kenarında oturan, bacaklarını sallayan panda', 'A panda sitting on the top edge of the film, swinging its legs')}"></canvas>
             <img class="panda-fallback" id="panda-fallback" src="${R}img/pofuduk-192.png" alt="Pofuduk" width="150" height="150" hidden>
           </div>
           <div class="bubble" id="bubble" role="status" aria-live="polite"></div>
-          <div class="term" aria-label="${x('Örnek: terminalde çalışan bir kodlama ajanı', 'Example: a coding agent working in a terminal')}">
-            <div class="term-bar"><i></i><i></i><i></i><span>${x('~/Projeler/site', '~/projects/site')}</span></div>
-            <pre class="term-body" id="term"><span class="t-dim">$</span> claude
-<span class="t-you">› ${x('Ana sayfanın taslağını çıkar, indirme bölümünü ekle.', 'Draft the home page and add a download section.')}</span>
-<span class="t-step">● ${x('index.html okunuyor', 'Reading index.html')}</span>
-<span class="t-step">● ${x('Bölümler yazılıyor', 'Writing sections')}</span>
-<span class="t-step">● ${x('Bağlantılar denetleniyor', 'Checking links')}</span>
-<span class="t-done">✓ ${x('Bitti · 4 dk 12 sn', 'Done · 4m 12s')}</span></pre>
+          <div class="film" id="film">
+            <div class="film-bar">
+              <i></i><i></i><i></i>
+              <div class="film-parts" role="group" aria-label="${x('Filmin bölümleri', 'Parts of the film')}">
+                <button type="button" data-from="0" aria-label="${x('Pofuduk bölümünü izle', 'Watch the Pofuduk part')}">Pofuduk</button>
+                <button type="button" data-from="${FILM.second}" aria-label="${x('AI Usage bölümünü izle', 'Watch the AI Usage part')}">AI Usage</button>
+              </div>
+              <button class="film-uhd" id="film-uhd" type="button" aria-pressed="false" title="${x('4K izle', 'Watch in 4K')}" hidden>4K</button>
+            </div>
+            <div class="film-box">
+              <video id="film-video" poster="${film.cover}" width="1920" height="1080" preload="none" playsinline controls data-uhd="${film.uhd}" data-uhd-type='${FILM.uhdType}' data-end="${FILM.end}" aria-label="${x('Pofuduk ve AI Usage tanıtım filmi: önce masaüstündeki panda, sonra limit halkası. Konuşma yok, anlatım ekrandaki yazılarla.', 'The Pofuduk and AI Usage film: first the panda on the desktop, then the limits ring. No speech; the words are on screen.')}">
+                <source src="${film.hd}" type="video/mp4">
+              </video>
+              <a class="film-card is-pof" href="#${id.pofDl}" aria-label="${x('Pofuduk’u indir', 'Download Pofuduk')}"></a>
+              <a class="film-card is-aiu" href="#${id.aiuDl}" aria-label="${x('AI Usage’ı indir', 'Download AI Usage')}"></a>
+              <button class="film-play" id="film-play" type="button">
+                <span class="film-disc">${icon.play}</span>
+                <span class="film-label">${x('Filmi izle', 'Watch the film')}<small>${FILM.length}</small></span>
+              </button>
+            </div>
           </div>
           <div class="stage-controls">
             <button class="chip" data-act="wave" type="button">👋 ${x('El salla', 'Wave')}</button>
