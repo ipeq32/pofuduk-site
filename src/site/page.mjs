@@ -29,7 +29,7 @@ const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inl
   + "font-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'none'";
 // The film in the hero (made in video/, see its README): both apps in one, but the page says they
 // are two downloads. second: where the AI Usage part starts; end: when the two cards are on screen.
-const FILM = { second: 53.4, end: 106.8, length: '1:52', uhdType: 'video/mp4; codecs="av01.0.13M.10"' };
+const FILM = { second: 53.4, end: 106.8, length: '1:52', uhdType: 'video/mp4; codecs="av01.0.13M.08"' };
 const issue = (repo, template) => `${repo}/issues/new?template=${template}.yml`;
 
 const icon = {

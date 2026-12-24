@@ -254,14 +254,8 @@ sup a { text-decoration: none; padding: 0 2px; }
 .film.is-end .film-card { display: block; }
 .film-card:hover { box-shadow: 0 0 0 3px #6fe09a; }
 .film-card.is-aiu:hover { box-shadow: 0 0 0 3px #ffc533; }
-/* once the film plays the panda hops behind the window: its legs would hang over the picture */
-.stage.is-watching .panda-wrap { z-index: 0; animation: hop-behind .7s var(--ease); }
-@keyframes hop-behind {
-  0% { z-index: 2; translate: 0 0; }
-  50% { z-index: 2; translate: 0 calc(var(--panda-h) * -.26); }
-  51% { z-index: 0; }
-  100% { z-index: 0; translate: 0 0; }
-}
+/* the panda's feet hang over the bar only; its picture is larger, so while the film plays the part over the film is cut off and leaves the clicks to the film */
+.stage.is-watching .panda-wrap canvas { clip-path: inset(0 0 calc(var(--panda-h) * (1 - var(--ground)) - 36px)); }
 .stage-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 20px; }
 .stage-hint { font-size: 14px; color: var(--ink-subtle); margin-left: 4px; }
 /* star buttons: gold, a colour nothing else on the page uses. A light sweeps across them and the star

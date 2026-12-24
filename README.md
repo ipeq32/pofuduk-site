@@ -42,10 +42,10 @@ npm run build        # panda, yazı tipleri, görüntüler ve sayfalar
 
 ## Tanıtım filmi
 
-Hero'daki pencere iki uygulamayı tek filmde anlatır (1:52, Türkçe ve İngilizce) ve Pofi pencerenin üst kenarında oturur. Üstteki "Pofuduk" ve "AI Usage" düğmeleri filmin iki bölümünü oynatır, altlarındaki çizgi nerede olunduğunu gösterir. Film oynarken Pofi pencerenin arkasına atlayıp oradan izler ve konuşmaz. Son karedeki iki kart iki indirme bölümüne götürür: uygulamalar ayrı ayrı indirilir ve bunu düğmelerin üstündeki satır, filmin geçişi ve filmin sonu söyler.
+Hero'daki pencere iki uygulamayı tek filmde anlatır (1:52, Türkçe ve İngilizce) ve Pofi pencerenin üst kenarında oturur. Üstteki "Pofuduk" ve "AI Usage" düğmeleri filmin iki bölümünü oynatır, altlarındaki çizgi nerede olunduğunu gösterir. Film oynarken Pofi yerinde oturur ve konuşmaz. Son karedeki iki kart iki indirme bölümüne götürür: uygulamalar ayrı ayrı indirilir ve bunu düğmelerin üstündeki satır, filmin geçişi ve filmin sonu söyler.
 
 - Tıklanana kadar yalnızca kapak yüklenir (yaklaşık 20 KB); film kendiliğinden başlamaz.
-- "4K" düğmesi yalnızca tarayıcı o dosyayı akıcı oynatabileceğini söylerse çıkar (`mediaCapabilities`), telefonda görünmez. 4K dosya açılamazsa film 1080p ile kaldığı yerden sürer.
+- "4K" düğmesi yalnızca tarayıcı o dosyayı akıcı oynatabileceğini söylerse çıkar (`mediaCapabilities`), telefonda görünmez. 4K dosya açılamazsa ya da görüntü siyah gelirse film 1080p ile kaldığı yerden sürer. Dosya 8 bittir: Linux'ta NVIDIA kartlı Chrome 10 bit AV1'i siyah gösteriyor.
 - Bölümün başladığı saniye, son kartların göründüğü saniye ve süre `src/site/page.mjs`'in başındaki `FILM`'dedir; filmin kurgusu değişirse onları da değiştir.
 - Filmler bir yıl önbellekte kalır. Adresin sonundaki sürüm (`?v=…`) dosyanın içeriğinden gelir, bu yüzden film değişince `npm run pages` çalıştır.
 - Cloudflare en fazla 25 MiB'lık dosya kabul eder ve dosya parçalarını (Range, 206) kendisi göndermez; Safari onsuz video oynatmaz, öteki tarayıcılar da filmde ileri geri gidemez. Bu yüzden `/video/*` istekleri önce Worker'a gider (`run_worker_first`), parçayı o gönderir. `npm run serve` parça göndermez; filmi `npx wrangler dev` ile dene.

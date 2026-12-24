@@ -297,6 +297,7 @@ const hush = () => { clearTimeout(bubbleTimer); bubble.classList.remove('is-on')
 const film = $('#film'), video = $('#film-video'), parts = $$('.film-parts button', film), uhd = $('#film-uhd');
 const filming = () => !video.paused && !video.ended;
 let jump = null;   // the second to go to once the file is open
+let dark = null;   // black pictures seen since the 4K file opened; null: no need to look
 function watch(from) {
   film.classList.add('is-open'); stage.classList.add('is-watching');
   video.controls = true;
@@ -330,11 +331,20 @@ function setUhd(on) {
   const still = document.createElement('canvas');
   if (video.readyState > 1) { still.width = video.videoWidth; still.height = video.videoHeight; still.getContext('2d').drawImage(video, 0, 0); video.after(still); }
   for (const e of ['seeked', 'playing', 'error']) video.addEventListener(e, () => still.remove(), { once: true });
+  dark = on ? 0 : null;
   video.src = on ? video.dataset.uhd : $('source', video).src;
   watch(t);
 }
 uhd.addEventListener('click', () => setUhd(uhd.getAttribute('aria-pressed') !== 'true'));
-video.addEventListener('error', () => { if (uhd.getAttribute('aria-pressed') === 'true') { uhd.hidden = true; setUhd(false); } });
+const noUhd = () => { if (uhd.getAttribute('aria-pressed') === 'true') { uhd.hidden = true; setUhd(false); } };
+video.addEventListener('error', noUhd);
+// some graphics drivers play a 4K file as a black picture and report no error; no picture of the film is fully black
+video.addEventListener('timeupdate', () => {
+  if (dark == null || jump != null || video.seeking || video.readyState < 2) return;
+  const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 64; c.height = 36;
+  g.drawImage(video, 0, 0, 64, 36);
+  if (g.getImageData(0, 0, 64, 36).data.some((n, i) => i % 4 < 3 && n > 4)) dark = null; else if (++dark > 1) noUhd();
+});
 
 const actions = {
   wave() { panda?.act('wave', 2200); say(T.hello, 2400); },
